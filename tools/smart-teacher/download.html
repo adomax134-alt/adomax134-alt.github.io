@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحميل Smart Teacher للأندرويد</title></head>
+<body style="font-family:Tahoma,Arial;text-align:center;padding:40px">
+<h1>Smart Teacher للأندرويد</h1>
+<p>جارٍ تجهيز ملف التطبيق للتحميل...</p>
+<p><button id="dl" style="font-size:18px;padding:12px 24px">تحميل التطبيق APK</button></p>
+<p>بعد التحميل افتح الملف وثبّته، واسمح بالتثبيت من هذا المصدر لو طلب الموبايل.</p>
+<script>
+async function go(){
+ const r=await fetch('../../downloads/SmartTeacher.apk.b64');const t=await r.text();
+ const bin=atob(t.replace(/\s/g,''));const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+ const a=document.createElement('a');a.href=url;a.download='SmartTeacher.apk';a.click();
+}
+document.getElementById('dl').onclick=go;go();
+</script></body></html>

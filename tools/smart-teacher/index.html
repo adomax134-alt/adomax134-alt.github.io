@@ -118,7 +118,8 @@ th{background:var(--head-bg);font-weight:700;position:sticky;top:0;z-index:3;col
 thead tr:nth-child(2) th{top:34px}
 thead tr:nth-child(3) th{top:68px}
 th.grp{background:var(--grp-bg);color:var(--grp-text);font-size:15px}
-td.idx,th.idx{position:sticky;right:0;width:42px;min-width:42px;max-width:42px;background:var(--surface-2);z-index:2}
+td.idx,th.idx{position:sticky;right:0;width:46px;min-width:46px;max-width:46px;background:var(--surface-2);z-index:2}
+td.idx input.noin{width:100%;text-align:center;font-weight:800;padding:4px 0;border:0;background:transparent}
 th.idx{background:var(--head-name);z-index:6}
 td.name,th.name{position:sticky;right:42px;background:#f8fafc;text-align:right;min-width:215px;z-index:2;border-left:2px solid var(--border-strong)}
 th.name{background:var(--head-name);font-size:16px;z-index:6}
@@ -232,13 +233,14 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 <button id="tbOcr" class="primary">📷 تصوير الدفتر</button>
 <button id="tbClearNames" type="button" class="danger" title="مسح كل أسماء طلاب الفصل الحالي مرة واحدة">🧹 امسح كل الأسماء</button>
 <button id="tbPrint">🖨 طباعة</button>
+<button id="tbPrintBlank" title="اطبع الكشف بالأسماء وأرقام م وخانات درجات فاضية، اكتب الدرجات بالإيد وصوّر الورقة">🖨 كشف بالإيد</button>
 <button id="tbSettings">⚙ الإعدادات</button>
 <a class="btn" href="download.html">📱 APK</a>
 <button id="tbExcel" class="hidden">إكسل</button>
 <button id="tbOcrGallery" class="hidden">رفع صورة ورقة</button>
 <button id="tbAddStudent" class="hidden">إضافة طالب</button>
 <span class="savestate" id="saveState">✓ محفوظ</span>
-<span class="savestate" id="appVer" title="إصدار التطبيق">نسخة 2.1</span>
+<span class="savestate" id="appVer" title="إصدار التطبيق">نسخة 2.2</span>
 </div>
 
 <div id="updateBar" class="hidden" style="position:sticky;top:0;z-index:60;background:#b45309;color:#fff;text-align:center;padding:12px;font-weight:800;font-size:16px">في نسخة جديدة من التطبيق وصلت <button id="updateNow" type="button" style="font-size:16px;padding:8px 18px;margin-inline-start:8px">حدّث دلوقتي</button></div>
@@ -272,7 +274,7 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 </div>
 <div class="offtitle" id="offTitle">سجل رصد درجات فصل</div>
 <div style="text-align:center;font-weight:700" id="stageInfo" class="hidden"></div>
-<p class="helpstrip">اضغط على أي خانة واكتب الدرجة مباشرة · التمرير لا يكتب شيئاً · زر <strong>«📷 تصوير الدفتر»</strong> يقرأ الورقة ويسجلها في الجدول.</p>
+<p class="helpstrip">اضغط على أي خانة واكتب الدرجة مباشرة · التمرير لا يكتب شيئاً · اكتب الأسماء مرة واحدة وخلي رقم «م» زي كشف المدرسة (اضغط الرقم للتعديل)، واطبع «🖨 كشف بالإيد» واكتب الدرجات على الورقة وبعدين صوّرها بـ<strong>«📷 تصوير الدفتر»</strong> فتتسجل كل درجة عند رقم «م» بتاع صاحبها.</p>
 <div id="ocrStatus"></div>
 <details class="morebar"><summary>الفصل والمادة والبحث وخيارات أخرى ▾</summary>
 <div class="offsub">
@@ -403,6 +405,7 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 <p class="row">
 <button id="printClass" class="primary">طباعة سجل رصد درجات فصل</button>
 <button id="printWeeks">طباعة سجل الأسابيع</button>
+<button id="printBlank">🖨 طباعة كشف بالإيد (أسماء وأرقام م وخانات درجات فاضية)</button>
 <button id="printStudent">طباعة نتيجة الطالب</button>
 <button id="printReview">كشف مراجعة المجاميع</button>
 <button class="secondary" id="exportExcel">تصدير Excel</button>
@@ -600,6 +603,22 @@ function ranked(cls){
  const arr=cls.students.map(s=>({s,t:totals(cls,s)})).sort((a,b)=>b.t.total-a.t.total);
  arr.forEach((x,i)=>x.rank=i+1);return arr;
 }
+function ensureNos(cls){if(!cls||!cls.students)return;const used=new Set();
+ cls.students.forEach(st=>{const n=parseInt(st.no);if(n>=1&&n<=999&&!used.has(n)){st.no=n;used.add(n)}else delete st.no});
+ cls.students.forEach((st,i)=>{if(st.no==null){let n=i+1;while(used.has(n))n++;st.no=n;used.add(n)}})}
+function stuNo(cls,st,i){ensureNos(cls);return st&&st.no!=null?st.no:(i!=null?i+1:"")}
+function stuByNo(cls,no){ensureNos(cls);return cls.students.find(st=>+st.no===+no)||null}
+function nextFreeNo(cls){ensureNos(cls);const u=new Set(cls.students.map(st=>+st.no));let n=1;while(u.has(n))n++;return n}
+function rosterOrder(cls){ensureNos(cls);return [...cls.students].sort((a,b)=>(+a.no)-(+b.no))}
+function padNos(cls,count){ensureNos(cls);let start=cls.students.reduce((m,st)=>Math.max(m,+st.no||0),0)+1;return Array.from({length:count},(_,r)=>start+r)}
+function noCell(st){return `<td class="idx"><input class="noin" data-stu-no="${st.id}" type="number" inputmode="numeric" min="1" max="999" value="${st.no??""}" title="رقم م في كشف المدرسة — اضغط للتعديل"></td>`}
+function setStudentNo(inp){const cls=cur();if(!cls)return;const stu=cls.students.find(x=>x.id===inp.dataset.stuNo);if(!stu)return;
+ const n=parseInt(inp.value);
+ if(!(n>=1&&n<=999)){msg("رقم م لازم يبقى رقم صحيح من 1 لـ999",true);renderBook();return}
+ const dup=cls.students.find(x=>x.id!==stu.id&&+x.no===n);
+ if(dup){msg(`رقم م ${n} مستخدم عند «${dup.name||"صف بدون اسم"}» — اختار رقم تاني`,true);renderBook();return}
+ if(+stu.no===n)return;
+ audit("تعديل رقم م",`${stu.name||"(صف بدون اسم)"}: ${stu.no} ← ${n}`);stu.no=n;save();renderBook();msg(`رقم م بقى ${n} لـ${stu.name||"الطالب"}`)}
 function sortedStudents(cls){
  const mode=$("sortMode").value;
  let arr=cls.students.map((s,i)=>({s,i}));
@@ -680,7 +699,7 @@ function renderBook(){
  sortedStudents(cls).forEach((s,idx)=>{
   const tt=totals(cls,s);missingTotal+=tt.missing;
   const clsRow=tt.pct>=85?"top":(tt.pct<50||tt.missing>0)?"follow":"";
-  body+=`<tr class="${clsRow}"><td class="idx">${idx+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
+  body+=`<tr class="${clsRow}">${noCell(s)}<td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
   if(showWeeks)for(let i=0;i<cls.weeks;i++){
    const v=s.weekly&&s.weekly[i]!=null?s.weekly[i]:"";
    body+=`<td><input class="grade${v===""?" missing":""}" data-stu="${s.id}" data-week="${i}" type="text" inputmode="decimal" data-max="${cls.weekMax}" title="اكتب الدرجة أو غ للغائب" value="${esc(v)}"></td>`;
@@ -691,8 +710,8 @@ function renderBook(){
   }
   body+=`<td>${fmt(tt.year)}</td><td><strong>${fmt(tt.total)}</strong> / ${tt.max}</td><td>${fmt(tt.pct)}%</td><td>${tt.grade}</td><td>${ranks[s.id]}</td></tr>`;
  });
- const _list=sortedStudents(cls);const _pad=Math.max(0,50-_list.length);
- for(let r=0;r<_pad;r++){body+=`<tr><td class="idx">${_list.length+r+1}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[_list.length+r+1]||"")}"></td>`+`<td><input class="grade padgrade" type="text" inputmode="decimal" title="اكتب اسم الطالب الأول"></td>`.repeat((showWeeks?cls.weeks:0)+cls.items.length)+"<td></td>".repeat(5)+"</tr>"}
+ const _list=sortedStudents(cls);const _pad=Math.max(0,50-_list.length);const _padNos=padNos(cls,_pad);
+ for(let r=0;r<_pad;r++){body+=`<tr><td class="idx">${_padNos[r]}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[_padNos[r]]||"")}"></td>`+`<td><input class="grade padgrade" type="text" inputmode="decimal" title="اكتب اسم الطالب الأول"></td>`.repeat((showWeeks?cls.weeks:0)+cls.items.length)+"<td></td>".repeat(5)+"</tr>"}
  t.innerHTML=head+body;bindNameInputs(t);
  $("bookWarn").textContent=missingTotal?`تنبيه: توجد ${missingTotal} درجة ناقصة في هذا الفصل.`:"";
  renderTopFollow(cls);
@@ -733,27 +752,28 @@ function dupCheck(cls,name,exceptId){
  const n=name.trim();
  return cls.students.some(s=>s.id!==exceptId&&s.name.trim()===n);
 }
-function addStudent(name,quiet){
+function addStudent(name,quiet,no){
  const cls=cur();if(!cls){msg("أضف فصلًا أولًا",true);return false}
  name=(name||"").trim();
  if(!name){if(!quiet)msg("اكتب اسم الطالب",true);return false}
  if(dupCheck(cls,name)){if(!quiet)msg("الاسم مكرر داخل الفصل",true);return false}
- cls.students.push({id:uid(),name,grades:{},weekly:Array(cls.weeks).fill(null)});
- audit("إضافة طالب",`${name} (${cls.grade} ${cls.className})`);
+ ensureNos(cls);let n=parseInt(no);
+ if(!(n>=1&&n<=999)||cls.students.some(x=>+x.no===n))n=nextFreeNo(cls);
+ cls.students.push({id:uid(),name,no:n,grades:{},weekly:Array(cls.weeks).fill(null)});
+ audit("إضافة طالب",`${name} — رقم م ${n} (${cls.grade} ${cls.className})`);
  return true;
 }
-function blankStudent(cls){return{id:uid(),name:"",grades:{},weekly:Array(cls.weeks).fill(null)}}
+function blankStudent(cls,no){return{id:uid(),name:"",no:(no>=1&&no<=999)?no:nextFreeNo(cls),grades:{},weekly:Array(cls.weeks).fill(null)}}
 function addStudentAtRow(name,row){
  const cls=cur();if(!cls)return false;
  name=(name||"").trim();row=parseInt(row);
- if(!name||!(row>=1&&row<=80))return addStudent(name);
+ if(!name||!(row>=1&&row<=999))return addStudent(name);
  if(dupCheck(cls,name)){msg("الاسم مكرر داخل الفصل",true);return false}
- while(cls.students.length<row)cls.students.push(blankStudent(cls));
- const stu=cls.students[row-1];
- if(stu.name.trim()){ // الصف مشغول: زحزح اللي بعده لتحت بدل ما نكتب فوقه
-  cls.students.splice(row-1,0,{id:uid(),name,grades:{},weekly:Array(cls.weeks).fill(null)});
- }else{stu.name=name;delete stu.sortName}
- audit("إضافة طالب في صف "+row,`${name} (${cls.grade} ${cls.className})`);
+ const stu=stuByNo(cls,row);
+ if(stu&&stu.name.trim()){msg(`رقم م ${row} مستخدم عند «${stu.name}» — غيّر الرقم الأول`,true);return false}
+ if(stu){stu.name=name;delete stu.sortName}
+ else cls.students.push({id:uid(),name,no:row,grades:{},weekly:Array(cls.weeks).fill(null)});
+ audit("إضافة طالب برقم م "+row,`${name} (${cls.grade} ${cls.className})`);
  return true;
 }
 function renderStudents(){
@@ -762,7 +782,7 @@ function renderStudents(){
  let h=`<tr><th>م</th><th class="name">الاسم</th><th>نقل إلى فصل</th><th>إجراءات</th></tr>`;
  cls.students.forEach((s,i)=>{
   const others=state.classes.filter(c=>c.id!==cls.id);
-  h+=`<tr><td>${i+1}</td><td class="name"><input data-edit-name="${s.id}" value="${esc(s.name)}" style="width:100%"></td>
+  ensureNos(cls);h+=`<tr><td><input data-edit-no="${s.id}" type="number" inputmode="numeric" min="1" max="999" value="${s.no}" style="width:56px;text-align:center" title="رقم م في كشف المدرسة"></td><td class="name"><input data-edit-name="${s.id}" value="${esc(s.name)}" style="width:100%"></td>
   <td>${others.length?`<select data-move="${s.id}"><option value="">اختر</option>${others.map(c=>`<option value="${c.id}">${esc(c.grade)} ${esc(c.className)} ${esc(c.subject)}</option>`).join("")}</select>`:"—"}</td>
   <td><button class="small secondary" data-save-stu="${s.id}">حفظ</button> <button class="small danger" data-del-stu="${s.id}">حذف</button></td></tr>`;
  });
@@ -771,7 +791,10 @@ function renderStudents(){
   const id=b.dataset.saveStu,s=cls.students.find(x=>x.id===id);
   const name=t.querySelector(`[data-edit-name="${id}"]`).value.trim();
   if(!name||dupCheck(cls,name,id)){msg("الاسم فارغ أو مكرر مع طالب آخر",true);return}
-  s.name=name;audit("تعديل طالب",name);render();msg("تم الحفظ");
+  const noInp=t.querySelector(`[data-edit-no="${id}"]`);const n=noInp?parseInt(noInp.value):s.no;
+  if(!(n>=1&&n<=999)){msg("رقم م لازم يبقى رقم صحيح من 1 لـ999",true);return}
+  if(cls.students.some(x=>x.id!==id&&+x.no===n)){msg(`رقم م ${n} مستخدم عند طالب تاني`,true);return}
+  s.name=name;s.no=n;audit("تعديل طالب",name+" — رقم م "+n);render();msg("تم الحفظ");
  });
  t.querySelectorAll("[data-del-stu]").forEach(b=>b.onclick=()=>{
   const s=cls.students.find(x=>x.id===b.dataset.delStu);
@@ -836,8 +859,9 @@ function printHTML(title,inner,portrait){
  if(window.AndroidBridge&&typeof window.AndroidBridge.printPage==="function"){window.AndroidBridge.printPage(title||"Smart Teacher");return}
  window.print();
 }
-function padRows(cols,count){
- let h="";for(let i=count;i<50;i++)h+=`<tr><td>${i+1}</td><td class="name"></td>${"<td></td>".repeat(cols)}</tr>`;
+function padRows(cols,count,cls){
+ const nos=cls?padNos(cls,Math.max(0,50-count)):Array.from({length:Math.max(0,50-count)},(_,r)=>count+r+1);
+ let h="";nos.forEach(n=>{h+=`<tr><td>${n}</td><td class="name"></td>${"<td></td>".repeat(cols)}</tr>`});
  return h;
 }
 function classTableHTML(review){
@@ -847,31 +871,31 @@ function classTableHTML(review){
   const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
   const finMax=fis.reduce((a,f)=>a+(+f.max||0),0);
   let h=`<table><tr><th>م</th><th class="name">الاســــم</th>${parts.map(p=>`<th>متوسط ${esc(p.name)}<br>(${p.max})</th>`).join("")}<th>متوسط الأسابيع<br>(${partMax})</th>${fis.map(f=>`<th>${esc(f.name)}<br>(${f.max})</th>`).join("")}<th>المجموع<br>(${partMax+finMax})</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>أيام الغياب</th>${review?"<th>مراجعة</th>":""}</tr>`;
-  const list=sortedStudents(cls);
+  const list=rosterOrder(cls);
   list.forEach((s,i)=>{
    const t=totals(cls,s),f=s.final||{},abs=absenceSummary(cls,s);
    const partAvg=p=>{const vals=[];for(let w=0;w<cls.weeks;w++){const v=s.weekParts&&s.weekParts[w]?num(s.weekParts[w][p.key]):null;if(v!=null)vals.push(v)}return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null};
-   h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>${parts.map(p=>{const v=partAvg(p);return`<td>${v==null?"":fmt(v)}</td>`}).join("")}<td>${t.avg==null?"":fmt(t.avg)}</td>${fis.map(fi=>`<td>${esc(f[fi.key]??"")}</td>`).join("")}<td>${fmt(t.total)}</td><td>${fmt(t.pct)}%</td><td>${t.grade}</td><td>${ranks[s.id]}</td><td>${abs.total}</td>${review?`<td>${t.missing?`ناقص ${t.missing}`:"✓"}</td>`:""}</tr>`;
+   h+=`<tr><td>${stuNo(cls,s,i)}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>${parts.map(p=>{const v=partAvg(p);return`<td>${v==null?"":fmt(v)}</td>`}).join("")}<td>${t.avg==null?"":fmt(t.avg)}</td>${fis.map(fi=>`<td>${esc(f[fi.key]??"")}</td>`).join("")}<td>${fmt(t.total)}</td><td>${fmt(t.pct)}%</td><td>${t.grade}</td><td>${ranks[s.id]}</td><td>${abs.total}</td>${review?`<td>${t.missing?`ناقص ${t.missing}`:"✓"}</td>`:""}</tr>`;
   });
-  h+=padRows(parts.length+fis.length+6+(review?1:0),list.length);
+  h+=padRows(parts.length+fis.length+6+(review?1:0),list.length,cls);
   return h+"</table>";
  }
  let h=`<table><tr><th>م</th><th class="name">الاســــم</th>`;
  cls.items.forEach(it=>h+=`<th>${esc(it.name)}</th>`);
  h+=`<th>أعمال السنة</th><th>المجموع</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th>${review?"<th>مراجعة الجمع</th>":""}</tr>`;
  h+=`<tr><th></th><th class="name"></th>${cls.items.map(it=>`<th>${it.max}</th>`).join("")}<th></th><th>${cls.items.reduce((a,i)=>a+(+i.max||0),0)}</th><th>100%</th><th></th><th></th>${review?"<th></th>":""}</tr>`;
- const list=sortedStudents(cls);
+ const list=rosterOrder(cls);
  list.forEach((s,i)=>{
   const t=totals(cls,s);
-  h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>`;
+  h+=`<tr><td>${stuNo(cls,s,i)}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>`;
   cls.items.forEach(it=>{const v=itemScore(cls,s,it);h+=`<td>${v==null?"":fmt(v)}</td>`});
   h+=`<td>${fmt(t.year)}</td><td>${fmt(t.total)}</td><td>${fmt(t.pct)}%</td><td>${t.grade}</td><td>${ranks[s.id]}</td>${review?`<td>${t.missing?`ناقص ${t.missing}`:"✓"}</td>`:""}</tr>`;
  });
- h+=padRows(cls.items.length+5+(review?1:0),list.length);
+ h+=padRows(cls.items.length+5+(review?1:0),list.length,cls);
  return h+"</table>";
 }
 function weeksSheetsHTML(){
- const cls=cur();const list=sortedStudents(cls);let out="";
+ const cls=cur();const list=rosterOrder(cls);let out="";
  if(cls.mode!=="official"){
   for(let start=0;start<cls.weeks;start+=4){
    const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
@@ -880,9 +904,9 @@ function weeksSheetsHTML(){
    list.forEach((s,i)=>{
     const vals=(s.weekly||[]).map(num).filter(v=>v!=null);
     const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
-    h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>${weeks.map(w=>`<td>${s.weekly&&s.weekly[w]!=null?(isAbsentMark(s.weekly[w])?"غ":fmt(s.weekly[w])):""}</td>`).join("")}<td>${avg==null?"":fmt(avg)}</td></tr>`;
+    h+=`<tr><td>${stuNo(cls,s,i)}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>${weeks.map(w=>`<td>${s.weekly&&s.weekly[w]!=null?(isAbsentMark(s.weekly[w])?"غ":fmt(s.weekly[w])):""}</td>`).join("")}<td>${avg==null?"":fmt(avg)}</td></tr>`;
    });
-   h+=padRows(weeks.length+1,list.length)+"</table>";
+   h+=padRows(weeks.length+1,list.length,cls)+"</table>";
    out+=officialHead("سجل رصد درجات فصل")+h+officialFoot();
    if(start+4<cls.weeks)out+='<div class="pagebreak"></div>';
   }
@@ -893,21 +917,21 @@ function weeksSheetsHTML(){
   const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
   let ah=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="6">${esc(weekLabel(cls,w))}${(cls.weekDates||[])[w]?`<br><small>${esc(cls.weekDates[w])}</small>`:""}</th>`).join("")}</tr>`;
   ah+=`<tr>${weeks.map(()=>absDays(cls).map(dn=>`<th>${esc(dn)}</th>`).join("")).join("")}</tr>`;
-  list.forEach((s,i)=>{ah+=`<tr><td>${i+1}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>`+weeks.map(w=>[0,1,2,3,4,5].map(dn=>`<td>${esc(s.absence&&s.absence[w]?s.absence[w][dn]??"":"")}</td>`).join("")).join("")+"</tr>"});
-  ah+=padRows(weeks.length*6,list.length)+"</table>";
+  list.forEach((s,i)=>{ah+=`<tr><td>${stuNo(cls,s,i)}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>`+weeks.map(w=>[0,1,2,3,4,5].map(dn=>`<td>${esc(s.absence&&s.absence[w]?s.absence[w][dn]??"":"")}</td>`).join("")).join("")+"</tr>"});
+  ah+=padRows(weeks.length*6,list.length,cls)+"</table>";
   out+=officialHead("سجل رصد غياب فصل")+ah+officialFoot()+'<div class="pagebreak"></div>';
   let h=`<table><tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}">${esc(weekLabel(cls,w))}${(cls.weekDates||[])[w]?`<br><small>${esc(cls.weekDates[w])}</small>`:""}</th>`).join("")}</tr>`;
   h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${esc(p.name)}</th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
   h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${p.max}</th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
   list.forEach((s,i)=>{
-   h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>`;
+   h+=`<tr><td>${stuNo(cls,s,i)}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>`;
    weeks.forEach(w=>{
     parts.forEach(p=>{const v=s.weekParts&&s.weekParts[w]?s.weekParts[w][p.key]:"";h+=`<td>${v==null?"":(isAbsentMark(v)?"غ":fmt(v))}</td>`});
     const wt=weekTotal(cls,s,w);h+=`<td>${wt==null?"":fmt(wt)}</td>`;
    });
    h+="</tr>";
   });
-  h+=padRows(weeks.length*(parts.length+1),list.length)+"</table>";
+  h+=padRows(weeks.length*(parts.length+1),list.length,cls)+"</table>";
   out+=officialHead("سجل رصد درجات فصل")+h+officialFoot()+'<div class="pagebreak"></div>';
  }
  const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
@@ -917,11 +941,33 @@ function weeksSheetsHTML(){
  list.forEach((s,i)=>{
   const tt=officialTotals(cls,s);const f=s.final||{};const abs=absenceSummary(cls,s);
   const partAvg=p=>{const vals=[];for(let w=0;w<cls.weeks;w++){const v=s.weekParts&&s.weekParts[w]?num(s.weekParts[w][p.key]):null;if(v!=null)vals.push(v)}return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null};
-  h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>${parts.map(p=>{const v=partAvg(p);return`<td>${v==null?"":fmt(v)}</td>`}).join("")}<td>${tt.avg==null?"":fmt(tt.avg)}</td>${fis.map(fi=>`<td>${esc(f[fi.key]??"")}</td>`).join("")}<td>${fmt(tt.total)}</td><td>${abs.total}</td></tr>`;
+  h+=`<tr><td>${stuNo(cls,s,i)}</td><td class="name">${esc(s.name||"(صف بدون اسم)")}</td>${parts.map(p=>{const v=partAvg(p);return`<td>${v==null?"":fmt(v)}</td>`}).join("")}<td>${tt.avg==null?"":fmt(tt.avg)}</td>${fis.map(fi=>`<td>${esc(f[fi.key]??"")}</td>`).join("")}<td>${fmt(tt.total)}</td><td>${abs.total}</td></tr>`;
  });
- h+=padRows(parts.length+3+fis.length,list.length)+"</table>";
+ h+=padRows(parts.length+3+fis.length,list.length,cls)+"</table>";
  out+=officialHead("سجل رصد درجات فصل")+h+officialFoot();
  return out;
+}
+function blankSheetHTML(){
+ const cls=cur();const list=rosterOrder(cls).filter(s=>s.name.trim());
+ const rows=(cols)=>list.map(s=>`<tr><td>${stuNo(cls,s)}</td><td class="name">${esc(s.name)}</td>${"<td></td>".repeat(cols)}</tr>`).join("")+padRows(cols,list.length,cls);
+ const note=`<p style="text-align:center;font-weight:700;margin:4px 0 8px">اكتب الدرجات بالإيد في الخانات الفاضية، وبعدين صوّر الورقة من «📷 تصوير الدفتر» — كل درجة هتتسجل عند رقم «م» بتاع صاحبها زي ما هو مطبوع هنا.</p>`;
+ if(cls.mode!=="official"){
+  const h=`<table><tr><th>م</th><th class="name">الاســــم</th>${cls.items.map(it=>`<th>${esc(it.name)}<br>(${it.max})</th>`).join("")}</tr>${rows(cls.items.length)}</table>`;
+  return note+h;
+ }
+ const parts=officialParts(cls);const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
+ const group=$("weekGroup").value||"0";
+ if(group==="final"){
+  const fis=finalItems(cls);
+  const h=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th><th colspan="${parts.length+1}">متوسط الأسابيع</th>${fis.map(f=>`<th rowspan="2">${esc(f.name)}<br>(${f.max})</th>`).join("")}</tr><tr>${parts.map(p=>`<th>${esc(p.name)}<br>(${p.max})</th>`).join("")}<th>المجموع<br>(${partMax})</th></tr>${rows(parts.length+1+fis.length)}</table>`;
+  return note+h;
+ }
+ const start=parseInt(group)||0;const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
+ let h=`<table><tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}">${esc(weekLabel(cls,w))}${(cls.weekDates||[])[w]?`<br><small>${esc(cls.weekDates[w])}</small>`:""}</th>`).join("")}</tr>`;
+ h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${esc(p.name)}</th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
+ h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>(${p.max})</th>`).join("")+`<th>(${partMax})</th>`).join("")}</tr>`;
+ h+=rows(weeks.length*(parts.length+1))+"</table>";
+ return note+h;
 }
 function rowsData(){
  const cls=cur();const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
@@ -931,16 +977,16 @@ function rowsData(){
   const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
   const weekHead=[];
   for(let w=0;w<cls.weeks;w++){const wl=weekLabel(cls,w);for(const part of parts)weekHead.push(`${wl} - ${part.name} (${part.max})`);weekHead.push(`${wl} - المجموع (${partMax})`)}
-  const head=["اسم الطالب",...weekHead,"متوسط الأسابيع",...fis.map(f=>`${f.name} (${f.max})`),"المجموع","النسبة %","التقدير","الترتيب","غياب بعذر","غياب بدون عذر","غياب من الدرجات (غ)","إجمالي أيام الغياب"];
+  const head=["م","اسم الطالب",...weekHead,"متوسط الأسابيع",...fis.map(f=>`${f.name} (${f.max})`),"المجموع","النسبة %","التقدير","الترتيب","غياب بعذر","غياب بدون عذر","غياب من الدرجات (غ)","إجمالي أيام الغياب"];
   const rows=sortedStudents(cls).map(s=>{const t=totals(cls,s);const f=s.final||{};const abs=absenceSummary(cls,s);
    const wk=[];
    for(let w=0;w<cls.weeks;w++){for(const part of parts)wk.push(n(s.weekParts&&s.weekParts[w]?s.weekParts[w][part.key]:""));const wt=weekTotal(cls,s,w);wk.push(wt==null?"":+fmt(wt))}
-   return[s.name||"(صف بدون اسم)",...wk,t.avg==null?"":+fmt(t.avg),...fis.map(fi=>n(f[fi.key])),+fmt(t.total),+fmt(t.pct),t.grade,ranks[s.id],abs.excused,abs.unexcused,abs.markAbsent,abs.total]});
+   return[stuNo(cls,s),s.name||"(صف بدون اسم)",...wk,t.avg==null?"":+fmt(t.avg),...fis.map(fi=>n(f[fi.key])),+fmt(t.total),+fmt(t.pct),t.grade,ranks[s.id],abs.excused,abs.unexcused,abs.markAbsent,abs.total]});
   return{head,rows,cls};
  }
- const head=["اسم الطالب",...cls.items.map(i=>`${i.name} (${i.max})`),"أعمال السنة","المجموع","النسبة %","التقدير","الترتيب","إجمالي أيام الغياب"];
+ const head=["م","اسم الطالب",...cls.items.map(i=>`${i.name} (${i.max})`),"أعمال السنة","المجموع","النسبة %","التقدير","الترتيب","إجمالي أيام الغياب"];
  const rows=sortedStudents(cls).map(s=>{const t=totals(cls,s);const abs=absenceSummary(cls,s);
-  return[s.name||"(صف بدون اسم)",...cls.items.map(it=>{const v=itemScore(cls,s,it);return v==null?"":+fmt(v)}),+fmt(t.year),+fmt(t.total),+fmt(t.pct),t.grade,ranks[s.id],abs.total]});
+  return[stuNo(cls,s),s.name||"(صف بدون اسم)",...cls.items.map(it=>{const v=itemScore(cls,s,it);return v==null?"":+fmt(v)}),+fmt(t.year),+fmt(t.total),+fmt(t.pct),t.grade,ranks[s.id],abs.total]});
  return{head,rows,cls};
 }
 function safeFilePart(s){return String(s||"").replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").trim()||"فصل"}
@@ -1034,7 +1080,10 @@ $("toggleWeeks").onclick=()=>{showWeeks=!showWeeks;renderBook()};
 $("addStudent").onclick=()=>{if(addStudent($("stuName").value)){$("stuName").value="";render();msg("تمت إضافة الطالب")}};
 $("pasteBtn").onclick=()=>{
  let ok=0,skip=0;
- $("pasteNames").value.split(/\n/).forEach(line=>{const name=line.split(/[,،\t]/)[0].trim();if(!name)return;addStudent(name,true)?ok++:skip++});
+ $("pasteNames").value.split(/\n/).forEach(line=>{const cells=line.split(/[,،\t]/).map(c=>c.trim()).filter(Boolean);if(!cells.length)return;
+   let name=cells[0],no=null;
+   if(cells.length>1&&/^\d{1,3}$/.test(cells[0].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)))){no=parseInt(cells[0].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));name=cells[1]}
+   if(!name)return;addStudent(name,true,no)?ok++:skip++});
  render();msg(`أُضيف ${ok} طالب، وتُرك ${skip} مكررًا أو فارغًا`,skip>0&&ok===0);
 };
 const XLSX_CDNS=["https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
@@ -1063,7 +1112,8 @@ $("importFile").onchange=async e=>{
    const cells=r.map(c=>String(c??"").trim()).filter(Boolean);
    if(!cells.length||(/اسم|name/i.test(cells.join(" "))&&cells.length<=3))return;
    const name=cells.find(c=>isNaN(c)&&c.length>2)||cells[0];
-   addStudent(name,true)?ok++:skip++;
+   const no=(cells.length>1&&/^\d{1,3}$/.test(cells[0])&&cells[0]!==name)?parseInt(cells[0]):null;
+   addStudent(name,true,no)?ok++:skip++;
   });
   render();msg(`استُورد ${ok} طالب، وتُرك ${skip} مكررًا`);
  }catch(err){msg("تعذر قراءة الملف: "+err.message,true)}
@@ -1452,7 +1502,7 @@ function nameSim(a,b){
 }
 function matchOcrStudent(name,cls,rowIdx,rowCount,rowNo){
  const list=cls.students.filter(stu=>stu.name.trim());
- const slot=(rowNo>=1&&rowNo<=80)?cls.students[rowNo-1]:null;
+ const slot=(rowNo>=1&&rowNo<=999)?stuByNo(cls,rowNo):null;
  if(slot&&slot.name.trim()){
   const conf=nameSim(name,slot.name);
   const scored=list.map(stu=>({stu,conf:nameSim(name,stu.name)})).sort((a,b)=>b.conf-a.conf);
@@ -1507,9 +1557,9 @@ function commitOcrData(rows,loose){
  const slots=ocrSlotsFor(cls);
  for(const r of rows){
   let stu=null;
-  if(r.rowNo>=1&&r.rowNo<=80){
-   while(cls.students.length<r.rowNo)cls.students.push(blankStudent(cls));
-   stu=cls.students[r.rowNo-1];
+  if(r.rowNo>=1&&r.rowNo<=999){
+   stu=stuByNo(cls,r.rowNo);
+   if(!stu){stu=blankStudent(cls,r.rowNo);cls.students.push(stu)}
    if(usedStu.has(stu.id))continue;
    usedStu.add(stu.id);
    if(!stu.name.trim())added++;
@@ -1555,24 +1605,24 @@ function buildOcrPreviewDom(rows,looseNumbers,file){
   ocrPending={rows:[],looseNumbers:[]};
  }else{
   const cls=cur();
-  let h='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th>رقم الصف</th><th>صورة الاسم</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th><th>حذف</th></tr>';
+  let h='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th>رقم م</th><th>صورة الاسم</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th><th>حذف</th></tr>';
   rows.forEach((r,i)=>{
    const m=cls?matchOcrStudent(r.name,cls,i,rows.length,r.rowNo):{state:"new"};
    const crop=ocrCropUrl(r);
    const shownName=(m.best&&(m.rowConflict||m.state==="ready"||m.state==="review"))?m.best.stu.name:r.name;
    const initMatchId=(m.state==="ready"||m.state==="review")&&m.best?m.best.stu.id:"";
    let stateHtml="";
-   if(m.rowConflict)stateHtml=`<div class="ocrstate warn">⚠ الصورة اتقرت «${esc(r.name)}» لكن صف رقم ${r.rowNo} في الكشف فيه «${esc(m.best.stu.name)}» — الاسم هيتاخد من الكشف والدرجات بس من الصورة. الصف ده مش هيتحفظ غير لما تعلّم ✓ بنفسك تأكيدًا إن الدرجات دي لطالب الكشف ده، أو غيّر رقم الصف</div>`;
-   else if(m.state==="ready"&&m.byRow)stateHtml=`<div class="ocrstate ok">✓ هيتكتب في صف رقم ${r.rowNo} زي الورقة (الاسم اتصحح من كشف نفس الصف)</div>`;
+   if(m.rowConflict)stateHtml=`<div class="ocrstate warn">⚠ الصورة اتقرت «${esc(r.name)}» لكن رقم م ${r.rowNo} في الكشف فيه «${esc(m.best.stu.name)}» — الاسم هيتاخد من الكشف والدرجات بس من الصورة. الصف ده مش هيتحفظ غير لما تعلّم ✓ بنفسك تأكيدًا إن الدرجات دي لطالب الكشف ده، أو غيّر رقم م</div>`;
+   else if(m.state==="ready"&&m.byRow)stateHtml=`<div class="ocrstate ok">✓ هيتكتب في رقم م ${r.rowNo} زي الورقة (الاسم اتصحح من كشف نفس الرقم)</div>`;
    else if(m.state==="ready")stateHtml=`<div class="ocrstate ok">✓ جاهز: مطابقة ${Math.round(m.best.conf*100)}% مع كشف الفصل</div>`;
    else if(m.state==="review")stateHtml=`<div class="ocrstate warn">⚠ راجعها: قريب من «${esc(m.best.stu.name)}»${m.second&&m.second.conf>=0.55?` و«${esc(m.second.stu.name)}»`:""}</div>`;
-   else stateHtml=r.rowNo?`<div class="ocrstate ok">✓ هيتكتب في صف رقم ${r.rowNo} زي ما هو في الورقة</div>`:`<div class="ocrstate">اسم جديد (سيُضاف للفصل)</div>`;
+   else stateHtml=r.rowNo?`<div class="ocrstate ok">✓ هيتكتب في رقم م ${r.rowNo} زي ما هو في الورقة</div>`:`<div class="ocrstate">اسم جديد (سيُضاف للفصل)</div>`;
    let selHtml="";
    const cands=(m.candidates||[]).filter(c=>c.conf>=0.4);
    if(cands.length){
     selHtml=`<div class="ocrraw">اتقرت: «${esc(r.name)}» — اختار الاسم الصح:</div><div class="ocrchips">${cands.map(c=>`<button type="button" data-ocr-pick="${i}" data-pick-id="${c.stu.id}" data-pick-name="${esc(c.stu.name)}">${esc(c.stu.name)} (${Math.round(c.conf*100)}%)</button>`).join("")}<button type="button" data-ocr-pick="${i}" data-pick-id="" data-pick-name="${esc(r.name)}">كما قُريت (اسم جديد)</button></div><select data-ocr-match="${i}">${cands.map(c=>`<option value="${c.stu.id}"${c.stu.id===initMatchId?" selected":""}>${esc(c.stu.name)} (${Math.round(c.conf*100)}%)</option>`).join("")}<option value=""${initMatchId?"":" selected"}>اسم جديد (${esc(r.name)})</option></select>`;
    }
-   h+=`<tr><td><input type="checkbox" data-ocr-use="${i}" ${m.state==="review"?"":"checked"}></td><td><input data-ocr-row="${i}" type="number" inputmode="numeric" min="1" max="80" value="${r.rowNo||""}" placeholder="رقم" style="width:64px;text-align:center" title="رقم الصف في الورقة — الاسم هيتكتب في نفس الرقم في الجدول"></td><td>${crop?`<img class="ocrcrop" src="${crop}" alt="قص الاسم">`:"—"}</td><td class="name"><input data-ocr-name="${i}" data-raw-name="${esc(r.name)}" value="${esc(shownName)}">${stateHtml}${selHtml}</td><td><input class="nums" data-ocr-nums="${i}" value="${r.numbers.join(" ")}" inputmode="decimal"></td><td><button type="button" class="small danger" data-ocr-del="${i}" title="حذف">✕</button></td></tr>`});
+   h+=`<tr><td><input type="checkbox" data-ocr-use="${i}" ${m.state==="review"?"":"checked"}></td><td><input data-ocr-row="${i}" type="number" inputmode="numeric" min="1" max="999" value="${r.rowNo||""}" placeholder="رقم" style="width:64px;text-align:center" title="رقم م في الورقة — الدرجات هتتسجل عند الطالب اللي رقمه م كده في الكشف"></td><td>${crop?`<img class="ocrcrop" src="${crop}" alt="قص الاسم">`:"—"}</td><td class="name"><input data-ocr-name="${i}" data-raw-name="${esc(r.name)}" value="${esc(shownName)}">${stateHtml}${selHtml}</td><td><input class="nums" data-ocr-nums="${i}" value="${r.numbers.join(" ")}" inputmode="decimal"></td><td><button type="button" class="small danger" data-ocr-del="${i}" title="حذف">✕</button></td></tr>`});
   if(looseNumbers.length)h+=`<tr><td><input type="checkbox" id="ocrUseLoose" ${rows.length?"":"checked"}></td><td>—</td><td>—</td><td class="name">درجات من غير أسماء (تُوزّع بالترتيب)</td><td><input class="nums" id="ocrLooseNums" value="${looseNumbers.join(" ")}" inputmode="decimal"></td><td></td></tr>`;
   h+='</table></div><p><button type="button" class="secondary" id="ocrAddRow">+ ضيف سطر فاضي</button></p>';
   const rosterCount=cls?cls.students.filter(x=>x.name.trim()).length:0;
@@ -1606,7 +1656,7 @@ function buildOcrPreviewDom(rows,looseNumbers,file){
  const addB=$("ocrAddRow");
  if(addB)addB.onclick=()=>{
   let tb=body.querySelector("table");
-  if(!tb){body.innerHTML='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th>رقم الصف</th><th>صورة الاسم</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th><th>حذف</th></tr></table></div><p><button type="button" class="secondary" id="ocrAddRow">+ ضيف سطر فاضي</button></p>';tb=body.querySelector("table")}
+  if(!tb){body.innerHTML='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th>رقم م</th><th>صورة الاسم</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th><th>حذف</th></tr></table></div><p><button type="button" class="secondary" id="ocrAddRow">+ ضيف سطر فاضي</button></p>';tb=body.querySelector("table")}
   const i=Date.now();const tr=document.createElement("tr");
   tr.innerHTML=`<td><input type="checkbox" data-ocr-use="${i}" checked></td><td><input data-ocr-row="${i}" type="number" inputmode="numeric" min="1" max="80" placeholder="رقم" style="width:64px;text-align:center"></td><td>—</td><td class="name"><input data-ocr-name="${i}" value="" placeholder="اسم الطالب"></td><td><input class="nums" data-ocr-nums="${i}" value="" inputmode="decimal" placeholder="الدرجات"></td><td><button type="button" class="small danger" title="حذف">✕</button></td>`;
   tr.querySelector("button").onclick=()=>tr.remove();tb.appendChild(tr);tr.querySelector("[data-ocr-name]").focus();
@@ -1986,7 +2036,7 @@ function renderOfficialBook(cls,t){
   head=`<tr><th class="idx">م</th><th class="name">الاســــم</th><th>متوسط الأسابيع<br>(${partMax})</th>${fis.map(f=>`<th><input class="hdin" data-fin-name="${f.key}" value="${esc(f.name)}" title="اضغط للتعديل"><br>من <input class="hdin maxin" data-fin-max="${f.key}" type="number" inputmode="decimal" min="0" step="0.5" value="${f.max}" title="الدرجة العظمى"></th>`).join("")}<th>المجموع الكلي<br>(${partMax+finMax})</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>إجمالي الغياب</th></tr>`;
   list.forEach((s,i)=>{const tt=totals(cls,s);missingTotal+=tt.missing;
    const f=s.final||{};const abs=absenceSummary(cls,s);
-   body+=`<tr data-stu-row="${s.id}"><td class="idx">${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td><td data-cell="avg">${tt.avg==null?"—":fmt(tt.avg)}</td>
+   body+=`<tr data-stu-row="${s.id}">${noCell(s)}<td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td><td data-cell="avg">${tt.avg==null?"—":fmt(tt.avg)}</td>
    ${fis.map(fi=>`<td><input class="grade" data-stu="${s.id}" data-final="${fi.key}" type="text" inputmode="decimal" data-max="${fi.max}" title="اكتب الدرجة أو غ للغائب" value="${esc(f[fi.key]??"")}"></td>`).join("")}
    <td data-cell="total"><strong>${fmt(tt.total)}</strong></td><td data-cell="pct">${fmt(tt.pct)}%</td><td data-cell="grade">${tt.grade}</td><td data-cell="rank">${ranks[s.id]}</td>
    <td><input class="grade" data-stu="${s.id}" data-final="absExcused" type="number" inputmode="numeric" min="0" value="${esc(f.absExcused??"")}"></td>
@@ -1998,7 +2048,7 @@ function renderOfficialBook(cls,t){
   head+=`<tr>${weeks.map(()=>parts.map(p=>`<th><input class="hdin" data-part-name="${p.key}" value="${esc(p.name)}" title="اضغط لتعديل اسم الخانة"></th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
   head+=`<tr>${weeks.map(()=>parts.map(p=>`<th><input class="hdin maxin" data-part-max="${p.key}" type="number" inputmode="decimal" min="0" step="0.5" value="${p.max}" title="الدرجة العظمى"></th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
   list.forEach((s,i)=>{
-   body+=`<tr data-stu-row="${s.id}"><td class="idx">${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
+   body+=`<tr data-stu-row="${s.id}">${noCell(s)}<td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
    weeks.forEach(w=>{
     parts.forEach(p=>{const v=s.weekParts&&s.weekParts[w]?s.weekParts[w][p.key]??"":"";
      body+=`<td><input class="grade" data-stu="${s.id}" data-weekpart="${w}:${p.key}" type="text" inputmode="decimal" data-max="${p.max}" title="اكتب الدرجة أو غ للغائب" value="${esc(v)}"></td>`;});
@@ -2007,10 +2057,10 @@ function renderOfficialBook(cls,t){
    body+="</tr>";
   });
  }
- const padN=Math.max(0,50-list.length);
- for(let r=0;r<padN;r++){const n=list.length+r+1;
-  if(group==="final"){body+=`<tr><td class="idx">${n}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td><td></td>`+finalItems(cls).map(()=>`<td><input class="grade padgrade" type="text" inputmode="decimal" title="اكتب اسم الطالب الأول"></td>`).join("")+"<td></td>".repeat(7)+"</tr>"}
-  else{const _st=parseInt(group)||0;const _wc=Math.min(_st+4,cls.weeks)-_st;body+=`<tr><td class="idx">${n}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+Array.from({length:_wc},()=>parts.map(()=>`<td><input class="grade padgrade" type="text" inputmode="decimal" title="اكتب اسم الطالب الأول"></td>`).join("")+"<td></td>").join("")+"</tr>"}
+ const padN=Math.max(0,50-list.length);const _pNos=padNos(cls,padN);
+ for(let r=0;r<padN;r++){const n=_pNos[r];
+  if(group==="final"){body+=`<tr><td class="idx">${n}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[n]||"")}"></td><td></td>`+finalItems(cls).map(()=>`<td><input class="grade padgrade" type="text" inputmode="decimal" title="اكتب اسم الطالب الأول"></td>`).join("")+"<td></td>".repeat(7)+"</tr>"}
+  else{const _st=parseInt(group)||0;const _wc=Math.min(_st+4,cls.weeks)-_st;body+=`<tr><td class="idx">${n}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[n]||"")}"></td>`+Array.from({length:_wc},()=>parts.map(()=>`<td><input class="grade padgrade" type="text" inputmode="decimal" title="اكتب اسم الطالب الأول"></td>`).join("")+"<td></td>").join("")+"</tr>"}
  }
  t.innerHTML=head+body;
  bindNameInputs(t);bindHeaderInputs(t);
@@ -2108,14 +2158,14 @@ function renderAbsenceBook(cls,t){
  head+=`<tr>${weeks.map(()=>absDays(cls).map((dn,di)=>`<th><input class="hdin dayin" data-day="${di}" value="${esc(dn)}" title="اضغط لتعديل اليوم"></th>`).join("")).join("")}</tr>`;
  let body="";
  list.forEach((s,i)=>{
-  body+=`<tr data-stu-row="${s.id}"><td class="idx">${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
+  body+=`<tr data-stu-row="${s.id}">${noCell(s)}<td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
   const abs=absenceSummary(cls,s);
   weeks.forEach(w=>{for(let dn=0;dn<6;dn++){const v=s.absence&&s.absence[w]?s.absence[w][dn]??"":"";
    body+=`<td><input class="absin" data-stu="${s.id}" data-abs="${w}:${dn}" maxlength="2" value="${esc(v)}" title="ح = حاضر، غ = غائب، ع = غائب بعذر"></td>`;}});
   body+=`<td data-cell="absExc">${abs.excused}</td><td data-cell="absUnexc">${abs.unexcused}</td><td data-cell="absTotal"><strong>${abs.total}</strong></td></tr>`;
  });
- const padN=Math.max(0,50-list.length);
- for(let r=0;r<padN;r++){body+=`<tr><td class="idx">${list.length+r+1}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+`<td><input class="absin padgrade" maxlength="2" title="اكتب اسم الطالب الأول"></td>`.repeat(weeks.length*6)+"<td></td>".repeat(3)+"</tr>"}
+ const padN=Math.max(0,50-list.length);const _pNos=padNos(cls,padN);
+ for(let r=0;r<padN;r++){body+=`<tr><td class="idx">${_pNos[r]}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[_pNos[r]]||"")}"></td>`+`<td><input class="absin padgrade" maxlength="2" title="اكتب اسم الطالب الأول"></td>`.repeat(weeks.length*6)+"<td></td>".repeat(3)+"</tr>"}
  t.innerHTML=head+body;bindNameInputs(t);bindHeaderInputs(t);
  $("bookWarn").textContent="اكتب في خانة اليوم: ح حاضر، غ غائب، ع غائب بعذر. و«غ» في خانة درجة بتتحسب غياب وصفر في المجموع.";
  renderTopFollow(cls);
@@ -2129,7 +2179,7 @@ $("tbAbsence").onclick=()=>{
  renderBook();
 };
 
-function __draftRowKey(inp){const tr=inp.closest("tr");const n=tr&&tr.cells[0]?parseInt(tr.cells[0].textContent):NaN;return isNaN(n)?(tr?tr.rowIndex:0):n}
+function __draftRowKey(inp){const tr=inp.closest("tr");const cell=tr&&tr.cells[0];const noInp=cell?cell.querySelector("input.noin"):null;const n=parseInt(noInp?noInp.value:(cell?cell.textContent:""));return isNaN(n)?(tr?tr.rowIndex:0):n}
 function bindNameInputs(t){lockBookCells()}
 function nameInput(inp){
  const cls=cur();if(!cls)return;
@@ -2172,7 +2222,7 @@ function nameChange(inp){
  }else{
   const row=__draftRowKey(inp);
   if(cls.draftNames)delete cls.draftNames[row];
-  if(addStudentAtRow(name,row)){save();render();msg("تمت إضافة الطالب في صف "+row+": "+name);
+  if(addStudentAtRow(name,row)){save();render();msg("تمت إضافة الطالب برقم م "+row+": "+name);
    const empties=document.querySelectorAll("#book input.newname");if(empties.length)enableEdit(empties[0]);
   }else renderBook();
  }
@@ -2209,7 +2259,8 @@ function absChange(inp){
  });
  book.addEventListener("change",e=>{
   const inp=e.target;if(!inp.classList)return;
-  if(inp.classList.contains("namein"))nameChange(inp);
+  if(inp.classList.contains("noin"))setStudentNo(inp);
+  else if(inp.classList.contains("namein"))nameChange(inp);
   else if(inp.classList.contains("absin"))absChange(inp);
   else if(inp.classList.contains("hdin"))headerChange(inp);
   else if(inp.classList.contains("grade")){
@@ -2220,7 +2271,7 @@ function absChange(inp){
  book.addEventListener("keydown",e=>{
   const inp=e.target;if(!inp.classList)return;
   if(inp.classList.contains("grade")||inp.classList.contains("absin"))navKey(e,inp);
-  else if((inp.classList.contains("namein")||inp.classList.contains("hdin"))&&e.key==="Enter"){e.preventDefault();inp.blur()}
+  else if((inp.classList.contains("namein")||inp.classList.contains("hdin")||inp.classList.contains("noin"))&&e.key==="Enter"){e.preventDefault();inp.blur()}
  });
  book.addEventListener("focusin",e=>{
   const inp=e.target;if(!inp.classList)return;
@@ -2248,6 +2299,9 @@ function renderParts(){
 $("addPart").onclick=()=>{const cls=cur();if(!cls)return;cls.parts=cls.parts||officialParts(cls);cls.parts.push({key:"p"+uid(),name:"خانة جديدة",max:10});render()};
 $("addFinal").onclick=()=>{const cls=cur();if(!cls)return;cls.finalItems=finalItems(cls);cls.finalItems.push({key:"f"+uid(),name:"خانة نهائية جديدة",max:10});render()};
 $("tbPrint").onclick=()=>$("printClass").click();
+const __printBlank=()=>{if(!cur())return;printHTML("كشف تسجيل بالإيد — اكتب الدرجات وصوّر الورقة",blankSheetHTML(),false)};
+$("tbPrintBlank").onclick=__printBlank;
+if($("printBlank"))$("printBlank").onclick=__printBlank;
 $("tbExcel").onclick=()=>$("exportExcel").click();
 $("tbSettings").onclick=()=>{renderSettingsPanes();$("settingsModal").classList.remove("hidden")};
 $("closeSettings").onclick=()=>$("settingsModal").classList.add("hidden");

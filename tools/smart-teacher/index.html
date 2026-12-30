@@ -132,7 +132,7 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
 <div class="row">
 <div><label>بحث عن طالب</label><input id="search" placeholder="اكتب جزءًا من الاسم"></div>
 <div><label>ترتيب الطلاب</label><select id="sortMode"><option value="seat">برقم الجلوس</option><option value="alpha">أبجديًا</option><option value="rank">بالترتيب (الأعلى درجة)</option></select></div>
-<div><label>أسابيع العرض</label><select id="weekGroup"></select></div><div class="narrow"><button class="secondary" id="toggleWeeks">إظهار / إخفاء الأسابيع</button></div>
+<div><label>أسابيع العرض</label><select id="weekGroup"></select></div><div class="narrow"><button class="secondary" id="weekMinus">− أسبوع</button></div><div class="narrow"><button class="secondary" id="weekPlus">+ أسبوع</button></div><div class="narrow"><button class="secondary" id="toggleWeeks">إظهار / إخفاء الأسابيع</button></div>
 </div>
 <p class="sub" style="color:var(--muted)">إدخال سريع: Enter أو السهم لأسفل للطالب التالي، والأسهم يمينًا ويسارًا بين الخانات. الخانة الصفراء = درجة ناقصة.</p>
 <div id="bookWarn" class="msg err"></div>
@@ -643,11 +643,21 @@ $("ocrBtn").onclick=async()=>{
   const{data}=await Tesseract.recognize(f,"ara+eng");
   $("ocrText").textContent=data.text;
   const numbers=(data.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
-  const editable=cls.items.filter(i=>!i.weekly);let k=0,filled=0;
-  for(const s of sortedStudents(cls))for(const it of editable){
-   if(k>=numbers.length)break;
-   if(numbers[k]<=it.max){s.grades[it.id]=numbers[k];filled++}
-   k++;
+  let k=0,filled=0;
+  if(cls.mode==="official"){
+   const start=parseInt($("weekGroup").value)||0;
+   for(const s of sortedStudents(cls))for(let w=start;w<Math.min(start+4,cls.weeks);w++)for(const p of officialParts(cls)){
+    if(k>=numbers.length)break;
+    if(numbers[k]<=p.max){s.weekParts=s.weekParts||[];s.weekParts[w]=s.weekParts[w]||{};s.weekParts[w][p.key]=numbers[k];filled++}
+    k++;
+   }
+  }else{
+   const editable=cls.items.filter(i=>!i.weekly);
+   for(const s of sortedStudents(cls))for(const it of editable){
+    if(k>=numbers.length)break;
+    if(numbers[k]<=it.max){s.grades[it.id]=numbers[k];filled++}
+    k++;
+   }
   }
   audit("قراءة صورة OCR",`مُلئت ${filled} خانة للمراجعة`);render();
   msg(`قُرئت الصورة ومُلئت ${filled} خانة. راجع كل درجة قبل الاعتماد.`);
@@ -734,6 +744,18 @@ function setOfficialGrade(inp){
  save();renderStats();renderBook();
 }
 $("weekGroup").onchange=renderBook;
+
+function changeWeeks(delta){
+ const cls=cur();if(!cls)return;
+ const n=Math.min(40,Math.max(1,cls.weeks+delta));
+ if(n===cls.weeks)return;
+ if(delta<0&&!confirm(`تقليل الأسابيع إلى ${n} سيحذف درجات الأسابيع الأخيرة. متأكد؟`))return;
+ cls.weeks=n;
+ cls.students.forEach(s=>{s.weekly=s.weekly||[];s.weekly.length=n;if(s.weekParts)s.weekParts.length=n});
+ audit("تعديل عدد الأسابيع",String(n));render();msg(`عدد الأسابيع الآن ${n}`);
+}
+$("weekPlus").onclick=()=>changeWeeks(1);
+$("weekMinus").onclick=()=>changeWeeks(-1);
 
 </script>
 </body>

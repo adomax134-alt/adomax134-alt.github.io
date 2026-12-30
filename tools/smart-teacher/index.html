@@ -89,6 +89,32 @@ label{font-size:13px;color:#444;display:block;margin-bottom:4px}
 #lock .box{background:#fff;color:#000;padding:24px;border:2px solid #000;width:min(360px,92vw);text-align:center}
 #lock input{width:100%;padding:10px;border:1.5px solid #999;margin:8px 0}
 footer{color:#555;text-align:center;padding:18px;font-size:13px}
+.hdin{width:100%;min-width:64px;border:0;border-bottom:1.5px dotted #888;background:transparent;text-align:center;font:inherit;font-weight:bold;padding:2px}
+.hdin:focus{outline:2px solid #1d6fb8;background:#eef6ff}
+.maxin{width:46px;min-width:46px}
+.weekin{min-width:90px;color:#c00000}
+.datein{font-size:12px;color:#444;min-width:80px}
+.dayin{min-width:52px}
+.morebar{margin:6px 0;text-align:center}
+.morebar summary{cursor:pointer;font-weight:bold;padding:8px;border:1.5px solid #000;border-radius:6px;background:#fff9db;list-style:none}
+#ocrPreview .box{max-width:760px}
+#ocrPreview table{font-size:15px}
+#ocrPreview td input{width:100%;text-align:right}
+#ocrPreview td input.nums{text-align:center;direction:ltr}
+.ocrimg{max-width:100%;max-height:220px;display:block;margin:8px auto;border:1.5px solid #999}
+@media(max-width:640px){
+ .toolbar{padding:6px;gap:6px;justify-content:space-between}
+ .toolbar button,.toolbar .btn{padding:12px 16px;font-size:16px;min-height:48px}
+ .toolbar .brand{font-size:15px}
+ .sheet{margin:0 auto;padding:8px 4px;border:0;box-shadow:none}
+ .stagebar button{font-size:17px;padding:12px 20px;min-height:48px;flex:1}
+ .weeknav button,.weeknav select{padding:12px 10px;font-size:15px;min-height:48px}
+ .tablebox{max-height:calc(100vh - 300px)}
+ th,td{height:38px;font-size:15px}
+ td input{width:52px;padding:8px 2px}
+ .offhead input{width:110px}
+ .sign{font-size:14px}
+}
 @media(max-width:640px){.offtitle{font-size:21px}td.name,th.name{min-width:160px}.offhead{font-size:14px}.offhead input{width:150px;font-size:14px}td input{width:50px}}
 @media print{
  body>*{display:none!important}
@@ -117,14 +143,14 @@ footer{color:#555;text-align:center;padding:18px;font-size:13px}
 
 <div class="toolbar">
 <span class="brand"><img src="../../logo.png" alt=""> Smart Teacher</span>
+<button id="tbOcr">📷 صورة ورقة</button>
 <button id="tbPrint">طباعة</button>
-<button id="tbExcel">إكسل</button>
-<button id="tbOcr">📷 تصوير ورقة</button>
-<button id="tbOcrGallery">رفع صورة ورقة</button>
-<span class="savestate" id="saveState">✓ الحفظ تلقائي شغال</span>
-<button id="tbAddStudent">إضافة طالب</button>
 <button id="tbSettings">إعدادات</button>
-<a class="btn" href="download.html">تحميل APK</a>
+<a class="btn" href="download.html">APK</a>
+<button id="tbExcel" class="hidden">إكسل</button>
+<button id="tbOcrGallery" class="hidden">رفع صورة ورقة</button>
+<button id="tbAddStudent" class="hidden">إضافة طالب</button>
+<span class="savestate" id="saveState">✓ اتحفظ</span>
 </div>
 
 <main class="sheet">
@@ -138,32 +164,40 @@ footer{color:#555;text-align:center;padding:18px;font-size:13px}
 <button data-stage="secondary">ثانوي</button>
 </div>
 <div class="offtitle" id="offTitle">سجل رصد درجات فصل</div>
-<div style="text-align:center;font-weight:bold" id="stageInfo"></div>
-<div class="helpstrip"><strong>الرصد في 3 خطوات:</strong> ① اختر المرحلة فوق &nbsp; ② اكتب أسماء الطلاب في خانة الاسم &nbsp; ③ اكتب الدرجة في خانتها واضغط <b>Enter</b> تنزل للطالب اللي بعده — المجموع والمتوسط بيتحسبوا لوحدهم، وكل حاجة بتتحفظ تلقائيًا أول ما تكتبها.</div>
+<div style="text-align:center;font-weight:bold" id="stageInfo" class="hidden"></div>
+<p style="text-align:center;margin:4px 0;font-size:14px">اضغط على أي عنوان أو رقم أو يوم في الجدول عشان تعدّله ✏️</p>
 <div id="ocrStatus"></div>
+<details class="morebar"><summary>الفصل والمادة وخيارات ▾</summary>
 <div class="offsub">
 <select id="classSelect" title="الفصل / المادة"></select>
 <input id="curGrade" title="الصف" placeholder="الصف">
 <input id="curClass" title="الفصل" placeholder="الفصل">
 <input id="curSubject" title="المادة" placeholder="المادة">
 <select id="sortMode" title="ترتيب الطلاب"><option value="seat">برقم الجلوس</option><option value="alpha">أبجديًا</option><option value="rank">بالترتيب (الأعلى درجة)</option></select>
-</div>
-<div class="weeknav">
-<button id="weekPrev">▶ الأسابيع السابقة</button>
-<select id="weekGroup"></select>
-<button id="weekNext">الأسابيع التالية ◀</button>
-<button id="tbAbsence">سجل الغياب</button>
+<input type="search" id="search" placeholder="بحث عن طالب">
 <button id="weekMinus" title="تقليل عدد الأسابيع">− أسبوع</button>
 <button id="weekPlus" title="زيادة عدد الأسابيع">+ أسبوع</button>
-<input type="search" id="search" placeholder="بحث عن طالب">
+</div></details>
+<div class="weeknav">
+<button id="weekPrev">▶ السابق</button>
+<select id="weekGroup"></select>
+<button id="weekNext">التالي ◀</button>
+<button id="tbAbsence">سجل الغياب</button>
 </div>
 <p class="msg" id="msg"></p>
 <div id="bookWarn" class="msg err"></div>
 <div class="tablebox"><table id="book"></table></div>
 <div class="sign"><span>معلم المادة</span><span>موجه المادة</span><span>مدير المدرسة</span></div>
-<p style="color:#555;font-size:13px;text-align:center">اكتب اسم الطالب في خانة الاسم، والدرجات في خاناتها، والمجموع بيتحسب لوحده. البيانات بتتحفظ على جهازك فقط.</p>
+
 </main>
 
+<div class="modal hidden" id="ocrPreview"><div class="box">
+<div class="mhead"><h2>مراجعة قراءة الصورة</h2><button id="ocrCancel">إلغاء ✕</button></div>
+<p style="font-size:15px">دي اللي اتقرت من الصورة. صلّح أي اسم أو درجة، وشيل علامة الصح من اللي مش عاوزه، وبعدين اضغط «املأ الجدول». مش هيتملّى حاجة قبل ما توافق.</p>
+<img id="ocrImg" class="ocrimg" alt="صورة الورقة">
+<div id="ocrPreviewBody"></div>
+<p class="row"><button id="ocrApply" style="font-size:17px;padding:12px">✓ املأ الجدول باللي فوق</button></p>
+</div></div>
 <div class="modal hidden" id="settingsModal"><div class="box">
 <div class="mhead"><h2>الإعدادات</h2><button id="closeSettings">إغلاق ✕</button></div>
 <div class="note"><strong>ملحوظة بسيطة:</strong> بياناتك تُحفظ على جهازك فقط (حفظ تلقائي) ولا تُرفع لأي سيرفر. اعمل نسخة احتياطية بملف JSON من وقت لآخر. القفل برقم سري وسجل التعديلات محليان على هذا الجهاز أيضًا.</div>
@@ -308,6 +342,7 @@ function templateItems(kind){
 }
 let state=load()||{school:"",admin:"",teacher:"",year:"",term:"الأول",classes:[],currentId:null,audit:[],pinHash:""};
 let showWeeks=true;
+const ABS_DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
 const STAGES={
  primary:{label:"ابتدائي",grade:"السادس الابتدائي",weeks:14,info:"ابتدائي: أعمال السنة 40 (تقييم أسبوعي 10 + اختبار شهري 15 + واجب 5 + كراسة حصة 5 + مواظبة وسلوك 5) + امتحان الفصل 60 = 100",
   parts:[{key:"eval",name:"تقييم أسبوعي",max:10},{key:"homework",name:"واجب منزلي",max:5},{key:"classwork",name:"كراسة حصة",max:5},{key:"behavior",name:"مواظبة وسلوك",max:5}],
@@ -380,7 +415,7 @@ function render(){
  const cls=cur();if(cls){state.currentId=cls.id;sel.value=cls.id}
  const wg=$("weekGroup");if(cls){const groups=[];for(let s=0;s<cls.weeks;s+=4)groups.push(s);const prev=wg.value;wg.innerHTML=groups.map(s=>`<option value="${s}">الأسابيع ${s+1} - ${Math.min(s+4,cls.weeks)}</option>`).join("")+`<option value="final">المتوسط والخانات النهائية والغياب</option>`;if([...wg.options].some(o=>o.value===prev))wg.value=prev}
  document.querySelectorAll("#stageBar button").forEach(b=>b.classList.toggle("active",!!cls&&cls.stage===b.dataset.stage));
- if(cls){$("stageInfo").textContent=(STAGES[cls.stage]?STAGES[cls.stage].info:"")+" — وكل الخانات قابلة للتعديل من الإعدادات";
+ if(cls){$("stageInfo").textContent=STAGES[cls.stage]?STAGES[cls.stage].info:"";
   if(document.activeElement!==$("curGrade"))$("curGrade").value=cls.grade||"";
   if(document.activeElement!==$("curClass"))$("curClass").value=cls.className||"";
   if(document.activeElement!==$("curSubject"))$("curSubject").value=cls.subject||"";}
@@ -599,12 +634,12 @@ function weeksSheetsHTML(){
  for(let start=0;start<cls.weeks;start+=4){
   const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
   {const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
-   let ah=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="6">الأسبوع ${w+1}</th>`).join("")}</tr>`;
-   ah+=`<tr>${weeks.map(()=>DAYS.map(dn=>`<th>${dn}</th>`).join("")).join("")}</tr>`;
+   let ah=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="6">${esc(weekLabel(cls,w))}${(cls.weekDates||[])[w]?`<br><small>${esc(cls.weekDates[w])}</small>`:""}</th>`).join("")}</tr>`;
+   ah+=`<tr>${weeks.map(()=>absDays(cls).map(dn=>`<th>${esc(dn)}</th>`).join("")).join("")}</tr>`;
    list.forEach((s,i)=>{ah+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>`+weeks.map(w=>[0,1,2,3,4,5].map(dn=>`<td>${esc(s.absence&&s.absence[w]?s.absence[w][dn]??"":"")}</td>`).join("")).join("")+"</tr>"});
    ah+=padRows(weeks.length*6,list.length)+"</table>";
    out+=officialHead("سجل رصد غياب فصل")+ah+officialFoot()+'<div class="pagebreak"></div>';}
-  let h=`<table><tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}">الأسبوع ${w+1}</th>`).join("")}</tr>`;
+  let h=`<table><tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}">${esc(weekLabel(cls,w))}${(cls.weekDates||[])[w]?`<br><small>${esc(cls.weekDates[w])}</small>`:""}</th>`).join("")}</tr>`;
   h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${esc(p.name)}</th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
   h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${p.max}</th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
   list.forEach((s,i)=>{
@@ -779,21 +814,138 @@ async function loadTesseract(){
 async function preprocessImage(file){
  try{
   const bmp=await createImageBitmap(file);
-  const scale=Math.min(1,2200/Math.max(bmp.width,bmp.height));
+  // كبّر الصورة الصغيرة وقلّل الكبيرة جدًا: القراءة أحسن حوالين 2000 بكسل
+  let scale=2000/Math.max(bmp.width,bmp.height);
+  scale=Math.min(2.5,Math.max(0.6,scale));
+  if(Math.max(bmp.width,bmp.height)*scale>2600)scale=2600/Math.max(bmp.width,bmp.height);
   const cv=document.createElement("canvas");cv.width=Math.round(bmp.width*scale);cv.height=Math.round(bmp.height*scale);
-  const ctx=cv.getContext("2d");ctx.drawImage(bmp,0,0,cv.width,cv.height);
+  const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.drawImage(bmp,0,0,cv.width,cv.height);
   const img=ctx.getImageData(0,0,cv.width,cv.height),d=img.data;
-  for(let i=0;i<d.length;i+=4){let g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];g=g<150?g*0.75:Math.min(255,g*1.12+12);d[i]=d[i+1]=d[i+2]=g}
+  const gray=new Float32Array(cv.width*cv.height);
+  let lo=255,hi=0;
+  for(let i=0,j=0;i<d.length;i+=4,j++){const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];gray[j]=g;if(g<lo)lo=g;if(g>hi)hi=g}
+  const range=Math.max(40,hi-lo);
+  for(let i=0,j=0;i<d.length;i+=4,j++){
+   let g=(gray[j]-lo)/range*255;               // مد التباين
+   g=g<140?g*0.72:Math.min(255,g*1.08+14);      // تغميق الحبر وتفتيح الورق
+   d[i]=d[i+1]=d[i+2]=g;
+  }
   ctx.putImageData(img,0,0);
   return await new Promise(res=>cv.toBlob(res,"image/png"));
  }catch(e){return file}
 }
+const OCR_BAD=/سجل|رصد|درجات|غياب|الأسبوع|الاسبوع|المجموع|تقييم|مواظبة|الأداء|الاداء|اختبار|مشروع|امتحان|الاسم|مدرسة|إدارة|ادارة|الطالب|فصل|مادة|معلم|موجه|مدير|حاضر|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/;
+function cleanOcrName(raw){
+ // الاسم العربي بس: شيل أي حروف لاتينية أو رموز مشوهة
+ const words=String(raw||"").replace(/[^؀-ۿ\s]/g," ").split(/\s+/)
+  .map(w=>w.replace(/[ً-ٰٟ]/g,"").trim())
+  .filter(w=>w.length>=2&&!/^(.)\1+$/.test(w));
+ if(words.length<2)return null;
+ const name=words.slice(0,5).join(" ");
+ if(name.length<6||OCR_BAD.test(name))return null;
+ return name;
+}
 function parseOcrText(text){
  const norm=String(text||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".");
- const numbers=(norm.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>n>=0&&n<=100);
- const names=norm.split(/\n/).map(l=>l.replace(/[0-9.\-|_\/\\:;،,()\[\]]/g," ").replace(/\s+/g," ").trim())
-  .filter(l=>/[؀-ۿ]/.test(l)&&l.split(" ").length>=2&&l.length>=6&&!/سجل|رصد|درجات|غياب|الأسبوع|الاسبوع|المجموع|تقييم|مواظبة|الأداء|الاداء|اختبار|مشروع|امتحان|الاسم|مدرسة|إدارة|ادارة/.test(l));
- return{numbers,names};
+ const rows=[];const seen=new Set();const looseNumbers=[];
+ for(const line of norm.split(/\n/)){
+  if(!line.trim())continue;
+  let numbers=[];
+  for(const tok of (line.match(/\d+(?:\.\d+)?/g)||[])){
+   const n=Number(tok);
+   if(n>45&&/^\d+$/.test(tok)){ // خانتان متجاورتان اتلزقوا في رقم واحد مثل 149 = 14 + 9
+    let split=null;
+    for(const i of [2,1,3]){if(i>=tok.length)continue;const a=+tok.slice(0,i),b=+tok.slice(i);if(a<=20&&b<=20){split=[a,b];break}}
+    if(split){numbers.push(...split);continue}
+   }
+   if(n>=0&&n<=100)numbers.push(n);
+  }
+  const name=cleanOcrName(line);
+  if(name){
+   // أول رقم لو هو رقم الصف التسلسلي شيله
+   if(numbers.length>1&&numbers[0]===rows.length+1)numbers=numbers.slice(1);
+   if(seen.has(name))continue;
+   seen.add(name);rows.push({name,numbers});
+  }else if(numbers.length&&!/^\s*\d+\s*$/.test(line)){
+   looseNumbers.push(...numbers);
+  }
+ }
+ return{rows,looseNumbers};
+}
+let ocrPending=null;
+function showOcrPreview(rows,looseNumbers,file){
+ const body=$("ocrPreviewBody");
+ try{$("ocrImg").src=URL.createObjectURL(file)}catch(e){$("ocrImg").removeAttribute("src")}
+ if(!rows.length&&!looseNumbers.length){
+  body.innerHTML='<p class="msg err">القراءة ما طلّعتش أسماء أو درجات واضحة. جرّب صورة أقرب وإضاءة أحسن والورقة مستقيمة، أو اكتب يدويًا في الجدول.</p>';
+  ocrPending=null;
+ }else{
+  let h='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th></tr>';
+  rows.forEach((r,i)=>{h+=`<tr><td><input type="checkbox" data-ocr-use="${i}" checked></td><td class="name"><input data-ocr-name="${i}" value="${esc(r.name)}"></td><td><input class="nums" data-ocr-nums="${i}" value="${r.numbers.join(" ")}" inputmode="decimal"></td></tr>`});
+  if(looseNumbers.length)h+=`<tr><td><input type="checkbox" id="ocrUseLoose" ${rows.length?"":"checked"}></td><td class="name">درجات من غير أسماء (تتملّى بالترتيب)</td><td><input class="nums" id="ocrLooseNums" value="${looseNumbers.join(" ")}" inputmode="decimal"></td></tr>`;
+  h+="</table></div>";
+  body.innerHTML=h;
+  ocrPending={rows};
+ }
+ $("ocrPreview").classList.remove("hidden");
+}
+function applyOcrPreview(){
+ const cls=cur();if(!cls)return;
+ const rows=[];
+ document.querySelectorAll("[data-ocr-name]").forEach(el=>{
+  const i=el.dataset.ocrName;
+  const use=document.querySelector(`[data-ocr-use="${i}"]`);
+  if(use&&!use.checked)return;
+  const name=el.value.trim();if(!name)return;
+  const numbers=($("ocrPreviewBody").querySelector(`[data-ocr-nums="${i}"]`).value.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>n>=0&&n<=100);
+  rows.push({name,numbers});
+ });
+ const looseEl=$("ocrLooseNums"),looseUse=$("ocrUseLoose");
+ const loose=(looseEl&&looseUse&&looseUse.checked)?(looseEl.value.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>n>=0&&n<=100):[];
+ // خانات العرض الحالي بالترتيب لكل طالب
+ const slotsFor=()=>{
+  const slots=[];
+  if(cls.mode==="official"){
+   const group=$("weekGroup").value;
+   if(group==="final"){for(const fi of finalItems(cls))slots.push({max:fi.max,set:(st,v)=>{st.final=st.final||{};st.final[fi.key]=v}})}
+   else{const start=parseInt(group)||0;
+    for(let w=start;w<Math.min(start+4,cls.weeks);w++)for(const part of officialParts(cls))
+     slots.push({max:part.max,set:(st,v)=>{st.weekParts=st.weekParts||[];st.weekParts[w]=st.weekParts[w]||{};st.weekParts[w][part.key]=v}});}
+  }else{
+   for(const it of cls.items.filter(i=>!i.weekly))slots.push({max:it.max,set:(st,v)=>{st.grades[it.id]=v}});
+  }
+  return slots;
+ };
+ let added=0,filled=0;
+ for(const r of rows){
+  let stu=cls.students.find(x=>x.name.trim()===r.name);
+  if(!stu){if(addStudent(r.name,"",true)){added++;stu=cls.students.find(x=>x.name.trim()===r.name)}}
+  if(!stu)continue;
+  const slots=slotsFor();let k=0;
+  for(const slot of slots){
+   while(k<r.numbers.length&&r.numbers[k]>slot.max)k++;
+   if(k>=r.numbers.length)break;
+   slot.set(stu,r.numbers[k++]);filled++;
+  }
+ }
+ if(loose.length){
+  let k=0;
+  for(const stu of sortedStudents(cls)){
+   const slots=slotsFor();
+   for(const slot of slots){
+    while(k<loose.length&&loose[k]>slot.max)k++;
+    if(k>=loose.length)break;
+    slot.set(stu,loose[k++]);filled++;
+   }
+   if(k>=loose.length)break;
+  }
+ }
+ audit("قراءة صورة OCR",`اتملت ${filled} خانة وأُضيف ${added} اسم بعد المراجعة`);
+ save();render();
+ $("ocrPreview").classList.add("hidden");
+ ocrStatus(`✓ اتملت ${filled} خانة${added?` واتضاف ${added} اسم`:""}. راجع الجدول قبل الاعتماد.`);
+ msg(`اتملت ${filled} خانة من الصورة. راجعها في الجدول.`);
 }
 async function runOcr(file){
  const cls=cur();
@@ -804,10 +956,11 @@ async function runOcr(file){
   await loadTesseract();
   const img=await preprocessImage(file);
   ocrStatus("جارٍ قراءة الصورة... ممكن تاخد دقيقة أول مرة");
-  let data=null,lastErr=null;
+  let parsed=null,lastErr=null;
   const logger=m=>{if(m.status==="recognizing text")ocrStatus("جارٍ قراءة الصورة... "+Math.round(m.progress*100)+"%")};
+  // عربي فقط أولًا: الأسماء عربية، والخلط مع الإنجليزية هو اللي كان بيطلع حروف مشوهة
   const attempts=[
-   ["ara+eng",{logger}],
+   ["ara",{logger}],
    ["ara",{logger,langPath:"https://unpkg.com/@tesseract.js-data/ara/4.0.0_best_int",
      workerPath:"https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js",
      corePath:"https://unpkg.com/tesseract.js-core@5.1.0"}],
@@ -817,54 +970,25 @@ async function runOcr(file){
    let worker=null;
    try{
     worker=await Tesseract.createWorker(langs,1,opts);
-    data=(await worker.recognize(img)).data;
-    break;
+    try{await worker.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"})}catch(e){}
+    const data=(await worker.recognize(img)).data;
+    const p=parseOcrText(data.text);
+    if(p.rows.length||p.looseNumbers.length){parsed=p;break}
+    if(!parsed)parsed=p;
    }catch(e){lastErr=e;ocrStatus("جارٍ تجربة مصدر تاني لقراءة الصورة...")}
    finally{if(worker)try{await worker.terminate()}catch(e){}}
   }
-  if(!data)throw lastErr||new Error("تعذرت القراءة");
-  const{numbers,names}=parseOcrText(data.text);
-  let addedNames=0;
-  if(!cls.students.length&&names.length){
-   for(const n of names.slice(0,50)){if(addStudent(n,"",true))addedNames++}
-  }
-  let k=0,filled=0;
-  const list=sortedStudents(cls);
-  if(cls.mode==="official"){
-   const group=$("weekGroup").value;
-   if(group==="final"){
-    const fis=finalItems(cls);
-    for(const st of list)for(const fi of fis){
-     while(k<numbers.length&&numbers[k]>fi.max)k++;
-     if(k>=numbers.length)break;
-     st.final=st.final||{};st.final[fi.key]=numbers[k++];filled++;
-    }
-   }else{
-    const start=parseInt(group)||0;
-    for(const st of list)for(let w=start;w<Math.min(start+4,cls.weeks);w++)for(const part of officialParts(cls)){
-     while(k<numbers.length&&numbers[k]>part.max)k++;
-     if(k>=numbers.length)break;
-     st.weekParts=st.weekParts||[];st.weekParts[w]=st.weekParts[w]||{};st.weekParts[w][part.key]=numbers[k++];filled++;
-    }
-   }
-  }else{
-   const editable=cls.items.filter(i=>!i.weekly);
-   for(const st of list)for(const it of editable){
-    while(k<numbers.length&&numbers[k]>it.max)k++;
-    if(k>=numbers.length)break;
-    st.grades[it.id]=numbers[k++];filled++;
-   }
-  }
-  audit("قراءة صورة OCR",`مُلئت ${filled} خانة وأُضيف ${addedNames} اسم للمراجعة`);
-  save();render();
-  ocrStatus(`✓ اتقرت الصورة: اتملت ${filled} خانة${addedNames?` واتضاف ${addedNames} اسم`:""}. راجع كل درجة في الجدول قبل ما تعتمدها، لأن قراءة خط اليد مش دقيقة دايمًا.`);
-  msg(`اتقرت الصورة واتملت ${filled} خانة. راجعها في الجدول.`);
+  if(!parsed)throw lastErr||new Error("تعذرت القراءة");
+  ocrStatus("");
+  showOcrPreview(parsed.rows,parsed.looseNumbers,file);
  }catch(err){
   ocrStatus("⚠ تعذرت قراءة الصورة: "+(err&&err.message?err.message:err)+" — جرّب صورة أوضح وإضاءة كويسة، واتأكد إن النت شغال أول مرة.");
   msg("تعذرت قراءة الصورة",true);
  }
 }
 $("ocrBtn").onclick=()=>runOcr($("ocrFile").files[0]);
+$("ocrCancel").onclick=()=>$("ocrPreview").classList.add("hidden");
+$("ocrApply").onclick=applyOcrPreview;
 function pickOcrImage(camera){
  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
  if(camera)inp.setAttribute("capture","environment");
@@ -905,6 +1029,22 @@ function officialTotals(cls,stu){
  return{year:avg||0,exam:fin,total,max,pct:max?total/max*100:0,missing,grade:gradeOf(max?total/max*100:0),avg,tests:fin,proj:num(stu.final?.project)};
 }
 
+function weekLabel(cls,w){return (cls.weekLabels||[])[w]||("الأسبوع "+(w+1))}
+function absDays(cls){return cls.absDays&&cls.absDays.length===6?cls.absDays:ABS_DAYS}
+function bindHeaderInputs(t){
+ const cls=cur();if(!cls)return;
+ if(!cls.parts)cls.parts=officialParts(cls);
+ if(!cls.finalItems||!cls.finalItems.length)cls.finalItems=finalItems(cls);
+ const done=(what)=>{audit("تعديل رأس الجدول",what);save();renderBook();msg("اتعدّل: "+what)};
+ t.querySelectorAll("[data-part-name]").forEach(el=>el.onchange=()=>{const r=cls.parts.find(x=>x.key===el.dataset.partName);if(r&&el.value.trim()){r.name=el.value.trim();done(r.name)}else renderBook()});
+ t.querySelectorAll("[data-part-max]").forEach(el=>el.onchange=()=>{const r=cls.parts.find(x=>x.key===el.dataset.partMax);const v=parseFloat(el.value);if(r&&!isNaN(v)&&v>=0){r.max=v;done(r.name+" من "+v)}else renderBook()});
+ t.querySelectorAll("[data-fin-name]").forEach(el=>el.onchange=()=>{const r=cls.finalItems.find(x=>x.key===el.dataset.finName);if(r&&el.value.trim()){r.name=el.value.trim();done(r.name)}else renderBook()});
+ t.querySelectorAll("[data-fin-max]").forEach(el=>el.onchange=()=>{const r=cls.finalItems.find(x=>x.key===el.dataset.finMax);const v=parseFloat(el.value);if(r&&!isNaN(v)&&v>=0){r.max=v;done(r.name+" من "+v)}else renderBook()});
+ t.querySelectorAll("[data-week-label]").forEach(el=>el.onchange=()=>{cls.weekLabels=cls.weekLabels||[];cls.weekLabels[+el.dataset.weekLabel]=el.value.trim();done(el.value.trim()||("الأسبوع "+(+el.dataset.weekLabel+1)))});
+ t.querySelectorAll("[data-week-date]").forEach(el=>el.onchange=()=>{cls.weekDates=cls.weekDates||[];cls.weekDates[+el.dataset.weekDate]=el.value.trim();done("تاريخ "+weekLabel(cls,+el.dataset.weekDate))});
+ t.querySelectorAll("[data-day]").forEach(el=>el.onchange=()=>{cls.absDays=[...absDays(cls)];if(el.value.trim())cls.absDays[+el.dataset.day]=el.value.trim();done("يوم "+cls.absDays[+el.dataset.day])});
+ t.querySelectorAll(".hdin").forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}}));
+}
 function renderOfficialBook(cls,t){
  const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
  const parts=officialParts(cls);const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
@@ -913,7 +1053,7 @@ function renderOfficialBook(cls,t){
  let head,body="";let missingTotal=0;
  if(group==="final"){
   const fis=finalItems(cls);const finMax=fis.reduce((a,f)=>a+(+f.max||0),0);
-  head=`<tr><th>م</th><th class="name">الاســــم</th><th>متوسط الأسابيع (${partMax})</th>${fis.map(f=>`<th>${esc(f.name)} (${f.max})</th>`).join("")}<th>المجموع الكلي (${partMax+finMax})</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>عدد أيام الغياب</th></tr>`;
+  head=`<tr><th>م</th><th class="name">الاســــم</th><th>متوسط الأسابيع<br>(${partMax})</th>${fis.map(f=>`<th><input class="hdin" data-fin-name="${f.key}" value="${esc(f.name)}" title="اضغط للتعديل"><br>من <input class="hdin maxin" data-fin-max="${f.key}" type="number" inputmode="decimal" min="0" step="0.5" value="${f.max}" title="الدرجة العظمى"></th>`).join("")}<th>المجموع الكلي<br>(${partMax+finMax})</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>عدد أيام الغياب</th></tr>`;
   list.forEach((s,i)=>{const tt=officialTotals(cls,s);missingTotal+=tt.missing;
    const f=s.final||{};
    body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td><td>${tt.avg==null?"—":fmt(tt.avg)}</td>
@@ -924,9 +1064,9 @@ function renderOfficialBook(cls,t){
    <td>${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)}</td></tr>`;});
  }else{
   const start=parseInt(group)||0;const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
-  head=`<tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}">الأسبوع ${w+1}</th>`).join("")}</tr>`;
-  head+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${esc(p.name)}</th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
-  head+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${p.max}</th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
+  head=`<tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}"><input class="hdin weekin" data-week-label="${w}" value="${esc(weekLabel(cls,w))}" title="اضغط لتعديل اسم الأسبوع"><br><input class="hdin datein" data-week-date="${w}" value="${esc((cls.weekDates||[])[w]||"")}" placeholder="التاريخ" title="تاريخ الأسبوع"></th>`).join("")}</tr>`;
+  head+=`<tr>${weeks.map(()=>parts.map(p=>`<th><input class="hdin" data-part-name="${p.key}" value="${esc(p.name)}" title="اضغط لتعديل اسم الخانة"></th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
+  head+=`<tr>${weeks.map(()=>parts.map(p=>`<th><input class="hdin maxin" data-part-max="${p.key}" type="number" inputmode="decimal" min="0" step="0.5" value="${p.max}" title="الدرجة العظمى"></th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
   list.forEach((s,i)=>{
    body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
    weeks.forEach(w=>{
@@ -943,7 +1083,7 @@ function renderOfficialBook(cls,t){
   else{const _st=parseInt(group)||0;const _wc=Math.min(_st+4,cls.weeks)-_st;body+=`<tr><td>${n}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+"<td></td>".repeat(_wc*(parts.length+1))+"</tr>"}
  }
  t.innerHTML=head+body;
- bindNameInputs(t);
+ bindNameInputs(t);bindHeaderInputs(t);
  t.querySelectorAll("input.grade").forEach(inp=>{
   inp.classList.toggle("missing",inp.value==="");
   inp.addEventListener("input",()=>setOfficialGrade(inp,true));
@@ -989,13 +1129,12 @@ $("weekPlus").onclick=()=>changeWeeks(1);
 $("weekMinus").onclick=()=>changeWeeks(-1);
 
 
-const ABS_DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
 function renderAbsenceBook(cls,t){
  const group=$("weekGroup").value||"0";const start=parseInt(group)||0;
  const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
  const list=sortedStudents(cls);
- let head=`<tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="6">الأسبوع ${w+1}</th>`).join("")}<th rowspan="2">غياب بعذر</th><th rowspan="2">غياب بدون عذر</th><th rowspan="2">الإجمالي</th></tr>`;
- head+=`<tr>${weeks.map(()=>ABS_DAYS.map(dn=>`<th>${dn}</th>`).join("")).join("")}</tr>`;
+ let head=`<tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="6"><input class="hdin weekin" data-week-label="${w}" value="${esc(weekLabel(cls,w))}" title="اضغط لتعديل اسم الأسبوع"><br><input class="hdin datein" data-week-date="${w}" value="${esc((cls.weekDates||[])[w]||"")}" placeholder="التاريخ" title="تاريخ الأسبوع"></th>`).join("")}<th rowspan="2">غياب بعذر</th><th rowspan="2">غياب بدون عذر</th><th rowspan="2">الإجمالي</th></tr>`;
+ head+=`<tr>${weeks.map(()=>absDays(cls).map((dn,di)=>`<th><input class="hdin dayin" data-day="${di}" value="${esc(dn)}" title="اضغط لتعديل اليوم"></th>`).join("")).join("")}</tr>`;
  let body="";
  list.forEach((s,i)=>{
   body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
@@ -1007,7 +1146,7 @@ function renderAbsenceBook(cls,t){
  });
  const padN=Math.max(0,50-list.length);
  for(let r=0;r<padN;r++){body+=`<tr><td>${list.length+r+1}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+"<td></td>".repeat(weeks.length*6+3)+"</tr>"}
- t.innerHTML=head+body;bindNameInputs(t);
+ t.innerHTML=head+body;bindNameInputs(t);bindHeaderInputs(t);
  t.querySelectorAll("input.absin").forEach(inp=>{
   inp.addEventListener("input",()=>{
    const stu=cls.students.find(x=>x.id===inp.dataset.stu);if(!stu)return;
@@ -1019,7 +1158,7 @@ function renderAbsenceBook(cls,t){
    const [w,dn]=inp.dataset.abs.split(":");stu.absence=stu.absence||[];stu.absence[w]=stu.absence[w]||[];
    const v=inp.value.trim();const old=stu.absence[w][dn]??"";
    if(v)stu.absence[w][dn]=v;else delete stu.absence[w][dn];
-   audit("رصد غياب",`${stu.name} - أسبوع ${+w+1} ${ABS_DAYS[dn]}: ${old} ← ${v}`);
+   audit("رصد غياب",`${stu.name} - أسبوع ${+w+1} ${absDays(cls)[dn]}: ${old} ← ${v}`);
    save();renderBook();
   });
   inp.addEventListener("keydown",e=>navKey(e,inp));
@@ -1079,7 +1218,7 @@ $("tbSettings").onclick=()=>$("settingsModal").classList.remove("hidden");
 $("closeSettings").onclick=()=>$("settingsModal").classList.add("hidden");
 $("settingsModal").addEventListener("click",e=>{if(e.target.id==="settingsModal")e.target.classList.add("hidden")});
 $("tbAddStudent").onclick=()=>{const e=document.querySelector("#book input.newname");if(e){e.scrollIntoView({block:"center"});e.focus()}else msg("الفصل مليان 50 طالب، زوّد من إعدادات الطلاب",true)};
-$("tbOcr").onclick=()=>pickOcrImage(true);
+$("tbOcr").onclick=()=>pickOcrImage(false);
 $("tbOcrGallery").onclick=()=>pickOcrImage(false);
 function stepWeekGroup(d){const wg=$("weekGroup");const n=Math.min(wg.options.length-1,Math.max(0,wg.selectedIndex+d));if(n!==wg.selectedIndex){wg.selectedIndex=n;renderBook()}}
 $("weekPrev").onclick=()=>stepWeekGroup(-1);

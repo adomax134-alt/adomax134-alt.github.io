@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://adomax134-alt.github.io/tools/smart-teacher/" />
 <link rel="icon" type="image/png" href="../../favicon.png" />
 <link rel="apple-touch-icon" href="../../logo.png" />
-<meta name="theme-color" content="#0a2540" />
+<meta name="theme-color" content="#ffffff" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="adomax" />
 <meta property="og:locale" content="ar_EG" />
@@ -19,58 +19,83 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3585773369202830" crossorigin="anonymous"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
-:root{--navy:#0a2540;--navy2:#123a63;--blue:#1d6fb8;--sky:#e8f2fb;--line:#cfdff0;--text:#12263a;--muted:#5b7186;--ok:#137547;--warn:#b45309;--bad:#b42318;--bg:#f4f8fc}
-*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
-header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 16px}
-.wrap{max-width:1280px;margin:auto;padding:0 14px}
-.brand{display:flex;align-items:center;gap:12px}.brand img{width:46px;height:46px;border-radius:10px;background:#fff}
-h1{margin:0;font-size:26px}.sub{opacity:.88;margin-top:4px;font-size:14px}
-.note{background:#fff7e6;border:1px solid #f2d492;border-radius:10px;padding:10px 12px;margin:14px 0;font-size:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(10,37,64,.05)}
-h2{margin:0 0 12px;color:var(--navy);font-size:19px}h3{color:var(--navy)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#e8e8e8;color:#000}
+button,.btn{background:#fff;color:#000;border:1.5px solid #000;border-radius:4px;padding:7px 14px;font:inherit;font-weight:bold;cursor:pointer;display:inline-block;text-decoration:none}
+button:hover{background:#fff3b0}
+button.secondary{background:#fff;color:#000}
+button.danger{background:#fff;color:#b42318;border-color:#b42318}
+button.small{padding:4px 9px;font-size:13px}
+input,select,textarea{font:inherit;background:#fff;color:#000}
+.toolbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid #000;padding:8px 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.toolbar .brand{font-weight:bold;margin-inline-end:auto}
+.toolbar .brand img{width:28px;height:28px;vertical-align:middle;border-radius:6px}
+.sheet{background:#fff;max-width:1280px;margin:14px auto;padding:18px 16px 12px;border:1.5px solid #999;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.offhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-weight:bold;font-size:17px}
+.offhead .fld{display:flex;align-items:center;gap:6px}
+.offhead input{border:0;border-bottom:1.5px dotted #000;font-weight:bold;font-size:17px;padding:2px 4px;width:230px;background:transparent}
+.offhead input:focus{outline:2px solid #1d6fb8}
+.offtitle{text-align:center;font-size:27px;font-weight:bold;margin:10px 0 4px}
+.offsub{text-align:center;font-size:15px;margin-bottom:10px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.offsub select{border:1.5px solid #000;border-radius:4px;padding:5px 8px;font-weight:bold}
+.weeknav{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
+.weeknav select{border:1.5px solid #000;border-radius:4px;padding:6px 10px;font-weight:bold;background:#fff9db}
+.weeknav input[type=search]{border:1.5px solid #000;border-radius:4px;padding:6px 10px}
+.tablebox{overflow:auto;max-height:76vh;border:2px solid #000;background:#fff}
+table{border-collapse:collapse;min-width:100%;font-size:14px}
+th,td{border:1px solid #000;padding:3px 4px;text-align:center;white-space:nowrap;height:30px}
+th{background:#fff9db;font-weight:bold;position:sticky;top:0;z-index:3}
+thead tr:nth-child(2) th{top:31px}
+thead tr:nth-child(3) th{top:62px}
+th.grp{background:#f2f2f2;color:#c00000;font-size:16px}
+td.name,th.name{position:sticky;right:0;background:#fff9db;text-align:right;min-width:230px;z-index:2}
+th.name{background:#fff3b0;font-size:19px;z-index:5}
+td input{width:58px;border:0;background:transparent;text-align:center;font:inherit;padding:3px 2px}
+td input:focus{outline:2px solid #1d6fb8;background:#eef6ff}
+td input.missing{background:transparent}
+td input.over{background:#fdeceb}
+td.name input{width:100%;text-align:right;font-weight:600}
+td input:disabled{color:#bbb}
+.sign{display:flex;justify-content:space-between;margin-top:14px;font-weight:bold;font-size:16px;padding:0 6px}
+.msg{min-height:22px;color:#137547;font-weight:bold;text-align:center;margin:6px 0}
+.msg.err{color:#b42318}
+.hidden{display:none!important}
+.note{background:#fffbe6;border:1.5px solid #000;padding:10px 12px;margin:10px 0;font-size:14px}
+.card{background:#fff;border:1.5px solid #999;padding:16px;margin:14px 0}
+h2{margin:0 0 12px;font-size:19px}h3{margin:14px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
-input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--text)}
-button,.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer;display:inline-block;text-decoration:none}
-button.secondary{background:#eef4fb;color:var(--navy);border:1px solid var(--line)}
-button.danger{background:#fdeceb;color:var(--bad);border:1px solid #f3c2bd}
-button.small{padding:5px 9px;font-size:13px}
+label{font-size:13px;color:#444;display:block;margin-bottom:4px}
+.card input,.card select,.card textarea{width:100%;padding:9px 10px;border:1.5px solid #999;border-radius:4px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1}.row .narrow{flex:0 0 auto}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:var(--sky);border-radius:12px;padding:14px;text-align:center}.stat b{display:block;font-size:24px;color:var(--navy)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#fff;color:var(--navy);border:1px solid var(--line)}.tabs button.active{background:var(--navy);color:#fff}
-.tablebox{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:12px;background:#fff}
-table{border-collapse:collapse;min-width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
-th{background:var(--navy);color:#fff;position:sticky;top:0;z-index:3}
-td.name,th.name{position:sticky;right:0;background:#f0f6fd;text-align:right;min-width:210px;z-index:2}
-th.name{background:var(--navy);z-index:4}
-td input{width:74px;padding:6px;text-align:center}
-td input.missing{background:#fff7e6;border-color:#e8b64c}
-td input.over{background:#fdeceb;border-color:var(--bad)}
-tr.top td{background:#eaf7ef}tr.follow td{background:#fdf1ec}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--sky);font-size:12px}
-.msg{min-height:22px;color:var(--ok);font-weight:600}.msg.err{color:var(--bad)}
-.hidden{display:none!important}
+.stat{background:#fff9db;border:1.5px solid #000;padding:12px;text-align:center}.stat b{display:block;font-size:24px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#fff}.tabs button.active{background:#000;color:#fff}
+.card .tablebox{max-height:60vh}
+.card th{background:#fff9db;color:#000}
+.card td.name,.card th.name{background:#fff9db}
+.badge{display:inline-block;padding:2px 8px;border:1px solid #000;background:#fff9db;font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;overflow:auto;padding:18px 10px}
+.modal .box{background:#f4f4f4;max-width:1100px;margin:auto;padding:16px;border:2px solid #000}
+.modal .mhead{display:flex;justify-content:space-between;align-items:center}
 #printArea{display:none}
-#lock{position:fixed;inset:0;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;z-index:50}
-#lock .box{background:#fff;color:var(--text);padding:24px;border-radius:16px;width:min(360px,92vw);text-align:center}
-footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
-@media(max-width:640px){h1{font-size:21px}td.name,th.name{min-width:150px}}
+#lock{position:fixed;inset:0;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;z-index:60}
+#lock .box{background:#fff;color:#000;padding:24px;border:2px solid #000;width:min(360px,92vw);text-align:center}
+#lock input{width:100%;padding:10px;border:1.5px solid #999;margin:8px 0}
+footer{color:#555;text-align:center;padding:18px;font-size:13px}
+@media(max-width:640px){.offtitle{font-size:21px}td.name,th.name{min-width:160px}.offhead{font-size:14px}.offhead input{width:150px;font-size:14px}td input{width:50px}}
 @media print{
  body>*{display:none!important}
  #printArea{display:block!important;color:#000}
  #printArea table{font-size:12px;width:100%}
- #printArea th{background:#ddd!important;color:#000;position:static}
- #printArea td.name,#printArea th.name{position:static;background:#fff}
+ #printArea th{background:#fffbe6!important;color:#000;position:static}
+ #printArea th.name{background:#fff3b0!important;font-size:16px;position:static}
+ #printArea td.name{position:static;background:#fff}
+ #printArea td{height:19px;padding:2px 4px}
+ #printArea .grp{background:#f2f2f2!important;color:#c00000}
  .phead{text-align:center;margin-bottom:12px}.phead h2{margin:2px}
  .sign{display:flex;justify-content:space-between;margin-top:10px;font-weight:bold}
  .offhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
  .offtitle{text-align:center;font-size:20px;font-weight:bold;margin:4px 0 8px}
- #printArea th{background:#fffbe6!important}
- #printArea th.name{background:#fff3b0!important;font-size:16px}
- #printArea td{height:19px;padding:2px 4px}
- #printArea .grp{background:#eef6ee!important;color:#b42318}
  .pagebreak{page-break-after:always}
 }
 </style>
@@ -82,39 +107,59 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
 <p><button id="unlockBtn">فتح</button></p><p class="msg err" id="lockMsg"></p>
 </div></div>
 
-<header><div class="wrap brand">
-<img src="../../logo.png" alt="شعار adomax" />
-<div><h1>Smart Teacher – نظام رصد درجات الطلاب</h1>
-<div class="sub">دفتر درجات إلكتروني للمعلم المصري · حساب تلقائي · طباعة كشوف · تصدير Excel · <a href="download.html" style="color:#ffd166;font-weight:bold">تحميل تطبيق الأندرويد APK</a></div></div>
-</div></header>
 
-<main class="wrap">
-<div class="note"><strong>ملحوظة بسيطة:</strong> هذا التطبيق يعمل داخل متصفحك، وبياناتك تُحفظ على جهازك فقط (حفظ تلقائي) ولا تُرفع لأي سيرفر. لذلك اعمل نسخة احتياطية بملف JSON من وقت لآخر، خصوصًا قبل تغيير الجهاز أو مسح المتصفح. القفل برقم سري وسجل التعديلات محليان على هذا الجهاز أيضًا.</div>
+<div class="toolbar">
+<span class="brand"><img src="../../logo.png" alt=""> Smart Teacher</span>
+<button id="tbPrint">طباعة</button>
+<button id="tbExcel">إكسل</button>
+<button id="tbOcr">تصوير ورقة</button>
+<button id="tbAddStudent">إضافة طالب</button>
+<button id="tbSettings">إعدادات</button>
+<a class="btn" href="download.html">تحميل APK</a>
+</div>
+
+<main class="sheet">
+<div class="offhead">
+<div class="fld"><span>إدارة</span><input id="admin" placeholder="................"></div>
+<div class="fld"><span>مدرسة</span><input id="school" placeholder="................"></div>
+</div>
+<div class="offtitle" id="offTitle">سجل رصد درجات فصل</div>
+<div class="offsub">
+<select id="classSelect" title="الفصل / المادة"></select>
+<select id="sortMode" title="ترتيب الطلاب"><option value="seat">برقم الجلوس</option><option value="alpha">أبجديًا</option><option value="rank">بالترتيب (الأعلى درجة)</option></select>
+</div>
+<div class="weeknav">
+<button id="weekPrev">▶ الأسابيع السابقة</button>
+<select id="weekGroup"></select>
+<button id="weekNext">الأسابيع التالية ◀</button>
+<button id="tbAbsence">سجل الغياب</button>
+<button id="weekMinus" title="تقليل عدد الأسابيع">− أسبوع</button>
+<button id="weekPlus" title="زيادة عدد الأسابيع">+ أسبوع</button>
+<input type="search" id="search" placeholder="بحث عن طالب">
+</div>
 <p class="msg" id="msg"></p>
+<div id="bookWarn" class="msg err"></div>
+<div class="tablebox"><table id="book"></table></div>
+<div class="sign"><span>معلم المادة</span><span>موجه المادة</span><span>مدير المدرسة</span></div>
+<p style="color:#555;font-size:13px;text-align:center">اكتب اسم الطالب في خانة الاسم، والدرجات في خاناتها، والمجموع بيتحسب لوحده. البيانات بتتحفظ على جهازك فقط.</p>
+</main>
 
-<section class="card"><h2>بيانات المدرسة والمعلم</h2>
-<div class="grid">
-<div><label>إدارة تعليمية</label><input id="admin" placeholder="إدارة ... التعليمية"></div>
-<div><label>اسم المدرسة</label><input id="school" placeholder="مدرسة الشهيد مقدم احمد حسين الرسمية للغات"></div>
+<div class="modal hidden" id="settingsModal"><div class="box">
+<div class="mhead"><h2>الإعدادات</h2><button id="closeSettings">إغلاق ✕</button></div>
+<div class="note"><strong>ملحوظة بسيطة:</strong> بياناتك تُحفظ على جهازك فقط (حفظ تلقائي) ولا تُرفع لأي سيرفر. اعمل نسخة احتياطية بملف JSON من وقت لآخر. القفل برقم سري وسجل التعديلات محليان على هذا الجهاز أيضًا.</div>
+<section class="card"><h2>بيانات المعلم</h2><div class="grid">
 <div><label>اسم المعلم (يظهر في سجل التعديلات)</label><input id="teacher" placeholder="اسم المعلم"></div>
 <div><label>العام الدراسي</label><input id="year" placeholder="2026 / 2027"></div>
 <div><label>الفصل الدراسي</label><select id="term"><option>الأول</option><option>الثاني</option></select></div>
 </div></section>
-
-<section class="card"><h2>لوحة التحكم</h2><div class="stats" id="stats"></div></section>
-
-<div class="tabs" id="tabs">
-<button data-tab="book" class="active">دفتر الدرجات</button>
-<button data-tab="students">الطلاب</button>
-<button data-tab="settings">بنود الدرجات</button>
-<button data-tab="reports">التقارير والطباعة</button>
-<button data-tab="backup">النسخ الاحتياطي والقفل</button>
-<button data-tab="audit">سجل التعديلات</button>
-</div>
-
+<section class="card"><h2>لوحة التحكم</h2><div class="stats" id="stats"></div>
+<div class="grid" style="margin-top:14px">
+<div><h3>المتفوقون</h3><div id="topList"></div></div>
+<div><h3>يحتاجون متابعة</h3><div id="followList"></div></div>
+</div></section>
 <section class="card"><h2>الفصول والمواد</h2>
 <div class="row">
-<div><label>اختر الفصل / المادة</label><select id="classSelect"></select></div>
+<div><label>الفصل الحالي بيختار من أعلى الجدول</label></div>
 <div class="narrow"><button class="danger" id="delClass">حذف الفصل</button></div>
 </div>
 <h3>إضافة فصل ومادة جديدة</h3>
@@ -128,26 +173,15 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
 <p><button id="addClass">إضافة الفصل</button></p>
 </section>
 
-<section class="card tabpane" id="pane-book"><h2>دفتر رصد الدرجات</h2>
-<div class="row">
-<div><label>بحث عن طالب</label><input id="search" placeholder="اكتب جزءًا من الاسم"></div>
-<div><label>ترتيب الطلاب</label><select id="sortMode"><option value="seat">برقم الجلوس</option><option value="alpha">أبجديًا</option><option value="rank">بالترتيب (الأعلى درجة)</option></select></div>
-<div><label>أسابيع العرض</label><select id="weekGroup"></select></div><div class="narrow"><button class="secondary" id="weekMinus">− أسبوع</button></div><div class="narrow"><button class="secondary" id="weekPlus">+ أسبوع</button></div><div class="narrow"><button class="secondary" id="toggleWeeks">إظهار / إخفاء الأسابيع</button></div>
-</div>
-<p class="sub" style="color:var(--muted)">إدخال سريع: Enter أو السهم لأسفل للطالب التالي، والأسهم يمينًا ويسارًا بين الخانات. الخانة الصفراء = درجة ناقصة.</p>
-<div id="bookWarn" class="msg err"></div>
-<div class="tablebox"><table id="book"></table></div>
-<div class="grid" style="margin-top:14px">
-<div><h3>المتفوقون</h3><div id="topList"></div></div>
-<div><h3>يحتاجون متابعة</h3><div id="followList"></div></div>
-</div>
-<h3>تصوير ورقة الدرجات (اختياري)</h3>
-<p style="color:var(--muted);font-size:14px">ارفع صورة ورقة درجات وسيحاول التطبيق قراءة الأرقام وملء الخانات بالترتيب. قراءة خط اليد العربي ضعيفة، فراجع كل درجة قبل الاعتماد. الصورة لا تغادر جهازك.</p>
-<div class="row"><div><input type="file" id="ocrFile" accept="image/*"></div><div class="narrow"><button class="secondary" id="ocrBtn">قراءة الصورة</button></div></div>
-<pre id="ocrText" style="white-space:pre-wrap;background:#f7fafd;padding:10px;border-radius:10px"></pre>
-</section>
 
-<section class="card tabpane hidden" id="pane-students"><h2>إدارة الطلاب</h2>
+<div class="tabs" id="tabs">
+<button data-tab="students" class="active">الطلاب</button>
+<button data-tab="settings">بنود الدرجات</button>
+<button data-tab="reports">التقارير والطباعة</button>
+<button data-tab="backup">النسخ الاحتياطي والقفل</button>
+<button data-tab="audit">سجل التعديلات</button>
+</div>
+<section class="card tabpane" id="pane-students"><h2>إدارة الطلاب</h2>
 <div class="grid">
 <div><label>اسم الطالب رباعيًا</label><input id="stuName" placeholder="الاسم الرباعي"></div>
 <div><label>رقم الجلوس</label><input id="stuSeat" inputmode="numeric" placeholder="مثال: 12"></div>
@@ -211,7 +245,14 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
 <section class="card tabpane hidden" id="pane-audit"><h2>سجل التعديلات</h2>
 <div class="tablebox"><table id="auditTable"></table></div>
 </section>
-</main>
+
+<section class="card"><h3>تصوير ورقة الدرجات (اختياري)</h3>
+<p style="color:var(--muted);font-size:14px">ارفع صورة ورقة درجات وسيحاول التطبيق قراءة الأرقام وملء الخانات بالترتيب. قراءة خط اليد العربي ضعيفة، فراجع كل درجة قبل الاعتماد. الصورة لا تغادر جهازك.</p>
+<div class="row"><div><input type="file" id="ocrFile" accept="image/*"></div><div class="narrow"><button class="secondary" id="ocrBtn">قراءة الصورة</button></div></div>
+<pre id="ocrText" style="white-space:pre-wrap;background:#f7fafd;padding:10px;border-radius:10px"></pre>
+</section>
+<button class="hidden" id="toggleWeeks"></button>
+</div></div>
 <footer>Smart Teacher على <a href="../../">adomax</a> · <a href="../teacher-grades/">أداة رصد الدرجات البسيطة</a> · <a href="../../privacy/">سياسة الخصوصية</a></footer>
 <div id="printArea"></div>
 <script>
@@ -304,7 +345,7 @@ function renderBook(){
  sortedStudents(cls).forEach((s,idx)=>{
   const tt=totals(cls,s);missingTotal+=tt.missing;
   const clsRow=tt.pct>=85?"top":(tt.pct<50||tt.missing>0)?"follow":"";
-  body+=`<tr class="${clsRow}"><td>${idx+1}</td><td>${esc(s.seat||"")}</td><td class="name">${esc(s.name)}</td>`;
+  body+=`<tr class="${clsRow}"><td>${idx+1}</td><td>${esc(s.seat||"")}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
   if(showWeeks)for(let i=0;i<cls.weeks;i++){
    const v=s.weekly&&s.weekly[i]!=null?s.weekly[i]:"";
    body+=`<td><input class="grade" data-stu="${s.id}" data-week="${i}" type="number" step="0.25" min="0" max="${cls.weekMax}" value="${v}" class="${v===""?"missing":""}"></td>`;
@@ -315,7 +356,9 @@ function renderBook(){
   }
   body+=`<td>${fmt(tt.year)}</td><td><strong>${fmt(tt.total)}</strong> / ${tt.max}</td><td>${fmt(tt.pct)}%</td><td>${tt.grade}</td><td>${ranks[s.id]}</td></tr>`;
  });
- t.innerHTML=head+(body||'<tr><td colspan="20">لا يوجد طلاب. أضفهم من تبويب الطلاب.</td></tr>');
+ const _list=sortedStudents(cls);const _pad=Math.max(0,50-_list.length);
+ for(let r=0;r<_pad;r++){body+=`<tr><td>${_list.length+r+1}</td><td></td><td class="name"><input class="namein newname" placeholder=""></td>`+"<td></td>".repeat((showWeeks?cls.weeks:0)+cls.items.length+5)+"</tr>"}
+ t.innerHTML=head+body;bindNameInputs(t);
  t.querySelectorAll("input.grade").forEach(inp=>{
   const v=inp.value;inp.classList.toggle("missing",v==="");
   inp.addEventListener("change",()=>setGrade(inp));
@@ -492,6 +535,12 @@ function weeksSheetsHTML(){
  // grade sheets: 4 weeks per page, exactly like the model
  for(let start=0;start<cls.weeks;start+=4){
   const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
+  {const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
+   let ah=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="6">الأسبوع ${w+1}</th>`).join("")}</tr>`;
+   ah+=`<tr>${weeks.map(()=>DAYS.map(dn=>`<th>${dn}</th>`).join("")).join("")}</tr>`;
+   list.forEach((s,i)=>{ah+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>`+weeks.map(w=>[0,1,2,3,4,5].map(dn=>`<td>${esc(s.absence&&s.absence[w]?s.absence[w][dn]??"":"")}</td>`).join("")).join("")+"</tr>"});
+   ah+=padRows(weeks.length*6,list.length)+"</table>";
+   out+=officialHead("سجل رصد غياب فصل")+ah+officialFoot()+'<div class="pagebreak"></div>';}
   let h=`<table><tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}">الأسبوع ${w+1}</th>`).join("")}</tr>`;
   h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${esc(p.name)}</th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
   h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${p.max}</th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
@@ -542,7 +591,7 @@ $("delClass").onclick=()=>{const cls=cur();if(!cls)return;if(!confirm(`حذف ف
  state.classes=state.classes.filter(c=>c.id!==cls.id);state.currentId=state.classes[0]?.id||null;audit("حذف فصل",`${cls.grade} ${cls.className}`);render()};
 $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
  $("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
- document.querySelectorAll(".tabpane").forEach(p=>p.classList.toggle("hidden",p.id!=="pane-"+b.dataset.tab));
+ document.querySelectorAll("#settingsModal .tabpane").forEach(p=>p.classList.toggle("hidden",p.id!=="pane-"+b.dataset.tab));
 });
 $("search").oninput=renderBook;$("sortMode").onchange=renderBook;
 $("toggleWeeks").onclick=()=>{showWeeks=!showWeeks;renderBook()};
@@ -663,6 +712,8 @@ $("ocrBtn").onclick=async()=>{
   msg(`قُرئت الصورة ومُلئت ${filled} خانة. راجع كل درجة قبل الاعتماد.`);
  }catch(err){$("ocrText").textContent="";msg("تعذرت قراءة الصورة: "+err.message,true)}
 };
+if(!state.classes.length){const cls={id:uid(),stage:"secondary",grade:"الثاني الثانوي",className:"فصل",subject:"مادة",mode:"official",weeks:19,weekMax:10,parts:[{key:"eval",name:"تقييم أسبوعي",max:20},{key:"home",name:"الأداء المنزلي والصفي",max:15},{key:"behavior",name:"المواظبة والسلوك",max:10}],testMax1:20,testMax2:20,projectMax:15,items:templateItems("prep"),students:[]};state.classes.push(cls);state.currentId=cls.id}
+
 if(state.pinHash)$("lock").classList.remove("hidden");
 render();
 /* official register mode */
@@ -688,12 +739,13 @@ function renderOfficialBook(cls,t){
  const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
  const parts=officialParts(cls);const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
  const group=$("weekGroup").value||"0";const list=sortedStudents(cls);
+ if(window.__absMode&&group!=="final"){renderAbsenceBook(cls,t);return}
  let head,body="";let missingTotal=0;
  if(group==="final"){
   head=`<tr><th>م</th><th class="name">الاســــم</th><th>متوسط الفصل الدراسي الأول (${partMax})</th><th>اختبار أول (${cls.testMax1??20})</th><th>اختبار ثاني (${cls.testMax2??20})</th><th>مجموع الاختبارات</th><th>المشروع (${cls.projectMax??15})</th><th>المجموع الكلي (100)</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>عدد أيام الغياب</th></tr>`;
   list.forEach((s,i)=>{const tt=officialTotals(cls,s);missingTotal+=tt.missing;
    const f=s.final||{};
-   body+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td><td>${tt.avg==null?"—":fmt(tt.avg)}</td>
+   body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td><td>${tt.avg==null?"—":fmt(tt.avg)}</td>
    <td><input class="grade" data-stu="${s.id}" data-final="test1" type="number" step="0.25" min="0" max="${cls.testMax1??20}" value="${f.test1??""}"></td>
    <td><input class="grade" data-stu="${s.id}" data-final="test2" type="number" step="0.25" min="0" max="${cls.testMax2??20}" value="${f.test2??""}"></td>
    <td>${fmt(tt.tests)}</td>
@@ -704,11 +756,11 @@ function renderOfficialBook(cls,t){
    <td>${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)}</td></tr>`;});
  }else{
   const start=parseInt(group)||0;const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
-  head=`<tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th colspan="${parts.length+1}">الأسبوع ${w+1}</th>`).join("")}</tr>`;
+  head=`<tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}">الأسبوع ${w+1}</th>`).join("")}</tr>`;
   head+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${esc(p.name)}</th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
   head+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${p.max}</th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
   list.forEach((s,i)=>{
-   body+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>`;
+   body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
    weeks.forEach(w=>{
     parts.forEach(p=>{const v=s.weekParts&&s.weekParts[w]?s.weekParts[w][p.key]??"":"";
      body+=`<td><input class="grade" data-stu="${s.id}" data-weekpart="${w}:${p.key}" type="number" step="0.25" min="0" max="${p.max}" value="${v}"></td>`;});
@@ -717,7 +769,13 @@ function renderOfficialBook(cls,t){
    body+="</tr>";
   });
  }
- t.innerHTML=head+(body||'<tr><td colspan="20">لا يوجد طلاب. أضفهم من تبويب الطلاب.</td></tr>');
+ const padN=Math.max(0,50-list.length);
+ for(let r=0;r<padN;r++){const n=list.length+r+1;
+  if(group==="final"){body+=`<tr><td>${n}</td><td class="name"><input class="namein newname" placeholder=""></td>`+"<td></td>".repeat(12)+"</tr>"}
+  else{const _st=parseInt(group)||0;const _wc=Math.min(_st+4,cls.weeks)-_st;body+=`<tr><td>${n}</td><td class="name"><input class="namein newname" placeholder=""></td>`+"<td></td>".repeat(_wc*(parts.length+1))+"</tr>"}
+ }
+ t.innerHTML=head+body;
+ bindNameInputs(t);
  t.querySelectorAll("input.grade").forEach(inp=>{
   inp.classList.toggle("missing",inp.value==="");
   inp.addEventListener("change",()=>setOfficialGrade(inp));
@@ -757,6 +815,77 @@ function changeWeeks(delta){
 $("weekPlus").onclick=()=>changeWeeks(1);
 $("weekMinus").onclick=()=>changeWeeks(-1);
 
+
+const ABS_DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
+function renderAbsenceBook(cls,t){
+ const group=$("weekGroup").value||"0";const start=parseInt(group)||0;
+ const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
+ const list=sortedStudents(cls);
+ let head=`<tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="6">الأسبوع ${w+1}</th>`).join("")}<th rowspan="2">غياب بعذر</th><th rowspan="2">غياب بدون عذر</th><th rowspan="2">الإجمالي</th></tr>`;
+ head+=`<tr>${weeks.map(()=>ABS_DAYS.map(dn=>`<th>${dn}</th>`).join("")).join("")}</tr>`;
+ let body="";
+ list.forEach((s,i)=>{
+  body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
+  let exc=0,unexc=0;
+  (s.absence||[]).forEach(wk=>{(wk||[]).forEach(v=>{if(v==="ع")exc++;else if(v==="غ")unexc++})});
+  weeks.forEach(w=>{for(let dn=0;dn<6;dn++){const v=s.absence&&s.absence[w]?s.absence[w][dn]??"":"";
+   body+=`<td><input class="absin" data-stu="${s.id}" data-abs="${w}:${dn}" maxlength="2" value="${esc(v)}" title="ح = حاضر، غ = غائب، ع = غائب بعذر"></td>`;}});
+  body+=`<td>${exc}</td><td>${unexc}</td><td><strong>${exc+unexc}</strong></td></tr>`;
+ });
+ const padN=Math.max(0,50-list.length);
+ for(let r=0;r<padN;r++){body+=`<tr><td>${list.length+r+1}</td><td class="name"><input class="namein newname" placeholder=""></td>`+"<td></td>".repeat(weeks.length*6+3)+"</tr>"}
+ t.innerHTML=head+body;bindNameInputs(t);
+ t.querySelectorAll("input.absin").forEach(inp=>{
+  inp.addEventListener("change",()=>{
+   const stu=cls.students.find(x=>x.id===inp.dataset.stu);if(!stu)return;
+   const [w,dn]=inp.dataset.abs.split(":");stu.absence=stu.absence||[];stu.absence[w]=stu.absence[w]||[];
+   const v=inp.value.trim();const old=stu.absence[w][dn]??"";
+   if(v)stu.absence[w][dn]=v;else delete stu.absence[w][dn];
+   audit("رصد غياب",`${stu.name} - أسبوع ${+w+1} ${ABS_DAYS[dn]}: ${old} ← ${v}`);
+   save();renderBook();
+  });
+  inp.addEventListener("keydown",e=>navKey(e,inp));
+ });
+ $("bookWarn").textContent="اكتب في خانة اليوم: ح حاضر، غ غائب، ع غائب بعذر. الإجمالي بيتحسب لوحده.";
+ const r=ranked(cls);
+ $("topList").innerHTML=r.filter(x=>x.t.pct>=85).slice(0,10).map(x=>`<div>${x.rank}. ${esc(x.s.name)} — ${fmt(x.t.pct)}%</div>`).join("")||"لا يوجد بعد";
+ $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
+}
+$("tbAbsence").onclick=()=>{
+ window.__absMode=!window.__absMode;
+ $("offTitle").textContent=window.__absMode?"سجل رصد غياب فصل":"سجل رصد درجات فصل";
+ $("tbAbsence").textContent=window.__absMode?"سجل الدرجات":"سجل الغياب";
+ if(window.__absMode&&$("weekGroup").value==="final")$("weekGroup").value="0";
+ renderBook();
+};
+
+function bindNameInputs(t){
+ t.querySelectorAll("input.namein").forEach(inp=>{
+  inp.addEventListener("change",()=>{
+   const cls=cur();if(!cls)return;const name=inp.value.trim();if(!name){renderBook();return}
+   if(inp.dataset.stu){
+    const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;
+    if(dupCheck(cls,name,stu.seat,stu.id)){msg("الاسم مكرر داخل الفصل",true);renderBook();return}
+    audit("تعديل اسم طالب",`${stu.name} ← ${name}`);stu.name=name;save();render();msg("تم تعديل الاسم");
+   }else{
+    if(addStudent(name,"")){save();render();msg("تمت إضافة الطالب: "+name);
+     const empties=document.querySelectorAll("#book input.newname");if(empties.length)empties[0].focus();
+    }else renderBook();
+   }
+  });
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();inp.blur()}});
+ });
+}
+$("tbPrint").onclick=()=>$("printClass").click();
+$("tbExcel").onclick=()=>$("exportExcel").click();
+$("tbSettings").onclick=()=>$("settingsModal").classList.remove("hidden");
+$("closeSettings").onclick=()=>$("settingsModal").classList.add("hidden");
+$("settingsModal").addEventListener("click",e=>{if(e.target.id==="settingsModal")e.target.classList.add("hidden")});
+$("tbAddStudent").onclick=()=>{const e=document.querySelector("#book input.newname");if(e){e.scrollIntoView({block:"center"});e.focus()}else msg("الفصل مليان 50 طالب، زوّد من إعدادات الطلاب",true)};
+$("tbOcr").onclick=()=>{const f=$("ocrFile");f.onchange=()=>{if(f.files.length)$("ocrBtn").click()};f.click()};
+function stepWeekGroup(d){const wg=$("weekGroup");const n=Math.min(wg.options.length-1,Math.max(0,wg.selectedIndex+d));if(n!==wg.selectedIndex){wg.selectedIndex=n;renderBook()}}
+$("weekPrev").onclick=()=>stepWeekGroup(-1);
+$("weekNext").onclick=()=>stepWeekGroup(1);
 </script>
 </body>
 </html>

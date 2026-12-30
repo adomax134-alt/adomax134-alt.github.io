@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Teacher | نظام رصد درجات الطلاب للمعلمين في مصر</title>
+<meta name="description" content="تطبيق Smart Teacher لرصد درجات الطلاب في مصر: فصول ومواد، تقييمات أسبوعية وشهرية وأعمال سنة، حساب تلقائي للمجموع والنسبة والتقدير والترتيب، طباعة كشوف ونتيجة طالب وتصدير Excel، وكل البنود قابلة للتعديل حسب مدرستك." />
+<link rel="canonical" href="https://adomax134-alt.github.io/tools/smart-teacher/" />
+<link rel="icon" type="image/png" href="../../favicon.png" />
+<link rel="apple-touch-icon" href="../../logo.png" />
+<meta name="theme-color" content="#0a2540" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="adomax" />
+<meta property="og:locale" content="ar_EG" />
+<meta property="og:title" content="Smart Teacher | نظام رصد درجات الطلاب" />
+<meta property="og:description" content="دفتر درجات إلكتروني للمعلم المصري: حساب تلقائي، طباعة كشوف، وتصدير Excel. البيانات على جهازك فقط." />
+<meta property="og:url" content="https://adomax134-alt.github.io/tools/smart-teacher/" />
+<meta property="og:image" content="https://adomax134-alt.github.io/logo.png" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3585773369202830" crossorigin="anonymous"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#0a2540;--navy2:#123a63;--blue:#1d6fb8;--sky:#e8f2fb;--line:#cfdff0;--text:#12263a;--muted:#5b7186;--ok:#137547;--warn:#b45309;--bad:#b42318;--bg:#f4f8fc}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 16px}
+.wrap{max-width:1280px;margin:auto;padding:0 14px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:46px;height:46px;border-radius:10px;background:#fff}
+h1{margin:0;font-size:26px}.sub{opacity:.88;margin-top:4px;font-size:14px}
+.note{background:#fff7e6;border:1px solid #f2d492;border-radius:10px;padding:10px 12px;margin:14px 0;font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(10,37,64,.05)}
+h2{margin:0 0 12px;color:var(--navy);font-size:19px}h3{color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--text)}
+button,.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer;display:inline-block;text-decoration:none}
+button.secondary{background:#eef4fb;color:var(--navy);border:1px solid var(--line)}
+button.danger{background:#fdeceb;color:var(--bad);border:1px solid #f3c2bd}
+button.small{padding:5px 9px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1}.row .narrow{flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--sky);border-radius:12px;padding:14px;text-align:center}.stat b{display:block;font-size:24px;color:var(--navy)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#fff;color:var(--navy);border:1px solid var(--line)}.tabs button.active{background:var(--navy);color:#fff}
+.tablebox{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;min-width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+th{background:var(--navy);color:#fff;position:sticky;top:0;z-index:3}
+td.name,th.name{position:sticky;right:0;background:#f0f6fd;text-align:right;min-width:210px;z-index:2}
+th.name{background:var(--navy);z-index:4}
+td input{width:74px;padding:6px;text-align:center}
+td input.missing{background:#fff7e6;border-color:#e8b64c}
+td input.over{background:#fdeceb;border-color:var(--bad)}
+tr.top td{background:#eaf7ef}tr.follow td{background:#fdf1ec}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--sky);font-size:12px}
+.msg{min-height:22px;color:var(--ok);font-weight:600}.msg.err{color:var(--bad)}
+.hidden{display:none!important}
+#printArea{display:none}
+#lock{position:fixed;inset:0;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;z-index:50}
+#lock .box{background:#fff;color:var(--text);padding:24px;border-radius:16px;width:min(360px,92vw);text-align:center}
+footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
+@media(max-width:640px){h1{font-size:21px}td.name,th.name{min-width:150px}}
+@media print{
+ body>*{display:none!important}
+ #printArea{display:block!important;color:#000}
+ #printArea table{font-size:12px;width:100%}
+ #printArea th{background:#ddd!important;color:#000;position:static}
+ #printArea td.name,#printArea th.name{position:static;background:#fff}
+ .phead{text-align:center;margin-bottom:12px}.phead h2{margin:2px}
+ .sign{display:flex;justify-content:space-between;margin-top:28px}
+}
+</style>
+</head>
+<body>
+<div id="lock" class="hidden"><div class="box">
+<h2>Smart Teacher مقفول</h2><p>اكتب الرقم السري المحلي لفتح التطبيق على هذا الجهاز.</p>
+<input id="pinInput" type="password" inputmode="numeric" placeholder="الرقم السري" />
+<p><button id="unlockBtn">فتح</button></p><p class="msg err" id="lockMsg"></p>
+</div></div>
+
+<header><div class="wrap brand">
+<img src="../../logo.png" alt="شعار adomax" />
+<div><h1>Smart Teacher – نظام رصد درجات الطلاب</h1>
+<div class="sub">دفتر درجات إلكتروني للمعلم المصري · حساب تلقائي · طباعة كشوف · تصدير Excel</div></div>
+</div></header>
+
+<main class="wrap">
+<div class="note"><strong>ملحوظة بسيطة:</strong> هذا التطبيق يعمل داخل متصفحك، وبياناتك تُحفظ على جهازك فقط (حفظ تلقائي) ولا تُرفع لأي سيرفر. لذلك اعمل نسخة احتياطية بملف JSON من وقت لآخر، خصوصًا قبل تغيير الجهاز أو مسح المتصفح. القفل برقم سري وسجل التعديلات محليان على هذا الجهاز أيضًا.</div>
+<p class="msg" id="msg"></p>
+
+<section class="card"><h2>بيانات المدرسة والمعلم</h2>
+<div class="grid">
+<div><label>اسم المدرسة</label><input id="school" placeholder="مدرسة الشهيد مقدم احمد حسين الرسمية للغات"></div>
+<div><label>اسم المعلم (يظهر في سجل التعديلات)</label><input id="teacher" placeholder="اسم المعلم"></div>
+<div><label>العام الدراسي</label><input id="year" placeholder="2026 / 2027"></div>
+<div><label>الفصل الدراسي</label><select id="term"><option>الأول</option><option>الثاني</option></select></div>
+</div></section>
+
+<section class="card"><h2>لوحة التحكم</h2><div class="stats" id="stats"></div></section>
+
+<div class="tabs" id="tabs">
+<button data-tab="book" class="active">دفتر الدرجات</button>
+<button data-tab="students">الطلاب</button>
+<button data-tab="settings">بنود الدرجات</button>
+<button data-tab="reports">التقارير والطباعة</button>
+<button data-tab="backup">النسخ الاحتياطي والقفل</button>
+<button data-tab="audit">سجل التعديلات</button>
+</div>
+
+<section class="card"><h2>الفصول والمواد</h2>
+<div class="row">
+<div><label>اختر الفصل / المادة</label><select id="classSelect"></select></div>
+<div class="narrow"><button class="danger" id="delClass">حذف الفصل</button></div>
+</div>
+<h3>إضافة فصل ومادة جديدة</h3>
+<div class="grid">
+<div><label>المرحلة</label><select id="newStage"><option value="primary">ابتدائي</option><option value="prep">إعدادي</option><option value="secondary">ثانوي</option><option value="custom">مخصص</option></select></div>
+<div><label>الصف</label><input id="newGrade" placeholder="مثال: الرابع الابتدائي"></div>
+<div><label>الفصل</label><input id="newClass" placeholder="مثال: 4 / 1"></div>
+<div><label>المادة</label><input id="newSubject" placeholder="مثال: رياضيات"></div>
+<div><label>قالب توزيع الدرجات</label><select id="newTemplate"><option value="primary">ابتدائي 40 / 60</option><option value="prep">إعدادي وثانوي نقل 70 / 30</option><option value="custom">مخصص (عدّله بعد الإنشاء)</option></select></div>
+</div>
+<p><button id="addClass">إضافة الفصل</button></p>
+</section>
+
+<section class="card tabpane" id="pane-book"><h2>دفتر رصد الدرجات</h2>
+<div class="row">
+<div><label>بحث عن طالب</label><input id="search" placeholder="اكتب جزءًا من الاسم"></div>
+<div><label>ترتيب الطلاب</label><select id="sortMode"><option value="seat">برقم الجلوس</option><option value="alpha">أبجديًا</option><option value="rank">بالترتيب (الأعلى درجة)</option></select></div>
+<div class="narrow"><button class="secondary" id="toggleWeeks">إظهار / إخفاء الأسابيع</button></div>
+</div>
+<p class="sub" style="color:var(--muted)">إدخال سريع: Enter أو السهم لأسفل للطالب التالي، والأسهم يمينًا ويسارًا بين الخانات. الخانة الصفراء = درجة ناقصة.</p>
+<div id="bookWarn" class="msg err"></div>
+<div class="tablebox"><table id="book"></table></div>
+<div class="grid" style="margin-top:14px">
+<div><h3>المتفوقون</h3><div id="topList"></div></div>
+<div><h3>يحتاجون متابعة</h3><div id="followList"></div></div>
+</div>
+<h3>تصوير ورقة الدرجات (اختياري)</h3>
+<p style="color:var(--muted);font-size:14px">ارفع صورة ورقة درجات وسيحاول التطبيق قراءة الأرقام وملء الخانات بالترتيب. قراءة خط اليد العربي ضعيفة، فراجع كل درجة قبل الاعتماد. الصورة لا تغادر جهازك.</p>
+<div class="row"><div><input type="file" id="ocrFile" accept="image/*"></div><div class="narrow"><button class="secondary" id="ocrBtn">قراءة الصورة</button></div></div>
+<pre id="ocrText" style="white-space:pre-wrap;background:#f7fafd;padding:10px;border-radius:10px"></pre>
+</section>
+
+<section class="card tabpane hidden" id="pane-students"><h2>إدارة الطلاب</h2>
+<div class="grid">
+<div><label>اسم الطالب رباعيًا</label><input id="stuName" placeholder="الاسم الرباعي"></div>
+<div><label>رقم الجلوس</label><input id="stuSeat" inputmode="numeric" placeholder="مثال: 12"></div>
+</div>
+<p><button id="addStudent">إضافة طالب</button></p>
+<h3>استيراد من Excel أو CSV</h3>
+<p style="color:var(--muted);font-size:14px">الملف يحتوي عمود الاسم وعمود رقم الجلوس (أو الاسم فقط). المكرر داخل الفصل يُرفض تلقائيًا.</p>
+<input type="file" id="importFile" accept=".xlsx,.xls,.csv">
+<h3>لصق قائمة أسماء</h3>
+<textarea id="pasteNames" rows="4" placeholder="اسم في كل سطر، ويمكن كتابة رقم الجلوس بعد فاصلة"></textarea>
+<p><button class="secondary" id="pasteBtn">إضافة الأسماء الملصقة</button></p>
+<div class="tablebox"><table id="studentsTable"></table></div>
+</section>
+
+<section class="card tabpane hidden" id="pane-settings"><h2>بنود الدرجات وأوزانها</h2>
+<p style="color:var(--muted);font-size:14px">عدّل الاسم والدرجة العظمى ونوع البند (أعمال سنة أو امتحان فصل). بند «التقييم الأسبوعي» يُحسب من متوسط الأسابيع المُدخلة.</p>
+<div class="row">
+<div><label>عدد أسابيع التقييم</label><input id="weeksCount" type="number" min="1" max="30"></div>
+<div><label>درجة الأسبوع الواحد من</label><input id="weekMax" type="number" min="1"></div>
+<div class="narrow"><button class="secondary" id="applyWeeks">تطبيق</button></div>
+</div>
+<div class="tablebox" style="margin-top:12px"><table id="itemsTable"></table></div>
+<p><button id="addItem">إضافة بند</button>
+<button class="secondary" data-template="primary">قالب ابتدائي 40/60</button>
+<button class="secondary" data-template="prep">قالب إعدادي وثانوي 70/30</button></p>
+<div id="itemsTotal"></div>
+</section>
+
+<section class="card tabpane hidden" id="pane-reports"><h2>التقارير والطباعة</h2>
+<div class="grid">
+<div><label>مقاس الورق</label><select id="paper"><option value="A4">A4</option><option value="A3">A3</option></select></div>
+<div><label>نتيجة طالب</label><select id="reportStudent"></select></div>
+</div>
+<p class="row">
+<button id="printClass">طباعة كشف الفصل</button>
+<button id="printStudent">طباعة نتيجة الطالب</button>
+<button id="printReview">كشف مراجعة المجاميع</button>
+<button class="secondary" id="exportExcel">تصدير Excel</button>
+<button class="secondary" id="exportCsv">تصدير CSV</button>
+</p>
+<p style="color:var(--muted);font-size:14px">للحصول على PDF اختر «حفظ كـ PDF» من نافذة الطباعة.</p>
+</section>
+
+<section class="card tabpane hidden" id="pane-backup"><h2>النسخ الاحتياطي والقفل</h2>
+<p class="row">
+<button id="backupBtn">تنزيل نسخة احتياطية JSON</button>
+</p>
+<label>استعادة نسخة احتياطية</label>
+<input type="file" id="restoreFile" accept=".json">
+<h3>قفل برقم سري محلي (اختياري)</h3>
+<div class="row">
+<div><label>رقم سري جديد</label><input id="newPin" type="password" inputmode="numeric"></div>
+<div class="narrow"><button id="setPin">تفعيل القفل</button></div>
+<div class="narrow"><button class="danger" id="removePin">إلغاء القفل</button></div>
+<div class="narrow"><button class="secondary" id="lockNow">قفل الآن</button></div>
+</div>
+<p style="color:var(--muted);font-size:14px">القفل يحمي الشاشة على هذا الجهاز فقط، وليس نظام مستخدمين على سيرفر. لو نسيت الرقم السري لن تستطيع فتح البيانات من هذا المتصفح، فاحتفظ بنسخة احتياطية.</p>
+</section>
+
+<section class="card tabpane hidden" id="pane-audit"><h2>سجل التعديلات</h2>
+<div class="tablebox"><table id="auditTable"></table></div>
+</section>
+</main>
+<footer>Smart Teacher على <a href="../../">adomax</a> · <a href="../teacher-grades/">أداة رصد الدرجات البسيطة</a> · <a href="../../privacy/">سياسة الخصوصية</a></footer>
+<div id="printArea"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+const fmt=n=>n==null?"":(Math.round(n*100)/100).toString();
+function templateItems(kind){
+ if(kind==="primary")return[
+  {id:uid(),name:"تقييم أسبوعي",max:10,type:"year",weekly:true},
+  {id:uid(),name:"اختبار شهري",max:15,type:"year"},
+  {id:uid(),name:"واجب منزلي",max:5,type:"year"},
+  {id:uid(),name:"كراسة حصة",max:5,type:"year"},
+  {id:uid(),name:"مواظبة وسلوك",max:5,type:"year"},
+  {id:uid(),name:"امتحان الفصل الدراسي",max:60,type:"exam"}];
+ if(kind==="prep")return[
+  {id:uid(),name:"تقييم أسبوعي",max:20,type:"year",weekly:true},
+  {id:uid(),name:"اختبار الشهر الأول",max:15,type:"year"},
+  {id:uid(),name:"اختبار الشهر الثاني",max:15,type:"year"},
+  {id:uid(),name:"كراسة واجب وحصة",max:10,type:"year"},
+  {id:uid(),name:"مواظبة وسلوك",max:10,type:"year"},
+  {id:uid(),name:"امتحان الفصل الدراسي",max:30,type:"exam"}];
+ return[{id:uid(),name:"أعمال السنة",max:40,type:"year"},{id:uid(),name:"امتحان الفصل الدراسي",max:60,type:"exam"}];
+}
+let state=load()||{school:"",teacher:"",year:"",term:"الأول",classes:[],currentId:null,audit:[],pinHash:""};
+let showWeeks=false;
+function load(){try{return JSON.parse(localStorage.getItem("smartTeacherV1"))}catch(e){return null}}
+function save(){localStorage.setItem("smartTeacherV1",JSON.stringify(state))}
+function msg(t,err){const m=$("msg");m.textContent=t||"";m.className="msg"+(err?" err":"");if(t)setTimeout(()=>{if(m.textContent===t)m.textContent=""},5000)}
+function audit(action,detail){state.audit.unshift({at:new Date().toLocaleString("ar-EG"),by:state.teacher||"المعلم",action,detail});state.audit=state.audit.slice(0,500)}
+function cur(){return state.classes.find(c=>c.id===state.currentId)||state.classes[0]||null}
+function weeklyScore(cls,stu,item){
+ const vals=(stu.weekly||[]).map(num).filter(v=>v!=null);
+ if(!vals.length)return null;
+ const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+ return Math.min(item.max,avg/(cls.weekMax||10)*item.max);
+}
+function itemScore(cls,stu,item){return item.weekly?weeklyScore(cls,stu,item):num(stu.grades[item.id])}
+function totals(cls,stu){
+ let year=0,exam=0,yearMax=0,examMax=0,missing=0;
+ for(const it of cls.items){
+  const s=itemScore(cls,stu,it);
+  if(it.type==="exam"){examMax+=+it.max||0;if(s==null)missing++;else exam+=s}
+  else{yearMax+=+it.max||0;if(s==null)missing++;else year+=s}
+ }
+ const total=year+exam,max=yearMax+examMax;
+ const pct=max?total/max*100:0;
+ return{year,exam,total,max,pct,missing,grade:gradeOf(pct)};
+}
+function gradeOf(p){return p>=85?"ممتاز":p>=75?"جيد جدًا":p>=65?"جيد":p>=50?"مقبول":"ضعيف"}
+function ranked(cls){
+ const arr=cls.students.map(s=>({s,t:totals(cls,s)})).sort((a,b)=>b.t.total-a.t.total);
+ arr.forEach((x,i)=>x.rank=i+1);return arr;
+}
+function sortedStudents(cls){
+ const mode=$("sortMode").value;let arr=[...cls.students];
+ if(mode==="alpha")arr.sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+ else if(mode==="rank"){const r={};ranked(cls).forEach(x=>r[x.s.id]=x.rank);arr.sort((a,b)=>r[a.id]-r[b.id])}
+ else arr.sort((a,b)=>(parseInt(a.seat)||9999)-(parseInt(b.seat)||9999)||a.name.localeCompare(b.name,"ar"));
+ const q=$("search").value.trim();if(q)arr=arr.filter(s=>s.name.includes(q));
+ return arr;
+}
+function render(){
+ $("school").value=state.school;$("teacher").value=state.teacher;$("year").value=state.year;$("term").value=state.term;
+ const sel=$("classSelect");sel.innerHTML=state.classes.map(c=>`<option value="${c.id}">${esc(c.grade)} - ${esc(c.className)} - ${esc(c.subject)}</option>`).join("")||'<option value="">لا توجد فصول بعد</option>';
+ const cls=cur();if(cls){state.currentId=cls.id;sel.value=cls.id}
+ renderStats();renderBook();renderStudents();renderItems();renderReports();renderAudit();save();
+}
+function renderStats(){
+ const cls=cur();let students=0,avg="-",missing=0;
+ state.classes.forEach(c=>students+=c.students.length);
+ if(cls&&cls.students.length){const ts=cls.students.map(s=>totals(cls,s));avg=fmt(ts.reduce((a,t)=>a+t.pct,0)/ts.length)+"%";missing=ts.reduce((a,t)=>a+t.missing,0)}
+ $("stats").innerHTML=[["الفصول والمواد",state.classes.length],["إجمالي الطلاب",students],["متوسط الفصل الحالي",avg],["درجات ناقصة",missing]]
+  .map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join("");
+}
+function renderBook(){
+ const cls=cur(),t=$("book");
+ if(!cls){t.innerHTML="<tr><td>أضف فصلًا ومادة أولًا من قسم الفصول والمواد.</td></tr>";$("topList").innerHTML="";$("followList").innerHTML="";return}
+ const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
+ let head=`<tr><th>م</th><th>رقم الجلوس</th><th class="name">اسم الطالب</th>`;
+ if(showWeeks)for(let i=0;i<cls.weeks;i++)head+=`<th>أسبوع ${i+1}<br><small>من ${cls.weekMax}</small></th>`;
+ for(const it of cls.items)head+=`<th>${esc(it.name)}<br><small>من ${it.max}</small></th>`;
+ head+=`<th>أعمال السنة</th><th>المجموع</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th></tr>`;
+ let body="",missingTotal=0;
+ sortedStudents(cls).forEach((s,idx)=>{
+  const tt=totals(cls,s);missingTotal+=tt.missing;
+  const clsRow=tt.pct>=85?"top":(tt.pct<50||tt.missing>0)?"follow":"";
+  body+=`<tr class="${clsRow}"><td>${idx+1}</td><td>${esc(s.seat||"")}</td><td class="name">${esc(s.name)}</td>`;
+  if(showWeeks)for(let i=0;i<cls.weeks;i++){
+   const v=s.weekly&&s.weekly[i]!=null?s.weekly[i]:"";
+   body+=`<td><input class="grade" data-stu="${s.id}" data-week="${i}" type="number" step="0.25" min="0" max="${cls.weekMax}" value="${v}" class="${v===""?"missing":""}"></td>`;
+  }
+  for(const it of cls.items){
+   if(it.weekly){const v=itemScore(cls,s,it);body+=`<td title="محسوب من متوسط الأسابيع">${v==null?"—":fmt(v)}</td>`}
+   else{const v=s.grades[it.id]??"";body+=`<td><input class="grade" data-stu="${s.id}" data-item="${it.id}" type="number" step="0.25" min="0" max="${it.max}" value="${v}"></td>`}
+  }
+  body+=`<td>${fmt(tt.year)}</td><td><strong>${fmt(tt.total)}</strong> / ${tt.max}</td><td>${fmt(tt.pct)}%</td><td>${tt.grade}</td><td>${ranks[s.id]}</td></tr>`;
+ });
+ t.innerHTML=head+(body||'<tr><td colspan="20">لا يوجد طلاب. أضفهم من تبويب الطلاب.</td></tr>');
+ t.querySelectorAll("input.grade").forEach(inp=>{
+  const v=inp.value;inp.classList.toggle("missing",v==="");
+  inp.addEventListener("change",()=>setGrade(inp));
+  inp.addEventListener("keydown",e=>navKey(e,inp));
+ });
+ $("bookWarn").textContent=missingTotal?`تنبيه: توجد ${missingTotal} درجة ناقصة في هذا الفصل.`:"";
+ const r=ranked(cls);
+ $("topList").innerHTML=r.filter(x=>x.t.pct>=85).slice(0,10).map(x=>`<div>${x.rank}. ${esc(x.s.name)} — ${fmt(x.t.pct)}%</div>`).join("")||"لا يوجد بعد";
+ $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
+}
+function navKey(e,inp){
+ const inputs=[...document.querySelectorAll("#book input.grade")];
+ const i=inputs.indexOf(inp);const cols=new Set(inputs.map(x=>x.dataset.item||("w"+x.dataset.week))).size||1;
+ let n=null;
+ if(e.key==="Enter"||e.key==="ArrowDown")n=i+cols;
+ else if(e.key==="ArrowUp")n=i-cols;
+ else if(e.key==="ArrowLeft")n=i+1;
+ else if(e.key==="ArrowRight")n=i-1;
+ if(n!=null&&inputs[n]){e.preventDefault();inputs[n].focus();inputs[n].select()}
+}
+function setGrade(inp){
+ const cls=cur();if(!cls)return;
+ const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;
+ const max=parseFloat(inp.max);let v=inp.value===""?null:parseFloat(inp.value);
+ if(v!=null&&(isNaN(v)||v<0)){msg("درجة غير صحيحة",true);renderBook();return}
+ if(v!=null&&v>max){msg(`الدرجة أكبر من العظمى (${max}) ولم تُحفظ`,true);inp.classList.add("over");return}
+ if(inp.dataset.week!=null){
+  stu.weekly=stu.weekly||[];const old=stu.weekly[inp.dataset.week]??"";
+  stu.weekly[inp.dataset.week]=v;
+  audit("تعديل تقييم أسبوعي",`${stu.name} - أسبوع ${+inp.dataset.week+1}: ${old} ← ${v??""}`);
+ }else{
+  const it=cls.items.find(x=>x.id===inp.dataset.item);const old=stu.grades[it.id]??"";
+  if(v==null)delete stu.grades[it.id];else stu.grades[it.id]=v;
+  audit("تعديل درجة",`${stu.name} - ${it.name}: ${old} ← ${v??""}`);
+ }
+ save();renderStats();renderBook();
+ const again=document.querySelector(`#book input[data-stu="${stu.id}"]${inp.dataset.week!=null?`[data-week="${inp.dataset.week}"]`:`[data-item="${inp.dataset.item}"]`}`);
+ if(again)again.focus();
+}
+function dupCheck(cls,name,seat,exceptId){
+ const n=name.trim();
+ return cls.students.some(s=>s.id!==exceptId&&(s.name.trim()===n||(seat&&String(s.seat)===String(seat))));
+}
+function addStudent(name,seat,quiet){
+ const cls=cur();if(!cls){msg("أضف فصلًا أولًا",true);return false}
+ name=(name||"").trim();seat=(seat||"").toString().trim();
+ if(!name){if(!quiet)msg("اكتب اسم الطالب",true);return false}
+ if(dupCheck(cls,name,seat)){if(!quiet)msg("الاسم أو رقم الجلوس مكرر داخل الفصل",true);return false}
+ cls.students.push({id:uid(),name,seat,grades:{},weekly:Array(cls.weeks).fill(null)});
+ audit("إضافة طالب",`${name} (${cls.grade} ${cls.className})`);
+ return true;
+}
+function renderStudents(){
+ const cls=cur(),t=$("studentsTable");
+ if(!cls){t.innerHTML="<tr><td>لا يوجد فصل</td></tr>";return}
+ let h=`<tr><th>م</th><th class="name">الاسم</th><th>رقم الجلوس</th><th>نقل إلى فصل</th><th>إجراءات</th></tr>`;
+ [...cls.students].sort((a,b)=>(parseInt(a.seat)||9999)-(parseInt(b.seat)||9999)).forEach((s,i)=>{
+  const others=state.classes.filter(c=>c.id!==cls.id);
+  h+=`<tr><td>${i+1}</td><td class="name"><input data-edit-name="${s.id}" value="${esc(s.name)}" style="width:100%"></td>
+  <td><input data-edit-seat="${s.id}" value="${esc(s.seat||"")}" style="width:90px"></td>
+  <td>${others.length?`<select data-move="${s.id}"><option value="">اختر</option>${others.map(c=>`<option value="${c.id}">${esc(c.grade)} ${esc(c.className)} ${esc(c.subject)}</option>`).join("")}</select>`:"—"}</td>
+  <td><button class="small secondary" data-save-stu="${s.id}">حفظ</button> <button class="small danger" data-del-stu="${s.id}">حذف</button></td></tr>`;
+ });
+ t.innerHTML=h;
+ t.querySelectorAll("[data-save-stu]").forEach(b=>b.onclick=()=>{
+  const id=b.dataset.saveStu,s=cls.students.find(x=>x.id===id);
+  const name=t.querySelector(`[data-edit-name="${id}"]`).value.trim();
+  const seat=t.querySelector(`[data-edit-seat="${id}"]`).value.trim();
+  if(!name||dupCheck(cls,name,seat,id)){msg("الاسم فارغ أو مكرر مع طالب آخر",true);return}
+  s.name=name;s.seat=seat;audit("تعديل طالب",name);render();msg("تم الحفظ");
+ });
+ t.querySelectorAll("[data-del-stu]").forEach(b=>b.onclick=()=>{
+  const s=cls.students.find(x=>x.id===b.dataset.delStu);
+  if(!confirm(`حذف الطالب ${s.name} ودرجاته؟`))return;
+  cls.students=cls.students.filter(x=>x.id!==s.id);audit("حذف طالب",s.name);render();
+ });
+ t.querySelectorAll("[data-move]").forEach(sel=>sel.onchange=()=>{
+  const target=state.classes.find(c=>c.id===sel.value);if(!target)return;
+  const s=cls.students.find(x=>x.id===sel.dataset.move);
+  if(dupCheck(target,s.name,s.seat)){msg("الطالب موجود أصلًا في الفصل الآخر",true);return}
+  cls.students=cls.students.filter(x=>x.id!==s.id);target.students.push(s);
+  audit("نقل طالب",`${s.name} إلى ${target.grade} ${target.className}`);render();msg("تم النقل");
+ });
+}
+function renderItems(){
+ const cls=cur(),t=$("itemsTable");
+ if(!cls){t.innerHTML="<tr><td>لا يوجد فصل</td></tr>";$("itemsTotal").innerHTML="";return}
+ $("weeksCount").value=cls.weeks;$("weekMax").value=cls.weekMax;
+ let h=`<tr><th class="name">اسم البند</th><th>الدرجة العظمى</th><th>النوع</th><th>أسبوعي؟</th><th>حذف</th></tr>`;
+ cls.items.forEach(it=>{
+  h+=`<tr><td class="name"><input data-item-name="${it.id}" value="${esc(it.name)}" style="width:100%"></td>
+  <td><input data-item-max="${it.id}" type="number" min="0" step="0.5" value="${it.max}"></td>
+  <td><select data-item-type="${it.id}"><option value="year" ${it.type==="year"?"selected":""}>أعمال سنة</option><option value="exam" ${it.type==="exam"?"selected":""}>امتحان فصل</option></select></td>
+  <td><input type="checkbox" data-item-weekly="${it.id}" ${it.weekly?"checked":""} style="width:auto"></td>
+  <td><button class="small danger" data-del-item="${it.id}">حذف</button></td></tr>`;
+ });
+ t.innerHTML=h;
+ const bind=(attr,fn)=>t.querySelectorAll(`[${attr}]`).forEach(el=>el.onchange=()=>{const it=cls.items.find(x=>x.id===el.getAttribute(attr));fn(it,el);audit("تعديل بند درجات",it.name);render()});
+ bind("data-item-name",(it,el)=>it.name=el.value.trim()||it.name);
+ bind("data-item-max",(it,el)=>it.max=Math.max(0,parseFloat(el.value)||0));
+ bind("data-item-type",(it,el)=>it.type=el.value);
+ bind("data-item-weekly",(it,el)=>{cls.items.forEach(x=>x.weekly=false);it.weekly=el.checked});
+ t.querySelectorAll("[data-del-item]").forEach(b=>b.onclick=()=>{
+  if(!confirm("حذف هذا البند ودرجاته؟"))return;
+  cls.items=cls.items.filter(x=>x.id!==b.dataset.delItem);render();
+ });
+ const y=cls.items.filter(i=>i.type!=="exam").reduce((a,i)=>a+(+i.max||0),0);
+ const e=cls.items.filter(i=>i.type==="exam").reduce((a,i)=>a+(+i.max||0),0);
+ $("itemsTotal").innerHTML=`<span class="badge">أعمال السنة: ${y}</span> <span class="badge">امتحان الفصل: ${e}</span> <span class="badge">الدرجة الكلية: ${y+e}</span>`;
+}
+function renderReports(){
+ const cls=cur();
+ $("reportStudent").innerHTML=cls?cls.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join(""):"";
+}
+function renderAudit(){
+ $("auditTable").innerHTML=`<tr><th>الوقت</th><th>بواسطة</th><th>الإجراء</th><th class="name">التفاصيل</th></tr>`+
+  (state.audit.map(a=>`<tr><td>${esc(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td class="name">${esc(a.detail)}</td></tr>`).join("")||'<tr><td colspan="4">لا توجد تعديلات بعد</td></tr>');
+}
+function printHTML(title,inner){
+ const cls=cur();
+ $("printArea").innerHTML=`<div class="phead"><h2>${esc(state.school||"المدرسة")}</h2><div>${esc(title)}</div>
+ <div>${cls?`${esc(cls.grade)} - فصل ${esc(cls.className)} - مادة ${esc(cls.subject)}`:""} · العام الدراسي ${esc(state.year)} · الفصل الدراسي ${esc(state.term)}</div></div>
+ ${inner}<div class="sign"><span>معلم المادة: ${esc(state.teacher)}</span><span>التوقيع: ....................</span><span>مدير المدرسة: ....................</span></div>`;
+ let st=$("pageStyle");if(!st){st=document.createElement("style");st.id="pageStyle";document.head.appendChild(st)}
+ st.textContent=`@media print{@page{size:${$("paper").value} landscape;margin:10mm}}`;
+ window.print();
+}
+function classTableHTML(review){
+ const cls=cur();const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
+ let h=`<table><tr><th>م</th><th>رقم الجلوس</th><th class="name">اسم الطالب</th>`;
+ cls.items.forEach(it=>h+=`<th>${esc(it.name)} (${it.max})</th>`);
+ h+=`<th>أعمال السنة</th><th>المجموع</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th>${review?"<th>مراجعة الجمع</th>":""}</tr>`;
+ sortedStudents(cls).forEach((s,i)=>{
+  const t=totals(cls,s);
+  h+=`<tr><td>${i+1}</td><td>${esc(s.seat||"")}</td><td class="name">${esc(s.name)}</td>`;
+  cls.items.forEach(it=>{const v=itemScore(cls,s,it);h+=`<td>${v==null?"":fmt(v)}</td>`});
+  h+=`<td>${fmt(t.year)}</td><td>${fmt(t.total)}/${t.max}</td><td>${fmt(t.pct)}%</td><td>${t.grade}</td><td>${ranks[s.id]}</td>${review?`<td>${t.missing?`ناقص ${t.missing}`:"✓"}</td>`:""}</tr>`;
+ });
+ return h+"</table>";
+}
+function rowsData(){
+ const cls=cur();const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
+ const head=["رقم الجلوس","اسم الطالب",...cls.items.map(i=>`${i.name} (${i.max})`),"أعمال السنة","المجموع","النسبة %","التقدير","الترتيب"];
+ const rows=sortedStudents(cls).map(s=>{const t=totals(cls,s);
+  return[s.seat,s.name,...cls.items.map(it=>{const v=itemScore(cls,s,it);return v==null?"":+fmt(v)}),+fmt(t.year),+fmt(t.total),+fmt(t.pct),t.grade,ranks[s.id]]});
+ return{head,rows,cls};
+}
+function download(name,content,type){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+/* events */
+["school","teacher","year","term"].forEach(id=>$(id).addEventListener("change",()=>{state[id]=$(id).value;save()}));
+$("classSelect").onchange=e=>{state.currentId=e.target.value;render()};
+$("addClass").onclick=()=>{
+ const grade=$("newGrade").value.trim(),className=$("newClass").value.trim(),subject=$("newSubject").value.trim();
+ if(!grade||!className||!subject){msg("اكتب الصف والفصل والمادة",true);return}
+ const cls={id:uid(),stage:$("newStage").value,grade,className,subject,weeks:14,weekMax:10,items:templateItems($("newTemplate").value),students:[]};
+ state.classes.push(cls);state.currentId=cls.id;audit("إضافة فصل",`${grade} ${className} ${subject}`);render();msg("تمت إضافة الفصل");
+};
+$("delClass").onclick=()=>{const cls=cur();if(!cls)return;if(!confirm(`حذف فصل ${cls.grade} ${cls.className} ${cls.subject} بكل طلابه ودرجاته؟`))return;
+ state.classes=state.classes.filter(c=>c.id!==cls.id);state.currentId=state.classes[0]?.id||null;audit("حذف فصل",`${cls.grade} ${cls.className}`);render()};
+$("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+ $("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".tabpane").forEach(p=>p.classList.toggle("hidden",p.id!=="pane-"+b.dataset.tab));
+});
+$("search").oninput=renderBook;$("sortMode").onchange=renderBook;
+$("toggleWeeks").onclick=()=>{showWeeks=!showWeeks;renderBook()};
+$("addStudent").onclick=()=>{if(addStudent($("stuName").value,$("stuSeat").value)){$("stuName").value="";$("stuSeat").value="";render();msg("تمت إضافة الطالب")}};
+$("pasteBtn").onclick=()=>{
+ let ok=0,skip=0;
+ $("pasteNames").value.split(/\n/).forEach(line=>{if(!line.trim())return;const p=line.split(/[,،\t]/);addStudent(p[0],p[1]||"",true)?ok++:skip++});
+ render();msg(`أُضيف ${ok} طالب، وتُرك ${skip} مكررًا أو فارغًا`,skip>0&&ok===0);
+};
+$("importFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  let rows;
+  if(/\.csv$/i.test(f.name)){const txt=await f.text();rows=txt.split(/\r?\n/).map(l=>l.split(/[,;،\t]/))}
+  else{
+   if(typeof XLSX==="undefined")throw new Error("مكتبة Excel لم تُحمّل، جرّب CSV");
+   const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+  }
+  let ok=0,skip=0;
+  rows.forEach(r=>{
+   if(!r||!r.length)return;
+   const cells=r.map(c=>String(c??"").trim()).filter(Boolean);
+   if(!cells.length||/اسم|name/i.test(cells[0])&&cells.length<3&&isNaN(cells[0])){if(/اسم|name/i.test(cells.join(" ")))return}
+   const name=cells.find(c=>isNaN(c)&&c.length>2)||cells[0];
+   const seat=cells.find(c=>c!==name&&/^\d+$/.test(c))||"";
+   addStudent(name,seat,true)?ok++:skip++;
+  });
+  render();msg(`استُورد ${ok} طالب، وتُرك ${skip} مكررًا`);
+ }catch(err){msg("تعذر قراءة الملف: "+err.message,true)}
+ e.target.value="";
+};
+$("applyWeeks").onclick=()=>{const cls=cur();if(!cls)return;
+ cls.weeks=Math.min(30,Math.max(1,parseInt($("weeksCount").value)||14));
+ cls.weekMax=Math.max(1,parseFloat($("weekMax").value)||10);
+ cls.students.forEach(s=>{s.weekly=s.weekly||[];s.weekly.length=cls.weeks});
+ audit("تعديل الأسابيع",`${cls.weeks} أسبوع من ${cls.weekMax}`);render();msg("تم التطبيق")};
+$("addItem").onclick=()=>{const cls=cur();if(!cls)return;cls.items.push({id:uid(),name:"بند جديد",max:10,type:"year"});render()};
+document.querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
+ const cls=cur();if(!cls)return;
+ if(!confirm("تطبيق القالب سيبدّل البنود الحالية ويمسح درجاتها. متأكد؟"))return;
+ cls.items=templateItems(b.dataset.template);cls.students.forEach(s=>{s.grades={};s.weekly=Array(cls.weeks).fill(null)});
+ audit("تطبيق قالب درجات",b.dataset.template);render();
+});
+$("printClass").onclick=()=>{if(cur())printHTML("كشف رصد درجات",classTableHTML(false))};
+$("printReview").onclick=()=>{if(cur())printHTML("كشف مراجعة ومطابقة المجاميع",classTableHTML(true))};
+$("printStudent").onclick=()=>{
+ const cls=cur();if(!cls)return;const s=cls.students.find(x=>x.id===$("reportStudent").value);if(!s){msg("اختر طالبًا",true);return}
+ const t=totals(cls,s);const rank=ranked(cls).find(x=>x.s.id===s.id).rank;
+ let h=`<p><strong>الطالب:</strong> ${esc(s.name)} · <strong>رقم الجلوس:</strong> ${esc(s.seat||"")}</p><table><tr><th class="name">البند</th><th>الدرجة</th><th>من</th></tr>`;
+ cls.items.forEach(it=>{const v=itemScore(cls,s,it);h+=`<tr><td class="name">${esc(it.name)}</td><td>${v==null?"":fmt(v)}</td><td>${it.max}</td></tr>`});
+ h+=`</table><p><strong>أعمال السنة:</strong> ${fmt(t.year)} · <strong>المجموع:</strong> ${fmt(t.total)}/${t.max} · <strong>النسبة:</strong> ${fmt(t.pct)}% · <strong>التقدير:</strong> ${t.grade} · <strong>الترتيب:</strong> ${rank}</p>`;
+ printHTML("نتيجة طالب",h);
+};
+$("exportExcel").onclick=()=>{
+ if(!cur())return;const{head,rows,cls}=rowsData();
+ if(typeof XLSX!=="undefined"){
+  const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws["!rtl"]=true;
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"درجات");
+  XLSX.writeFile(wb,`smart-teacher-${cls.grade}-${cls.className}-${cls.subject}.xlsx`);
+ }else msg("مكتبة Excel لم تُحمّل، استخدم CSV",true);
+};
+$("exportCsv").onclick=()=>{
+ if(!cur())return;const{head,rows}=rowsData();
+ const csv="\ufeff"+[head,...rows].map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ download("smart-teacher-grades.csv",csv,"text/csv;charset=utf-8");
+};
+$("backupBtn").onclick=()=>download("smart-teacher-backup.json",JSON.stringify(state,null,2),"application/json");
+$("restoreFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text());if(!Array.isArray(data.classes))throw new Error("ملف غير صالح");
+  if(!confirm("استعادة النسخة ستبدّل البيانات الحالية. متأكد؟"))return;
+  state=data;audit("استعادة نسخة احتياطية","");render();msg("تمت الاستعادة");
+ }catch(err){msg("تعذرت الاستعادة: "+err.message,true)}
+ e.target.value="";
+};
+async function hashPin(pin){
+ try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("smart-teacher:"+pin));
+ return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+ catch(e){let h=0;for(const c of pin)h=(h*31+c.charCodeAt(0))>>>0;return"h"+h}
+}
+$("setPin").onclick=async()=>{const p=$("newPin").value.trim();if(p.length<4){msg("الرقم السري 4 أرقام على الأقل",true);return}
+ state.pinHash=await hashPin(p);save();msg("تم تفعيل القفل")};
+$("removePin").onclick=()=>{state.pinHash="";save();msg("أُلغي القفل")};
+$("lockNow").onclick=()=>{if(state.pinHash)$("lock").classList.remove("hidden");else msg("فعّل القفل أولًا",true)};
+$("unlockBtn").onclick=async()=>{
+ if(await hashPin($("pinInput").value.trim())===state.pinHash){$("lock").classList.add("hidden");$("pinInput").value=""}
+ else $("lockMsg").textContent="رقم سري غير صحيح";
+};
+$("ocrBtn").onclick=async()=>{
+ const f=$("ocrFile").files[0];const cls=cur();
+ if(!f||!cls){msg("اختر صورة وفصلًا أولًا",true);return}
+ $("ocrText").textContent="جارٍ قراءة الصورة...";
+ try{
+  if(typeof Tesseract==="undefined"){
+   await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  }
+  const{data}=await Tesseract.recognize(f,"ara+eng");
+  $("ocrText").textContent=data.text;
+  const numbers=(data.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  const editable=cls.items.filter(i=>!i.weekly);let k=0,filled=0;
+  for(const s of sortedStudents(cls))for(const it of editable){
+   if(k>=numbers.length)break;
+   if(numbers[k]<=it.max){s.grades[it.id]=numbers[k];filled++}
+   k++;
+  }
+  audit("قراءة صورة OCR",`مُلئت ${filled} خانة للمراجعة`);render();
+  msg(`قُرئت الصورة ومُلئت ${filled} خانة. راجع كل درجة قبل الاعتماد.`);
+ }catch(err){$("ocrText").textContent="";msg("تعذرت قراءة الصورة: "+err.message,true)}
+};
+if(state.pinHash)$("lock").classList.remove("hidden");
+render();
+
+</script>
+</body>
+</html>

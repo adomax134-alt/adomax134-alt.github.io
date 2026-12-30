@@ -18,7 +18,6 @@
 <meta property="og:url" content="https://adomax134-alt.github.io/tools/smart-teacher/" />
 <meta property="og:image" content="https://adomax134-alt.github.io/logo.png" />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3585773369202830" crossorigin="anonymous"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#e8e8e8;color:#000}
@@ -176,7 +175,7 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <div class="offtitle" id="offTitle">سجل رصد درجات فصل</div>
 <div style="text-align:center;font-weight:bold" id="stageInfo" class="hidden"></div>
-<p style="text-align:center;margin:4px 0;font-size:14px">اضغط على الخانة مرة واحدة لتحديدها، واضغط تاني (أو زرار ✏️) عشان تكتب. اللمسة بالغلط مش هتكتب حاجة.</p>
+<p style="text-align:center;margin:4px 0;font-size:14px">اضغط على الخانة مرة واحدة واكتب على طول. التمرير بالإصبع مش هيكتب حاجة، وزر «الطالب اللي بعده» بينقلك للصف اللي بعده في نفس العمود.</p>
 <div id="ocrStatus"></div>
 <details class="morebar"><summary>الفصل والمادة وخيارات ▾</summary>
 <div class="offsub">
@@ -493,7 +492,7 @@ function renderBook(){
   body+=`<tr class="${clsRow}"><td>${idx+1}</td><td>${esc(s.seat||"")}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
   if(showWeeks)for(let i=0;i<cls.weeks;i++){
    const v=s.weekly&&s.weekly[i]!=null?s.weekly[i]:"";
-   body+=`<td><input class="grade" data-stu="${s.id}" data-week="${i}" type="text" inputmode="decimal" data-max="${cls.weekMax}" title="اكتب الدرجة أو غ للغائب" value="${v}" class="${v===""?"missing":""}"></td>`;
+   body+=`<td><input class="grade${v===""?" missing":""}" data-stu="${s.id}" data-week="${i}" type="text" inputmode="decimal" data-max="${cls.weekMax}" title="اكتب الدرجة أو غ للغائب" value="${v}"></td>`;
   }
   for(const it of cls.items){
    if(it.weekly){const v=itemScore(cls,s,it);body+=`<td title="محسوب من متوسط الأسابيع">${v==null?"—":fmt(v)}</td>`}
@@ -772,13 +771,24 @@ $("pasteBtn").onclick=()=>{
  $("pasteNames").value.split(/\n/).forEach(line=>{if(!line.trim())return;const p=line.split(/[,،\t]/);addStudent(p[0],p[1]||"",true)?ok++:skip++});
  render();msg(`أُضيف ${ok} طالب، وتُرك ${skip} مكررًا أو فارغًا`,skip>0&&ok===0);
 };
+const XLSX_CDNS=["https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+ "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+ "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"];
+async function loadXlsx(){
+ if(typeof XLSX!=="undefined")return;
+ for(const src of XLSX_CDNS){
+  try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("load"));document.head.appendChild(sc)});
+   if(typeof XLSX!=="undefined")return;}catch(e){}
+ }
+ throw new Error("مكتبة Excel لم تُحمّل، اتأكد إن النت شغال أول مرة أو جرّب CSV");
+}
 $("importFile").onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
   let rows;
   if(/\.csv$/i.test(f.name)){const txt=await f.text();rows=txt.split(/\r?\n/).map(l=>l.split(/[,;،\t]/))}
   else{
-   if(typeof XLSX==="undefined")throw new Error("مكتبة Excel لم تُحمّل، جرّب CSV");
+   await loadXlsx();
    const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
   }
   let ok=0,skip=0;
@@ -1289,7 +1299,7 @@ state.classes.forEach(cls=>{
 if(state.pinHash)$("lock").classList.remove("hidden");
 render();
 
-/* ---- منع الكتابة باللمس العرضي: الخانة مقفولة، ضغطة تحددها وضغطة تانية تفتح الكتابة ---- */
+/* ---- منع الكتابة باللمس العرضي: ضغطة واحدة مقصودة تفتح الكتابة، والتمرير لا يكتب ---- */
 let __selCell=null,__touchStart=null;
 function __isLockable(el){return el&&el.tagName==="INPUT"&&el.closest("#book")&&el.type!=="checkbox"}
 function __lockCell(el){if(__isLockable(el)){el.readOnly=true;el.classList.remove("selected")}}
@@ -1365,14 +1375,29 @@ function deleteSelectedRow(){
  msg("اتحذف "+stu.name+". لو غلطت اضغط ↩ رجوع خطوة");
 }
 $("cellEdit").onclick=()=>enableEdit(__selCell);
+function __colKey(el){
+ if(el.classList.contains("namein"))return "name";
+ const d=el.dataset;
+ if(d.weekpart)return "weekpart:"+d.weekpart;
+ if(d.final)return "final:"+d.final;
+ if(d.abs)return "abs:"+d.abs;
+ if(d.week!=null)return "week:"+d.week;
+ if(d.item)return "item:"+d.item;
+ return null;
+}
 $("cellNext").onclick=()=>{
  const el=__selCell;if(!el){msg("حدد خانة الأول بالضغط عليها");return}
- const td=el.closest("td"),tr=el.closest("tr"),table=$("book");
- if(!td||!tr||!table)return;
- const col=td.cellIndex;
+ const tr=el.closest("tr"),table=$("book");
+ if(!tr||!table)return;
+ if(el.classList.contains("hdin")){msg("دي خانة عنوان، اختار خانة طالب الأول");return}
+ // التنقل بعمود البيانات نفسه (data-weekpart/data-final/...) مش برقم الخانة في الصف،
+ // لأن صفوف الرؤوس عدد خاناتها مختلف عن صفوف الطلاب
+ const key=__colKey(el);
+ const gradeIdx=key?null:[...tr.querySelectorAll("input.grade,input.absin")].indexOf(el);
  for(let r=tr.rowIndex+1;r<table.rows.length;r++){
-  const cell=table.rows[r].cells[col];if(!cell)continue;
-  const inp=cell.querySelector("input");
+  const row=table.rows[r];let inp=null;
+  if(key)inp=[...row.querySelectorAll("input")].find(x=>__colKey(x)===key);
+  else if(gradeIdx>=0)inp=row.querySelectorAll("input.grade,input.absin")[gradeIdx];
   if(inp&&__isLockable(inp)){enableEdit(inp);try{inp.scrollIntoView({block:"center"})}catch(e){}return}
  }
  msg("ده آخر طالب في العمود ده");

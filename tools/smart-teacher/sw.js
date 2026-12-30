@@ -1,5 +1,5 @@
 /* Smart Teacher service worker: التطبيق يشتغل أوفلاين بعد أول فتح */
-const CACHE = "smart-teacher-v7";
+const CACHE = "smart-teacher-v8";
 const CORE = [
   "./",
   "./index.html",
@@ -25,7 +25,6 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  // مكتبات خارجية (Excel للاستيراد وOCR): تتخزن أول مرة وتشتغل أوفلاين بعدها
   const isLib = /cdn\.sheetjs\.com|jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|tessdata\.projectnaptha\.com/.test(url.hostname);
   if (url.origin !== self.location.origin && !isLib) return;
   e.respondWith(
@@ -37,7 +36,6 @@ self.addEventListener("fetch", (e) => {
         }
         return res;
       }).catch(() => hit);
-      // الصفحة نفسها: الشبكة أولًا عشان التحديثات توصل، والكاش بديل أوفلاين
       if (e.request.mode === "navigate") return net.then((r) => r || hit);
       return hit || net;
     })

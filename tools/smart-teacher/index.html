@@ -450,10 +450,18 @@ function ranked(cls){
  arr.forEach((x,i)=>x.rank=i+1);return arr;
 }
 function sortedStudents(cls){
- const mode=$("sortMode").value;let arr=[...cls.students];
- if(mode==="alpha")arr.sort((a,b)=>a.name.localeCompare(b.name,"ar"));
- else if(mode==="rank"){const r={};ranked(cls).forEach(x=>r[x.s.id]=x.rank);arr.sort((a,b)=>r[a.id]-r[b.id])}
- else arr.sort((a,b)=>(parseInt(a.seat)||9999)-(parseInt(b.seat)||9999)||a.name.localeCompare(b.name,"ar"));
+ const mode=$("sortMode").value;
+ // ترتيب الصفوف ثابت بمكان الطالب الأصلي: مسح الاسم يسيب الصف فاضي في مكانه
+ // والأسماء اللي بعده ما تتزحلقش لفوق، ودرجات كل طالب تفضل معاه
+ let arr=cls.students.map((s,i)=>({s,i}));
+ if(mode==="alpha"){
+  // الاسم الممسوح بيترتب بمكانه القديم (sortName) فالصف يفضل في مكانه
+  const key=x=>(x.s.name.trim()||x.s.sortName||"");
+  arr.sort((a,b)=>key(a).localeCompare(key(b),"ar")||a.i-b.i);
+ }
+ else if(mode==="rank"){const r={};ranked(cls).forEach(x=>r[x.s.id]=x.rank);arr.sort((a,b)=>(r[a.s.id]-r[b.s.id])||a.i-b.i)}
+ else arr.sort((a,b)=>((parseInt(a.s.seat)||9999)-(parseInt(b.s.seat)||9999))||a.i-b.i);
+ arr=arr.map(x=>x.s);
  const q=$("search").value.trim();if(q)arr=arr.filter(s=>s.name.includes(q));
  return arr;
 }
@@ -1608,9 +1616,12 @@ function bindNameInputs(t){lockBookCells();bindPadGrades(t);
       const before=inp.__beforeNameEdit||JSON.stringify(state);
       if(__undoStack[__undoStack.length-1]!==before){__undoStack.push(before);if(__undoStack.length>60)__undoStack.shift()}
       __redoStack=[];__lastUndoPush=Date.now();inp.__nameWasCleared=true;
+      try{const prevCls=(JSON.parse(before).classes||[]).find(c=>c.id===cls.id);
+       const prevStu=prevCls&&(prevCls.students||[]).find(x=>x.id===stu.id);
+       stu.sortName=(prevStu&&prevStu.name)||stu.name}catch(e){stu.sortName=stu.name}
       stu.name="";save();__refreshUndoBtns();
      }
-    }else if(!dupCheck(cls,v,stu.seat,stu.id)){stu.name=v;save();
+    }else if(!dupCheck(cls,v,stu.seat,stu.id)){stu.name=v;delete stu.sortName;save();
      // بعد ما يخلّص كتابة الاسم، النسخة دي هي اللي «رجوع خطوة» هيرجع لها لو مسحه
      clearTimeout(inp.__nameSnapTimer);inp.__nameSnapTimer=setTimeout(()=>{inp.__beforeNameEdit=JSON.stringify(state)},900)}}
    else{cls.draftNames=cls.draftNames||{};const row=__draftRowKey(inp);
@@ -1627,7 +1638,7 @@ function bindNameInputs(t){lockBookCells();bindPadGrades(t);
    if(!name){
     // الاسم اتمسح واتحفظ خلاص؛ الطالب ودرجاته موجودين، وحذفهم بزر «احذف الطالب» بس
     if(inp.dataset.stu){const stu=cls.students.find(s=>s.id===inp.dataset.stu);
-     if(stu&&stu.name!==""){stu.name="";save()}
+     if(stu&&stu.name!==""){stu.sortName=stu.name;stu.name="";save()}
      if(inp.__nameWasCleared){inp.__nameWasCleared=false;msg("اتمسح الاسم. لو غلطت اضغط ↩ رجوع خطوة، وحذف الطالب ودرجاته من زر 🗑 احذف الطالب")}}
     else{const row=__draftRowKey(inp);if(cls.draftNames)delete cls.draftNames[row];save()}
     renderBook();return}

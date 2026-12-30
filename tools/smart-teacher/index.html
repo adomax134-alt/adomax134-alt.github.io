@@ -312,7 +312,7 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
  <div class="cam-guide"></div>
  <div class="cam-hint">صوّر الجدول كله بما فيه عمود الأرقام (م) على اليمين، بشكل مستقيم وإضاءة واضحة — الاسم هيتكتب في نفس رقم صفه</div>
 </div>
-<label class="cam-opt"><input type="checkbox" id="ocrAutoApply" checked><span>تسجيل مباشر في الجدول فور قراءة الصورة (مع إمكانية التراجع ↩)</span></label>
+<label class="cam-opt"><input type="checkbox" id="ocrAutoApply"><span>تسجيل مباشر في الجدول فور قراءة الصورة بدون مراجعة (غير مفضل: خط اليد ممكن يتقري غلط — التراجع ↩ متاح)</span></label>
 <div class="row" style="margin-top:8px">
  <button id="camSnapBtn" class="primary hidden" style="font-size:16px;padding:12px">📸 التقط وسجّل الآن</button>
  <button id="camNativeBtn" class="primary" style="font-size:16px;padding:12px">📷 فتح كاميرا الموبايل</button>
@@ -1513,7 +1513,7 @@ function commitOcrData(rows,loose){
    if(usedStu.has(stu.id))continue;
    usedStu.add(stu.id);
    if(!stu.name.trim())added++;
-   if(r.name&&normalizeOcrName(stu.name)!==normalizeOcrName(r.name)){stu.name=r.name;delete stu.sortName}
+   if(r.name&&!stu.name.trim()){stu.name=r.name;delete stu.sortName} /* الاسم الموجود في الكشف لا يُستبدل بقراءة الصورة أبدًا */
   }else{
   stu=r.matchId?cls.students.find(x=>x.id===r.matchId):null;
   if(!stu)stu=cls.students.find(x=>normalizeOcrName(x.name)===normalizeOcrName(r.name));
@@ -1559,10 +1559,10 @@ function buildOcrPreviewDom(rows,looseNumbers,file){
   rows.forEach((r,i)=>{
    const m=cls?matchOcrStudent(r.name,cls,i,rows.length,r.rowNo):{state:"new"};
    const crop=ocrCropUrl(r);
-   const shownName=m.rowConflict?r.name:((m.state==="ready"||m.state==="review")&&m.best?m.best.stu.name:r.name);
+   const shownName=(m.best&&(m.rowConflict||m.state==="ready"||m.state==="review"))?m.best.stu.name:r.name;
    const initMatchId=(m.state==="ready"||m.state==="review")&&m.best?m.best.stu.id:"";
    let stateHtml="";
-   if(m.rowConflict)stateHtml=`<div class="ocrstate warn">⚠ صف رقم ${r.rowNo} في الكشف فيه «${esc(m.best.stu.name)}» — هيتكتب «${esc(r.name)}» مكانه في نفس الصف</div>`;
+   if(m.rowConflict)stateHtml=`<div class="ocrstate warn">⚠ الصورة اتقرت «${esc(r.name)}» لكن صف رقم ${r.rowNo} في الكشف فيه «${esc(m.best.stu.name)}» — الاسم هيتاخد من الكشف والدرجات بس من الصورة. لو الصف ده لطالب تاني، شيل علامة ✓ أو غيّر رقم الصف</div>`;
    else if(m.state==="ready"&&m.byRow)stateHtml=`<div class="ocrstate ok">✓ هيتكتب في صف رقم ${r.rowNo} زي الورقة (الاسم اتصحح من كشف نفس الصف)</div>`;
    else if(m.state==="ready")stateHtml=`<div class="ocrstate ok">✓ جاهز: مطابقة ${Math.round(m.best.conf*100)}% مع كشف الفصل</div>`;
    else if(m.state==="review")stateHtml=`<div class="ocrstate warn">⚠ راجعها: قريب من «${esc(m.best.stu.name)}»${m.second&&m.second.conf>=0.55?` و«${esc(m.second.stu.name)}»`:""}</div>`;

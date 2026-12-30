@@ -69,6 +69,18 @@ input,select,textarea{font:inherit;background:#fff;color:var(--text)}
 .stagebar button{font-size:16px;padding:9px 22px;border-radius:10px;border-color:transparent;background:transparent;color:var(--muted)}
 .stagebar button:hover{background:#e2e8f0;color:var(--text)}
 .stagebar button.active{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(15,118,110,.28)}
+.classbar{border:2px solid var(--primary);border-radius:12px;background:#f0fdfa;padding:10px;margin:10px 0;text-align:center}
+.classbar .cbtitle{font-weight:800;font-size:16px;margin-bottom:8px}
+#classChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+#classChips button{border-radius:20px;padding:10px 16px;font-size:15px;min-height:46px}
+#classChips button.active{background:var(--primary);color:#fff}
+.classbar .cbacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.classbar .cbacts button{min-height:46px;padding:10px 16px}
+#classForm{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+#classForm input,#classForm select{border:1.5px solid var(--border-strong,#999);border-radius:8px;padding:10px;font-weight:700;min-height:46px}
+.ocrchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.ocrchips button{border-radius:16px;padding:7px 12px;font-size:14px;background:#eef6ff}
+.ocrraw{font-size:13px;color:#666}
 
 .offtitle{text-align:center;font-size:24px;font-weight:800;margin:8px 0 4px;color:var(--text)}
 .helpstrip{background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13.5px;text-align:center;color:#115e59}
@@ -237,6 +249,24 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 <button data-stage="prep">إعدادي</button>
 <button data-stage="secondary">ثانوي</button>
 </div>
+<div class="classbar" id="classBar">
+<div class="cbtitle">📚 فصولي — اضغط على الفصل عشان تبدّل بينه وبين غيره، وكل فصل بطلابه ودرجاته وغيابه لوحده</div>
+<div id="classChips"></div>
+<div class="cbacts">
+<button id="cbAdd" type="button">➕ ضيف فصل جديد</button>
+<button id="cbRename" type="button">✏️ غيّر اسم الفصل ده</button>
+<button id="cbClearNames" type="button" class="danger">🧹 امسح كل الأسماء</button>
+<button id="cbDelete" type="button" class="danger">🗑 احذف الفصل ده</button>
+</div>
+<div id="classForm" class="hidden">
+<select id="cfStage" title="المرحلة"><option value="primary">ابتدائي</option><option value="prep">إعدادي</option><option value="secondary">ثانوي</option></select>
+<input id="cfGrade" placeholder="الصف (مثال: الثاني الثانوي)">
+<input id="cfClass" placeholder="الفصل (مثال: 2 / 3)">
+<input id="cfSubject" placeholder="المادة (مثال: رياضيات)">
+<button id="cfSave" type="button">✓ احفظ</button>
+<button id="cfCancel" type="button">إلغاء</button>
+</div>
+</div>
 <div class="offtitle" id="offTitle">سجل رصد درجات فصل</div>
 <div style="text-align:center;font-weight:700" id="stageInfo" class="hidden"></div>
 <p class="helpstrip">اضغط على أي خانة واكتب الدرجة مباشرة · التمرير لا يكتب شيئاً · زر <strong>«📷 تصوير الدفتر»</strong> يقرأ الورقة ويسجلها في الجدول.</p>
@@ -291,7 +321,7 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 <!-- OCR Review Modal -->
 <div class="modal hidden" id="ocrPreview"><div class="box">
 <div class="mhead"><h2>مراجعة قراءة الصورة</h2><button id="ocrCancel">إلغاء ✕</button></div>
-<p style="font-size:14.5px">راجع الأسماء والدرجات المستخرجة من الصورة، وعدّل أي خانة قبل الاعتماد أو أعد الحفظ في الجدول.</p>
+<p style="font-size:14.5px">راجع الأسماء والدرجات المستخرجة من الصورة، وعدّل أي خانة قبل الاعتماد. ملحوظة: قراءة خط اليد العربي مش دقيقة دايمًا، فاختار الاسم الصح من الاقتراحات اللي تحت كل سطر بدل ما يتكتب اسم غلط. ولو كتبت أسماء طلاب الفصل مرة واحدة في الجدول، المطابقة هتصحّح القراءة تلقائيًا بعد كده.</p>
 <img id="ocrImg" class="ocrimg" alt="صورة الورقة">
 <div id="ocrPreviewBody"></div>
 <p class="row"><button id="ocrApply" class="primary" style="font-size:16px;padding:12px">✓ تسجيل البيانات في الجدول</button></p>
@@ -585,6 +615,31 @@ function syncToolbarHeight(){
  if(tb)document.documentElement.style.setProperty("--toolbar-h",tb.offsetHeight+"px");
 }
 window.addEventListener("resize",syncToolbarHeight);
+function classLabel(c){return `${c.grade||""} - فصل ${c.className||""} - ${c.subject||""}`.replace(/\s+/g," ").trim()}
+function renderClassBar(){
+ const box=$("classChips");if(!box)return;
+ const cls=cur();
+ box.innerHTML=state.classes.map(c=>{
+  const n=c.students.filter(x=>x.name.trim()).length;
+  return `<button type="button" data-cb-class="${c.id}" class="${cls&&c.id===cls.id?"active":""}" title="بدّل للفصل ده">${cls&&c.id===cls.id?"✓ ":""}${esc(classLabel(c))} (${n} طالب)</button>`;
+ }).join("")||"<span>لسه مفيش فصول — اضغط «ضيف فصل جديد»</span>";
+ box.querySelectorAll("[data-cb-class]").forEach(b=>b.onclick=()=>{
+  if(state.currentId===b.dataset.cbClass)return;
+  clearSelection();state.currentId=b.dataset.cbClass;window.__absMode=false;
+  $("offTitle").textContent="سجل رصد درجات فصل";$("tbAbsence").textContent="📅 سجل الغياب";
+  save();render();const c=cur();msg("الفصل الحالي: "+(c?classLabel(c):""));
+ });
+}
+let __cfMode="add";
+function openClassForm(mode){
+ __cfMode=mode;const cls=cur();
+ $("cfStage").value=cls&&STAGES[cls.stage]?cls.stage:"secondary";
+ $("cfGrade").value=cls?cls.grade||"":"";
+ $("cfClass").value=mode==="rename"&&cls?cls.className||"":"";
+ $("cfSubject").value=cls?cls.subject||"":"";
+ $("cfSave").textContent=mode==="rename"?"✓ احفظ الاسم الجديد":"✓ ضيف الفصل";
+ $("classForm").classList.remove("hidden");$("cfClass").focus();
+}
 function render(){
  syncToolbarHeight();
  $("school").value=state.school;$("admin").value=state.admin||"";$("teacher").value=state.teacher;$("year").value=state.year;$("term").value=state.term;
@@ -596,7 +651,7 @@ function render(){
   if(document.activeElement!==$("curGrade"))$("curGrade").value=cls.grade||"";
   if(document.activeElement!==$("curClass"))$("curClass").value=cls.className||"";
   if(document.activeElement!==$("curSubject"))$("curSubject").value=cls.subject||"";}
- __stateVer++;renderStats();renderBook();
+ renderClassBar();__stateVer++;renderStats();renderBook();
  if(!$("settingsModal").classList.contains("hidden"))renderSettingsPanes();
  save();
 }
@@ -889,18 +944,51 @@ function download(name,content,type){
  cls[key]=$(id).value;
  const opt=[...$("classSelect").options].find(o=>o.value===cls.id);
  if(opt)opt.textContent=`${cls.grade} - ${cls.className} - ${cls.subject}`;
- save();
+ save();renderClassBar();
 }));
 document.querySelectorAll("#stageBar button").forEach(b=>b.onclick=()=>{
  clearSelection();
  const stage=b.dataset.stage;
- let cls=state.classes.find(c=>c.stage===stage);
+ let cls=(cur()&&cur().stage===stage)?cur():state.classes.find(c=>c.stage===stage);
  if(!cls){cls=makeClass(stage);state.classes.push(cls);audit("إضافة فصل "+STAGES[stage].label,cls.grade)}
  state.currentId=cls.id;window.__absMode=false;$("offTitle").textContent="سجل رصد درجات فصل";$("tbAbsence").textContent="📅 سجل الغياب";
  save();render();msg("المرحلة: "+STAGES[stage].label+" — اكتب أسماء الطلاب والدرجات مباشرة");
  const e=document.querySelector("#book input.newname, #book input.namein");if(e)enableEdit(e);
 });
 $("classSelect").onchange=e=>{clearSelection();state.currentId=e.target.value;render()};
+$("cbAdd").onclick=()=>openClassForm("add");
+$("cbRename").onclick=()=>{if(cur())openClassForm("rename")};
+$("cfCancel").onclick=()=>$("classForm").classList.add("hidden");
+$("cfSave").onclick=()=>{
+ const grade=$("cfGrade").value.trim(),className=$("cfClass").value.trim(),subject=$("cfSubject").value.trim();
+ if(!grade||!className||!subject){msg("اكتب الصف والفصل والمادة",true);return}
+ if(__cfMode==="rename"){const cls=cur();if(!cls)return;
+  cls.grade=grade;cls.className=className;cls.subject=subject;cls.stage=$("cfStage").value;
+  audit("تغيير اسم فصل",classLabel(cls));$("classForm").classList.add("hidden");save();render();msg("اتغيّر اسم الفصل: "+classLabel(cls));return}
+ clearSelection();
+ const cls=makeClass($("cfStage").value,grade,className,subject);
+ state.classes.push(cls);state.currentId=cls.id;window.__absMode=false;
+ audit("إضافة فصل",classLabel(cls));$("classForm").classList.add("hidden");save();render();
+ msg("تمت إضافة فصل جديد: "+classLabel(cls)+" — اكتب أسماء طلابه في الجدول");
+ const e=document.querySelector("#book input.newname, #book input.namein");if(e)enableEdit(e);
+};
+$("cbClearNames").onclick=()=>{const cls=cur();if(!cls)return;
+ const named=cls.students.filter(x=>x.name.trim());
+ const drafts=Object.keys(cls.draftNames||{}).length;
+ if(!named.length&&!drafts){msg("مفيش أسماء في الفصل ده عشان تتمسح",true);return}
+ if(!confirm(`مسح كل أسماء طلاب فصل ${classLabel(cls)} (${named.length} اسم) مرة واحدة؟\nالدرجات والغياب هيفضلوا في صفوفهم، ولو مسحت بالغلط اضغط ↩ رجوع وهيرجعوا.`))return;
+ __pushManualUndoSnapshot();
+ cls.students.forEach(x=>{if(x.name.trim())x.sortName=x.name;x.name=""});
+ cls.draftNames={};
+ audit("مسح كل أسماء الفصل",classLabel(cls)+" — "+named.length+" اسم");
+ save(true);render();
+ msg(`اتمسحت أسماء ${named.length} طالب من الفصل ده. لو غلطت اضغط ↩ رجوع`)};
+$("cbDelete").onclick=()=>{const cls=cur();if(!cls)return;
+ if(state.classes.length<=1){msg("ده الفصل الوحيد، ضيف فصل تاني الأول قبل ما تحذفه",true);return}
+ if(!confirm(`حذف فصل ${classLabel(cls)} بكل طلابه ودرجاته وغيابه؟`))return;
+ clearSelection();
+ state.classes=state.classes.filter(c=>c.id!==cls.id);state.currentId=state.classes[0]?.id||null;
+ audit("حذف فصل",classLabel(cls));save();render();msg("اتحذف الفصل")};
 $("newStage").onchange=()=>{
  const v=$("newStage").value;
  if(v==="primary"||v==="prep"||v==="custom")$("newTemplate").value=v;
@@ -1147,6 +1235,23 @@ async function preprocessImage(file){
  }catch(e){return file}
 }
 const OCR_BAD=/سجل|رصد|درجات|غياب|الأسبوع|الاسبوع|المجموع|تقييم|مواظبة|الأداء|الاداء|اختبار|مشروع|امتحان|الاسم|مدرسة|إدارة|ادارة|الطالب|فصل|مادة|معلم|موجه|مدير|حاضر|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/;
+const OCR_COMMON_NAMES="محمد أحمد محمود مصطفى إبراهيم يوسف عمر علي حسن حسين خالد وليد سامي كريم طارق عمرو شريف هاني رامي ماجد ناصر سعيد عادل باسم زياد أيمن أشرف حسام إسلام عبدالله عبدالرحمن عبدالعزيز عبدالحميد عبدالمجيد السيد الشاذلي النجار الحسيني الشرقاوي المنصوري البدري القاضي الشريف الهاشمي رضا علاء بهاء صفاء وفاء هناء دعاء أسماء آلاء إسراء فاطمة مريم نور هدى سارة منى رنا دينا هبة أميرة ياسمين ندى ريم سلمى حبيبة جنا ملك روان شهد فرح لينا حنين بسمة آية منه الله الرحمن الدين الفتاح النور الحق السلام الكريم اللطيف الخبير السميع البصير".split(" ");
+function ocrSkeleton(v){
+ return normalizeOcrName(v)
+  .replace(/[بتثني]/g,"ب").replace(/[جحخ]/g,"ح").replace(/[دذ]/g,"د")
+  .replace(/[رز]/g,"ر").replace(/[سش]/g,"س").replace(/[صض]/g,"ص")
+  .replace(/[طظ]/g,"ط").replace(/[عغ]/g,"ع").replace(/[فق]/g,"ف")
+  .replace(/ك/g,"ل");
+}
+function fixCommonNameWord(w){
+ const sk=ocrSkeleton(w);let best=null,bestScore=0,second=0;
+ for(const c of OCR_COMMON_NAMES){
+  const cs=ocrSkeleton(c);if(Math.abs(cs.length-sk.length)>2)continue;
+  const score=1-__lev(sk,cs)/Math.max(sk.length,cs.length);
+  if(score>bestScore){second=bestScore;bestScore=score;best=c}else if(score>second)second=score;
+ }
+ return (best&&bestScore>=0.8&&bestScore-second>=0.12)?best:w;
+}
 function cleanOcrName(raw){
  let words=String(raw||"").replace(/[^؀-ۿ\s]/g," ").split(/\s+/)
   .map(w=>w.replace(/[ً-ٰٟ]/g,"").replace(/ـ+/g,"").trim())
@@ -1154,7 +1259,7 @@ function cleanOcrName(raw){
  while(words.length>2&&OCR_BAD.test(words[0]))words.shift();
  while(words.length>2&&OCR_BAD.test(words[words.length-1]))words.pop();
  if(words.length<2)return null;
- const name=words.slice(0,5).join(" ");
+ const name=words.slice(0,5).map(fixCommonNameWord).join(" ").replace(/عبد (الله|الرحمن|العزيز|الحميد|المجيد|الفتاح|النور|الحق|السلام|الكريم|اللطيف|الخبير|السميع|البصير)/g,"عبد$1");
  if(name.length<5)return null;
  if(words.every(w=>OCR_BAD.test(w)))return null;
  return name;
@@ -1218,25 +1323,33 @@ function nameSim(a,b){
  if(!x||!y)return 0;
  if(x===y)return 1;
  const lev=1-__lev(x,y)/Math.max(x.length,y.length);
+ const sx=ocrSkeleton(x),sy=ocrSkeleton(y);
+ const skel=sx===sy?0.96:1-__lev(sx,sy)/Math.max(sx.length,sy.length);
  const xt=new Set(x.split(" ")),yt=new Set(y.split(" "));
  let common=0;xt.forEach(w=>{if(yt.has(w))common++});
  const tok=common/Math.max(xt.size,yt.size);
- return Math.max(lev,lev*0.6+tok*0.4);
+ const sxt=new Set(sx.split(" ")),syt=new Set(sy.split(" "));
+ let scommon=0;sxt.forEach(w=>{if(syt.has(w))scommon++});
+ const stok=scommon/Math.max(sxt.size,syt.size);
+ return Math.max(lev,lev*0.6+tok*0.4,skel*0.92,skel*0.55+stok*0.45);
 }
 function matchOcrStudent(name,cls,rowIdx,rowCount){
- const list=sortedStudents(cls);
- if(!list.length)return{state:"new",best:null,second:null};
+ const list=cls.students.filter(stu=>stu.name.trim());
+ if(!list.length)return{state:"new",best:null,second:null,candidates:[]};
  const scored=list.map(stu=>({stu,conf:nameSim(name,stu.name)})).sort((a,b)=>b.conf-a.conf);
- let best=scored[0];const second=scored[1]||null;
- const preAmbiguous=!!(second&&second.stu.id!==best.stu.id&&best.conf>=0.55&&second.conf>=best.conf-0.08&&best.conf<0.97);
+ let best=scored[0];
+ const preAmbiguous=!!(scored[1]&&best.conf>=0.55&&scored[1].conf>=best.conf-0.08&&best.conf<0.97);
  if(!preAmbiguous&&rowCount===list.length&&list[rowIdx]){
   const same={stu:list[rowIdx],conf:nameSim(name,list[rowIdx].name)};
-  if(same.conf>=0.45&&same.conf>=best.conf-0.12)best={stu:same.stu,conf:Math.max(same.conf,0.9)};
+  if(same.conf>=0.5&&same.conf>=best.conf-0.12)best={stu:same.stu,conf:Math.max(same.conf,0.9)};
  }
- const ambiguous=!!(second&&second.stu.id!==best.stu.id&&best.conf>=0.55&&second.conf>=best.conf-0.08);
- if(best.conf>=0.97||(best.conf>=0.82&&!ambiguous))return{state:"ready",best,second};
- if(best.conf>=0.45||ambiguous)return{state:"review",best,second};
- return{state:"new",best,second};
+ const others=scored.filter(c=>c.stu.id!==best.stu.id);
+ const runner=others[0]||null;
+ const ambiguous=!!(runner&&best.conf>=0.55&&runner.conf>=best.conf-0.08);
+ const candidates=[best,...others].filter((c,i)=>i===0||c.conf>=0.4).slice(0,3);
+ if(best.conf>=0.97||(best.conf>=0.92&&!ambiguous))return{state:"ready",best,second:runner,candidates};
+ if(best.conf>=0.45||ambiguous)return{state:"review",best,second:runner,candidates};
+ return{state:"new",best,second:runner,candidates};
 }
 function ocrCropUrl(r){
  try{
@@ -1265,11 +1378,13 @@ function ocrSlotsFor(cls){
 function commitOcrData(rows,loose){
  const cls=cur();if(!cls)return{added:0,filled:0};
  __pushManualUndoSnapshot();
- let added=0,filled=0;
+ let added=0,filled=0;const usedStu=new Set();
  const slots=ocrSlotsFor(cls);
  for(const r of rows){
   let stu=r.matchId?cls.students.find(x=>x.id===r.matchId):null;
-  if(!stu)stu=cls.students.find(x=>x.name.trim()===r.name);
+  if(!stu)stu=cls.students.find(x=>normalizeOcrName(x.name)===normalizeOcrName(r.name));
+  if(stu&&usedStu.has(stu.id))continue;
+  if(stu)usedStu.add(stu.id);
   if(!stu){if(addStudent(r.name,true)){added++;stu=cls.students.find(x=>x.name.trim()===r.name)}}
   if(!stu)continue;
   let k=0;
@@ -1316,14 +1431,25 @@ function buildOcrPreviewDom(rows,looseNumbers,file){
    else if(m.state==="review")stateHtml=`<div class="ocrstate warn">⚠ راجعها: قريب من «${esc(m.best.stu.name)}»${m.second&&m.second.conf>=0.55?` و«${esc(m.second.stu.name)}»`:""}</div>`;
    else stateHtml=`<div class="ocrstate">اسم جديد (سيُضاف للفصل)</div>`;
    let selHtml="";
-   if(m.best&&m.state!=="new"){
-    const cands=[m.best];if(m.second&&m.second.conf>=0.55&&m.second.stu.id!==m.best.stu.id)cands.push(m.second);
-    selHtml=`<select data-ocr-match="${i}">${cands.map(c=>`<option value="${c.stu.id}"${c.stu.id===initMatchId?" selected":""}>${esc(c.stu.name)} (${Math.round(c.conf*100)}%)</option>`).join("")}<option value="">اسم جديد (${esc(r.name)})</option></select>`;
+   const cands=(m.candidates||[]).filter(c=>c.conf>=0.4);
+   if(cands.length){
+    selHtml=`<div class="ocrraw">اتقرت: «${esc(r.name)}» — اختار الاسم الصح:</div><div class="ocrchips">${cands.map(c=>`<button type="button" data-ocr-pick="${i}" data-pick-id="${c.stu.id}" data-pick-name="${esc(c.stu.name)}">${esc(c.stu.name)} (${Math.round(c.conf*100)}%)</button>`).join("")}<button type="button" data-ocr-pick="${i}" data-pick-id="" data-pick-name="${esc(r.name)}">كما قُريت (اسم جديد)</button></div><select data-ocr-match="${i}">${cands.map(c=>`<option value="${c.stu.id}"${c.stu.id===initMatchId?" selected":""}>${esc(c.stu.name)} (${Math.round(c.conf*100)}%)</option>`).join("")}<option value=""${initMatchId?"":" selected"}>اسم جديد (${esc(r.name)})</option></select>`;
    }
    h+=`<tr><td><input type="checkbox" data-ocr-use="${i}" ${m.state==="review"?"":"checked"}></td><td>${crop?`<img class="ocrcrop" src="${crop}" alt="قص الاسم">`:"—"}</td><td class="name"><input data-ocr-name="${i}" data-raw-name="${esc(r.name)}" value="${esc(shownName)}">${stateHtml}${selHtml}</td><td><input class="nums" data-ocr-nums="${i}" value="${r.numbers.join(" ")}" inputmode="decimal"></td><td><button type="button" class="small danger" data-ocr-del="${i}" title="حذف">✕</button></td></tr>`});
   if(looseNumbers.length)h+=`<tr><td><input type="checkbox" id="ocrUseLoose" ${rows.length?"":"checked"}></td><td>—</td><td class="name">درجات من غير أسماء (تُوزّع بالترتيب)</td><td><input class="nums" id="ocrLooseNums" value="${looseNumbers.join(" ")}" inputmode="decimal"></td><td></td></tr>`;
   h+='</table></div><p><button type="button" class="secondary" id="ocrAddRow">+ ضيف سطر فاضي</button></p>';
+  const rosterCount=cls?cls.students.filter(x=>x.name.trim()).length:0;
+  if(rosterCount<3)h='<p class="note">⚠ كشف أسماء الفصل لسه فاضي أو قليل، فالقراءة هتتكتب زي ما اتقرت وممكن تغلط في خط اليد. اكتب أسماء طلاب الفصل مرة واحدة في الجدول (أو الصقها من الإعدادات)، وبعد كده التصوير هيقارن بيها ويقترح الاسم الصح.</p>'+h;
   body.innerHTML=h;
+  body.querySelectorAll("[data-ocr-pick]").forEach(b=>b.onclick=()=>{
+   const i=b.dataset.ocrPick;
+   const nameEl=body.querySelector(`[data-ocr-name="${i}"]`);
+   const sel=body.querySelector(`[data-ocr-match="${i}"]`);
+   const use=body.querySelector(`[data-ocr-use="${i}"]`);
+   if(nameEl)nameEl.value=b.dataset.pickName;
+   if(sel)sel.value=b.dataset.pickId;
+   if(use)use.checked=true;
+  });
   body.querySelectorAll("[data-ocr-match]").forEach(sel=>{
    sel.onchange=()=>{
     const i=sel.dataset.ocrMatch;

@@ -1355,7 +1355,7 @@ function clearSelectedCell(){
  const cls=cur();if(!cls)return;
  if(el.classList.contains("namein")&&el.dataset.stu){deleteSelectedRow();return}
  if(el.classList.contains("namein")){ // صف فاضي: امسح المسودة
-  const row=el.closest("tr").rowIndex;if(cls.draftNames)delete cls.draftNames[row];
+  const row=__draftRowKey(el);if(cls.draftNames)delete cls.draftNames[row];
   el.value="";save();renderBook();msg("اتمسح الاسم");clearSelection();return;
  }
  el.readOnly=false;el.value="";
@@ -1592,20 +1592,44 @@ function bindPadGrades(t){
   });
  });
 }
+function __draftRowKey(inp){const tr=inp.closest("tr");const n=tr&&tr.cells[0]?parseInt(tr.cells[0].textContent):NaN;return isNaN(n)?(tr?tr.rowIndex:0):n}
 function bindNameInputs(t){lockBookCells();bindPadGrades(t);
  t.querySelectorAll("input.namein").forEach(inp=>{
+  // بنحفظ نسخة من الحالة قبل تعديل الاسم عشان «رجوع خطوة» يرجّع الاسم كامل لو اتمسح بالغلط
+  inp.addEventListener("focus",()=>{inp.__beforeNameEdit=JSON.stringify(state);inp.__nameWasCleared=false});
   inp.addEventListener("input",()=>{
    const cls=cur();if(!cls)return;
-   if(inp.dataset.stu){const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(stu&&inp.value.trim()&&!dupCheck(cls,inp.value.trim(),stu.seat,stu.id)){stu.name=inp.value.trim();save()}}
-   else{cls.draftNames=cls.draftNames||{};const row=inp.closest("tr").rowIndex;cls.draftNames[row]=inp.value;save()}
+   if(inp.dataset.stu){const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;
+    const v=inp.value.trim();
+    if(!v){
+     // مسح الاسم يثبت فورًا في البيانات والحفظ، فمش هيرجع عند الضغط على خانة تانية أو إعادة الرسم
+     if(stu.name!==""){
+      clearTimeout(inp.__nameSnapTimer);
+      const before=inp.__beforeNameEdit||JSON.stringify(state);
+      if(__undoStack[__undoStack.length-1]!==before){__undoStack.push(before);if(__undoStack.length>60)__undoStack.shift()}
+      __redoStack=[];__lastUndoPush=Date.now();inp.__nameWasCleared=true;
+      stu.name="";save();__refreshUndoBtns();
+     }
+    }else if(!dupCheck(cls,v,stu.seat,stu.id)){stu.name=v;save();
+     // بعد ما يخلّص كتابة الاسم، النسخة دي هي اللي «رجوع خطوة» هيرجع لها لو مسحه
+     clearTimeout(inp.__nameSnapTimer);inp.__nameSnapTimer=setTimeout(()=>{inp.__beforeNameEdit=JSON.stringify(state)},900)}}
+   else{cls.draftNames=cls.draftNames||{};const row=__draftRowKey(inp);
+    if(inp.value){cls.draftNames[row]=inp.value;
+     clearTimeout(inp.__nameSnapTimer);inp.__nameSnapTimer=setTimeout(()=>{inp.__beforeNameEdit=JSON.stringify(state)},900)}
+    else{if(row in cls.draftNames){const before=inp.__beforeNameEdit||JSON.stringify(state);
+      if(__undoStack[__undoStack.length-1]!==before){__undoStack.push(before);if(__undoStack.length>60)__undoStack.shift()}
+      __redoStack=[];__lastUndoPush=Date.now()}
+     delete cls.draftNames[row]}
+    save()}
   });
   inp.addEventListener("change",()=>{
    const cls=cur();if(!cls)return;const name=inp.value.trim();
    if(!name){
+    // الاسم اتمسح واتحفظ خلاص؛ الطالب ودرجاته موجودين، وحذفهم بزر «احذف الطالب» بس
     if(inp.dataset.stu){const stu=cls.students.find(s=>s.id===inp.dataset.stu);
-     if(stu&&confirm("مسحت الاسم. حذف الطالب "+stu.name+" ودرجاته؟ تقدر ترجع بزر ↩ رجوع خطوة.")){
-      cls.students=cls.students.filter(x=>x.id!==stu.id);audit("حذف طالب",stu.name);save();clearSelection();render();msg("اتحذف "+stu.name);return}}
-    else{const row=inp.closest("tr").rowIndex;if(cls.draftNames)delete cls.draftNames[row];save()}
+     if(stu&&stu.name!==""){stu.name="";save()}
+     if(inp.__nameWasCleared){inp.__nameWasCleared=false;msg("اتمسح الاسم. لو غلطت اضغط ↩ رجوع خطوة، وحذف الطالب ودرجاته من زر 🗑 احذف الطالب")}}
+    else{const row=__draftRowKey(inp);if(cls.draftNames)delete cls.draftNames[row];save()}
     renderBook();return}
    if(inp.dataset.stu){
     const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;

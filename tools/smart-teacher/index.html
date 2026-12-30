@@ -17,6 +17,7 @@
 <meta property="og:description" content="دفتر درجات إلكتروني للمعلم المصري: حساب تلقائي، طباعة كشوف، وتصدير Excel. البيانات على جهازك فقط." />
 <meta property="og:url" content="https://adomax134-alt.github.io/tools/smart-teacher/" />
 <meta property="og:image" content="https://adomax134-alt.github.io/logo.png" />
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3585773369202830" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box}
@@ -48,7 +49,7 @@ input,select,textarea{font:inherit;background:#fff;color:#000}
 .weeknav{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
 .weeknav select{border:1.5px solid #000;border-radius:4px;padding:6px 10px;font-weight:bold;background:#fff9db}
 .weeknav input[type=search]{border:1.5px solid #000;border-radius:4px;padding:6px 10px}
-.tablebox{overflow:auto;max-height:76vh;border:2px solid #000;background:#fff}
+.tablebox{overflow:auto;max-height:76vh;border:2px solid #000;background:#fff;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
 table{border-collapse:collapse;min-width:100%;font-size:14px}
 th,td{border:1px solid #000;padding:3px 4px;text-align:center;white-space:nowrap;height:30px}
 th{background:#fff9db;font-weight:bold;position:sticky;top:0;z-index:3}
@@ -68,7 +69,7 @@ td input:disabled{color:#bbb}
 .msg.err{color:#b42318}
 .hidden{display:none!important}
 .note{background:#fffbe6;border:1.5px solid #000;padding:10px 12px;margin:10px 0;font-size:14px}
-.card{background:#fff;border:1.5px solid #999;padding:16px;margin:14px 0}
+.card{background:#fff;border:1.5px solid #999;padding:16px;margin:14px 0;content-visibility:auto;contain-intrinsic-size:auto 300px}
 h2{margin:0 0 12px;font-size:19px}h3{margin:14px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 label{font-size:13px;color:#444;display:block;margin-bottom:4px}
@@ -150,7 +151,7 @@ button:disabled{opacity:.45;cursor:default}
 
 
 <div class="toolbar">
-<span class="brand"><img src="../../logo.png" alt=""> Smart Teacher</span>
+<span class="brand"><img src="../../logo.png" alt="" width="28" height="28" decoding="async"> Smart Teacher</span>
 <button id="tbUndo" disabled title="رجوع خطوة لورا">↩ رجوع خطوة</button>
 <button id="tbRedo" disabled title="إعادة الخطوة">↪ إعادة</button>
 <button id="tbOcr">📷 صورة ورقة</button>
@@ -404,19 +405,27 @@ function __snapshotBeforeSave(newStr){
 function undoStep(){
  if(!__undoStack.length){msg("مفيش خطوة ترجع لها");return}
  const prev=__undoStack.pop();__redoStack.push(JSON.stringify(state));
- __undoSuppress=true;state=JSON.parse(prev);__lastSavedStr=prev;save();__undoSuppress=false;
+ __undoSuppress=true;state=JSON.parse(prev);__lastSavedStr=prev;save(true);__undoSuppress=false;
  __lastUndoPush=0;render();__refreshUndoBtns();msg("↩ رجعنا خطوة لورا");
 }
 function redoStep(){
  if(!__redoStack.length)return;
  const nxt=__redoStack.pop();__undoStack.push(JSON.stringify(state));
- __undoSuppress=true;state=JSON.parse(nxt);__lastSavedStr=nxt;save();__undoSuppress=false;
+ __undoSuppress=true;state=JSON.parse(nxt);__lastSavedStr=nxt;save(true);__undoSuppress=false;
  __lastUndoPush=0;render();__refreshUndoBtns();msg("↪ رجعنا الخطوة تاني");
 }
-function save(){try{const __str=JSON.stringify(state);__snapshotBeforeSave(__str);localStorage.setItem("smartTeacherV1",__str);
- const el=document.getElementById("saveState");if(el)el.textContent="✓ اتحفظ تلقائيًا "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+/* الحفظ مؤجل 200ms: الكتابة المتواصلة ما تعيدش كتابة كل البيانات مع كل ضغطة،
+   والحفظ الفعلي بيحصل عند التوقف أو إخفاء الصفحة أو الخروج (flushSave) */
+let __saveTimer=null,__stateVer=0;
+function __writeSave(){__saveTimer=null;try{const __str=JSON.stringify(state);__snapshotBeforeSave(__str);localStorage.setItem("smartTeacherV1",__str);
+ const el=document.getElementById("saveState");if(el){const d=new Date(),pad=n=>String(n).padStart(2,"0");el.textContent="✓ اتحفظ تلقائيًا "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}
 }catch(e){const el=document.getElementById("saveState");if(el)el.textContent="⚠ تعذر الحفظ على الجهاز"}}
-function flushSave(){const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.closest("#book"))a.dispatchEvent(new Event("change",{bubbles:true}));save()}
+function save(immediate){__stateVer++;
+ if(immediate){if(__saveTimer)clearTimeout(__saveTimer);__writeSave();return}
+ const el=document.getElementById("saveState");if(el)el.textContent="… بيتحفظ";
+ if(__saveTimer)clearTimeout(__saveTimer);__saveTimer=setTimeout(__writeSave,200)}
+function flushSave(){const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.closest("#book"))a.dispatchEvent(new Event("change",{bubbles:true}));
+ if(__saveTimer){clearTimeout(__saveTimer);__writeSave()}}
 window.__flushSave=flushSave;
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushSave()});
 window.addEventListener("pagehide",flushSave);
@@ -432,7 +441,13 @@ function weeklyScore(cls,stu,item){
  return Math.min(item.max,avg/(cls.weekMax||10)*item.max);
 }
 function itemScore(cls,stu,item){return item.weekly?weeklyScore(cls,stu,item):num(stu.grades[item.id])}
+const __totalsCache=new Map();
 function totals(cls,stu){
+ const hit=__totalsCache.get(stu.id);
+ if(hit&&hit.ver===__stateVer&&hit.cls===cls.id)return hit.t;
+ const t=__totalsRaw(cls,stu);__totalsCache.set(stu.id,{ver:__stateVer,cls:cls.id,t});return t;
+}
+function __totalsRaw(cls,stu){
  if(cls.mode==="official")return officialTotals(cls,stu);
  let year=0,exam=0,yearMax=0,examMax=0,missing=0;
  for(const it of cls.items){
@@ -475,8 +490,12 @@ function render(){
   if(document.activeElement!==$("curGrade"))$("curGrade").value=cls.grade||"";
   if(document.activeElement!==$("curClass"))$("curClass").value=cls.className||"";
   if(document.activeElement!==$("curSubject"))$("curSubject").value=cls.subject||"";}
- renderStats();renderBook();renderStudents();renderItems();renderParts();renderReports();renderAudit();save();
+ __stateVer++;renderStats();renderBook();
+ /* أقسام الإعدادات (طلاب/بنود/تقارير/سجل تعديلات) ما تترسمش إلا وهي مفتوحة */
+ if(!$("settingsModal").classList.contains("hidden"))renderSettingsPanes();
+ save();
 }
+function renderSettingsPanes(){renderStudents();renderItems();renderParts();renderReports();renderAudit()}
 function renderStats(){
  const cls=cur();let students=0,avg="-",missing=0;
  state.classes.forEach(c=>students+=c.students.length);
@@ -511,16 +530,8 @@ function renderBook(){
  const _list=sortedStudents(cls);const _pad=Math.max(0,50-_list.length);
  for(let r=0;r<_pad;r++){body+=`<tr><td>${_list.length+r+1}</td><td></td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[_list.length+r+1]||"")}"></td>`+`<td><input class="grade padgrade" type="text" inputmode="decimal" title="اكتب اسم الطالب الأول"></td>`.repeat((showWeeks?cls.weeks:0)+cls.items.length)+"<td></td>".repeat(5)+"</tr>"}
  t.innerHTML=head+body;bindNameInputs(t);
- t.querySelectorAll("input.grade").forEach(inp=>{
-  const v=inp.value;inp.classList.toggle("missing",v==="");
-  inp.addEventListener("input",()=>setGrade(inp,true));
-  inp.addEventListener("change",()=>setGrade(inp));
-  inp.addEventListener("keydown",e=>navKey(e,inp));
- });
  $("bookWarn").textContent=missingTotal?`تنبيه: توجد ${missingTotal} درجة ناقصة في هذا الفصل.`:"";
- const r=ranked(cls);
- $("topList").innerHTML=r.filter(x=>x.t.pct>=85).slice(0,10).map(x=>`<div>${x.rank}. ${esc(x.s.name)} — ${fmt(x.t.pct)}%</div>`).join("")||"لا يوجد بعد";
- $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
+ renderTopFollow(cls);
 }
 function navKey(e,inp){
  const inputs=[...document.querySelectorAll("#book input.grade, #book input.absin")];
@@ -548,7 +559,7 @@ function setGrade(inp,instant){
   if(v==null)delete stu.grades[it.id];else stu.grades[it.id]=v;
   if(!instant)audit("تعديل درجة",`${stu.name} - ${it.name}: ${old} ← ${v??""}`);
  }
- save();if(instant)return;const wg=$("weekGroup");if(cls){const groups=[];for(let s=0;s<cls.weeks;s+=4)groups.push(s);const prev=wg.value;wg.innerHTML=groups.map(s=>`<option value="${s}">الأسابيع ${s+1} - ${Math.min(s+4,cls.weeks)}</option>`).join("")+`<option value="final">المتوسط والخانات النهائية والغياب</option>`;if([...wg.options].some(o=>o.value===prev))wg.value=prev}
+ save();if(instant)return;
  renderStats();renderBook();
  const again=document.querySelector(`#book input[data-stu="${stu.id}"]${inp.dataset.week!=null?`[data-week="${inp.dataset.week}"]`:`[data-item="${inp.dataset.item}"]`}`);
  if(again)again.focus();
@@ -771,7 +782,7 @@ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
  $("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
  document.querySelectorAll("#settingsModal .tabpane").forEach(p=>p.classList.toggle("hidden",p.id!=="pane-"+b.dataset.tab));
 });
-$("search").oninput=renderBook;$("sortMode").onchange=renderBook;
+let __searchTimer=null;$("search").oninput=()=>{clearTimeout(__searchTimer);__searchTimer=setTimeout(renderBook,120)};$("sortMode").onchange=renderBook;
 $("toggleWeeks").onclick=()=>{showWeeks=!showWeeks;renderBook()};
 $("addStudent").onclick=()=>{if(addStudent($("stuName").value,$("stuSeat").value)){$("stuName").value="";$("stuSeat").value="";render();msg("تمت إضافة الطالب")}};
 $("pasteBtn").onclick=()=>{
@@ -1449,15 +1460,20 @@ function bindHeaderInputs(t){
  const cls=cur();if(!cls)return;
  if(!cls.parts)cls.parts=officialParts(cls);
  if(!cls.finalItems||!cls.finalItems.length)cls.finalItems=finalItems(cls);
+}
+function headerChange(el){
+ const cls=cur();if(!cls)return;
+ if(!cls.parts)cls.parts=officialParts(cls);
+ if(!cls.finalItems||!cls.finalItems.length)cls.finalItems=finalItems(cls);
  const done=(what)=>{audit("تعديل رأس الجدول",what);save();renderBook();msg("اتعدّل: "+what)};
- t.querySelectorAll("[data-part-name]").forEach(el=>el.onchange=()=>{const r=cls.parts.find(x=>x.key===el.dataset.partName);if(r&&el.value.trim()){r.name=el.value.trim();done(r.name)}else renderBook()});
- t.querySelectorAll("[data-part-max]").forEach(el=>el.onchange=()=>{const r=cls.parts.find(x=>x.key===el.dataset.partMax);const v=parseFloat(el.value);if(r&&!isNaN(v)&&v>=0){r.max=v;done(r.name+" من "+v)}else renderBook()});
- t.querySelectorAll("[data-fin-name]").forEach(el=>el.onchange=()=>{const r=cls.finalItems.find(x=>x.key===el.dataset.finName);if(r&&el.value.trim()){r.name=el.value.trim();done(r.name)}else renderBook()});
- t.querySelectorAll("[data-fin-max]").forEach(el=>el.onchange=()=>{const r=cls.finalItems.find(x=>x.key===el.dataset.finMax);const v=parseFloat(el.value);if(r&&!isNaN(v)&&v>=0){r.max=v;done(r.name+" من "+v)}else renderBook()});
- t.querySelectorAll("[data-week-label]").forEach(el=>el.onchange=()=>{cls.weekLabels=cls.weekLabels||[];cls.weekLabels[+el.dataset.weekLabel]=el.value.trim();done(el.value.trim()||("الأسبوع "+(+el.dataset.weekLabel+1)))});
- t.querySelectorAll("[data-week-date]").forEach(el=>el.onchange=()=>{cls.weekDates=cls.weekDates||[];cls.weekDates[+el.dataset.weekDate]=el.value.trim();done("تاريخ "+weekLabel(cls,+el.dataset.weekDate))});
- t.querySelectorAll("[data-day]").forEach(el=>el.onchange=()=>{cls.absDays=[...absDays(cls)];if(el.value.trim())cls.absDays[+el.dataset.day]=el.value.trim();done("يوم "+cls.absDays[+el.dataset.day])});
- t.querySelectorAll(".hdin").forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}}));
+ const d=el.dataset;
+ if(d.partName){const r=cls.parts.find(x=>x.key===d.partName);if(r&&el.value.trim()){r.name=el.value.trim();done(r.name)}else renderBook()}
+ else if(d.partMax){const r=cls.parts.find(x=>x.key===d.partMax);const v=parseFloat(el.value);if(r&&!isNaN(v)&&v>=0){r.max=v;done(r.name+" من "+v)}else renderBook()}
+ else if(d.finName){const r=cls.finalItems.find(x=>x.key===d.finName);if(r&&el.value.trim()){r.name=el.value.trim();done(r.name)}else renderBook()}
+ else if(d.finMax){const r=cls.finalItems.find(x=>x.key===d.finMax);const v=parseFloat(el.value);if(r&&!isNaN(v)&&v>=0){r.max=v;done(r.name+" من "+v)}else renderBook()}
+ else if(d.weekLabel!=null){cls.weekLabels=cls.weekLabels||[];cls.weekLabels[+d.weekLabel]=el.value.trim();done(el.value.trim()||("الأسبوع "+(+d.weekLabel+1)))}
+ else if(d.weekDate!=null){cls.weekDates=cls.weekDates||[];cls.weekDates[+d.weekDate]=el.value.trim();done("تاريخ "+weekLabel(cls,+d.weekDate))}
+ else if(d.day!=null){cls.absDays=[...absDays(cls)];if(el.value.trim())cls.absDays[+d.day]=el.value.trim();done("يوم "+cls.absDays[+d.day])}
 }
 function renderOfficialBook(cls,t){
  const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
@@ -1468,25 +1484,25 @@ function renderOfficialBook(cls,t){
  if(group==="final"){
   const fis=finalItems(cls);const finMax=fis.reduce((a,f)=>a+(+f.max||0),0);
   head=`<tr><th>م</th><th class="name">الاســــم</th><th>متوسط الأسابيع<br>(${partMax})</th>${fis.map(f=>`<th><input class="hdin" data-fin-name="${f.key}" value="${esc(f.name)}" title="اضغط للتعديل"><br>من <input class="hdin maxin" data-fin-max="${f.key}" type="number" inputmode="decimal" min="0" step="0.5" value="${f.max}" title="الدرجة العظمى"></th>`).join("")}<th>المجموع الكلي<br>(${partMax+finMax})</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>عدد أيام الغياب</th></tr>`;
-  list.forEach((s,i)=>{const tt=officialTotals(cls,s);missingTotal+=tt.missing;
+  list.forEach((s,i)=>{const tt=totals(cls,s);missingTotal+=tt.missing;
    const f=s.final||{};
-   body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td><td>${tt.avg==null?"—":fmt(tt.avg)}</td>
+   body+=`<tr data-stu-row="${s.id}"><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td><td data-cell="avg">${tt.avg==null?"—":fmt(tt.avg)}</td>
    ${fis.map(fi=>`<td><input class="grade" data-stu="${s.id}" data-final="${fi.key}" type="text" inputmode="decimal" data-max="${fi.max}" title="اكتب الدرجة أو غ للغائب" value="${f[fi.key]??""}"></td>`).join("")}
-   <td><strong>${fmt(tt.total)}</strong></td><td>${fmt(tt.pct)}%</td><td>${tt.grade}</td><td>${ranks[s.id]}</td>
+   <td data-cell="total"><strong>${fmt(tt.total)}</strong></td><td data-cell="pct">${fmt(tt.pct)}%</td><td data-cell="grade">${tt.grade}</td><td data-cell="rank">${ranks[s.id]}</td>
    <td><input class="grade" data-stu="${s.id}" data-final="absExcused" type="number" inputmode="numeric" min="0" value="${f.absExcused??""}"></td>
    <td><input class="grade" data-stu="${s.id}" data-final="absUnexcused" type="number" inputmode="numeric" min="0" value="${f.absUnexcused??""}" title="عدد أيام الغياب بدون عذر (علامات غ في الدرجات بتتزود في الإجمالي)"></td>
-   <td>${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)+countAbsentMarks(s)+(s.absence||[]).flat().filter(v=>v==="غ"||v==="ع").length}</td></tr>`;});
+   <td data-cell="absTotal">${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)+countAbsentMarks(s)+(s.absence||[]).flat().filter(v=>v==="غ"||v==="ع").length}</td></tr>`;});
  }else{
   const start=parseInt(group)||0;const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
   head=`<tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}"><input class="hdin weekin" data-week-label="${w}" value="${esc(weekLabel(cls,w))}" title="اضغط لتعديل اسم الأسبوع"><br><input class="hdin datein" data-week-date="${w}" value="${esc((cls.weekDates||[])[w]||"")}" placeholder="التاريخ" title="تاريخ الأسبوع"></th>`).join("")}</tr>`;
   head+=`<tr>${weeks.map(()=>parts.map(p=>`<th><input class="hdin" data-part-name="${p.key}" value="${esc(p.name)}" title="اضغط لتعديل اسم الخانة"></th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
   head+=`<tr>${weeks.map(()=>parts.map(p=>`<th><input class="hdin maxin" data-part-max="${p.key}" type="number" inputmode="decimal" min="0" step="0.5" value="${p.max}" title="الدرجة العظمى"></th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
   list.forEach((s,i)=>{
-   body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
+   body+=`<tr data-stu-row="${s.id}"><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
    weeks.forEach(w=>{
     parts.forEach(p=>{const v=s.weekParts&&s.weekParts[w]?s.weekParts[w][p.key]??"":"";
      body+=`<td><input class="grade" data-stu="${s.id}" data-weekpart="${w}:${p.key}" type="text" inputmode="decimal" data-max="${p.max}" title="اكتب الدرجة أو غ للغائب" value="${v}"></td>`;});
-    const wt=weekTotal(cls,s,w);body+=`<td><strong>${wt==null?"":fmt(wt)}</strong></td>`;
+    const wt=weekTotal(cls,s,w);body+=`<td data-wtotal="${w}"><strong>${wt==null?"":fmt(wt)}</strong></td>`;
    });
    body+="</tr>";
   });
@@ -1498,17 +1514,8 @@ function renderOfficialBook(cls,t){
  }
  t.innerHTML=head+body;
  bindNameInputs(t);bindHeaderInputs(t);
- t.querySelectorAll("input.grade").forEach(inp=>{
-  inp.classList.toggle("missing",inp.value==="");
-  inp.addEventListener("input",()=>setOfficialGrade(inp,true));
-  inp.addEventListener("change",()=>setOfficialGrade(inp));
-  inp.addEventListener("keydown",e=>navKey(e,inp));
-  inp.addEventListener("focus",()=>inp.select());
- });
- const r=ranked(cls);
  $("bookWarn").textContent=missingTotal?`تنبيه: توجد ${missingTotal} خانة ناقصة في المتوسط/الاختبارات/المشروع.`:"";
- $("topList").innerHTML=r.filter(x=>x.t.pct>=85).slice(0,10).map(x=>`<div>${x.rank}. ${esc(x.s.name)} — ${fmt(x.t.pct)}%</div>`).join("")||"لا يوجد بعد";
- $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
+ renderTopFollow(cls);
 }
 function setOfficialGrade(inp,instant){
  const cls=cur();const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;
@@ -1523,10 +1530,61 @@ function setOfficialGrade(inp,instant){
   if(v==null)delete stu.final[inp.dataset.final];else stu.final[inp.dataset.final]=v;
   if(!instant)audit("تعديل خانة نهائية",`${stu.name} - ${inp.dataset.final}: ${old} ← ${v??""}`);
  }
- save();if(instant)return;renderStats();renderBook();
- const again=document.querySelector(`#book input[data-stu="${stu.id}"]${inp.dataset.weekpart?`[data-weekpart="${inp.dataset.weekpart}"]`:`[data-final="${inp.dataset.final}"]`}`);
- if(again&&window.__enterNav){const all=[...document.querySelectorAll("#book input.grade")];const cols=again.closest("tr").querySelectorAll("input.grade").length||1;const nxt=all[all.indexOf(again)+cols];if(nxt){enableEdit(nxt)}}
- window.__enterNav=false;
+ save();if(instant)return;
+ const enterNav=window.__enterNav;window.__enterNav=false;
+ /* ترتيب بالدرجات أو بحث شغال: إعادة رسم كاملة عشان الصفوف تترتب صح.
+    غير كده بنحدّث صف الطالب بس، فالكتابة ما تهنّجش ولا الخانة تفقد مكانها */
+ if($("sortMode").value==="rank"||$("search").value.trim()){
+  renderStats();renderBook();
+  if(enterNav){const again=document.querySelector(`#book input[data-stu="${stu.id}"]${inp.dataset.weekpart?`[data-weekpart="${inp.dataset.weekpart}"]`:`[data-final="${inp.dataset.final}"]`}`);
+   if(again)moveToNextRowCell(again)}
+  return}
+ updateGradeRow(inp,cls,stu);scheduleStatsRefresh(cls);
+ if(enterNav)moveToNextRowCell(inp);
+}
+function moveToNextRowCell(el){
+ const tr=el.closest("tr"),table=$("book");if(!tr||!table)return;
+ const key=__colKey(el);
+ for(let r=tr.rowIndex+1;r<table.rows.length;r++){
+  const inp=[...table.rows[r].querySelectorAll("input")].find(x=>__colKey(x)===key);
+  if(inp&&__isLockable(inp)){enableEdit(inp);try{inp.scrollIntoView({block:"center"})}catch(e){}return}
+ }
+}
+function updateGradeRow(inp,cls,stu){
+ const tr=inp.closest("tr");if(!tr)return;
+ if(inp.dataset.weekpart){
+  const w=inp.dataset.weekpart.split(":")[0];
+  const cell=tr.querySelector(`[data-wtotal="${w}"]`);
+  if(cell){const wt=weekTotal(cls,stu,+w);cell.innerHTML=`<strong>${wt==null?"":fmt(wt)}</strong>`}
+ }else{
+  const tt=totals(cls,stu),f=stu.final||{};
+  const set=(k,v)=>{const c=tr.querySelector(`[data-cell="${k}"]`);if(c)c.innerHTML=v};
+  set("avg",tt.avg==null?"—":fmt(tt.avg));
+  set("total",`<strong>${fmt(tt.total)}</strong>`);
+  set("pct",fmt(tt.pct)+"%");set("grade",tt.grade);
+  set("absTotal",(num(f.absExcused)||0)+(num(f.absUnexcused)||0)+countAbsentMarks(stu)+(stu.absence||[]).flat().filter(v=>v==="غ"||v==="ع").length);
+ }
+}
+function renderTopFollow(cls){
+ const r=ranked(cls);
+ $("topList").innerHTML=r.filter(x=>x.t.pct>=85).slice(0,10).map(x=>`<div>${x.rank}. ${esc(x.s.name)} — ${fmt(x.t.pct)}%</div>`).join("")||"لا يوجد بعد";
+ $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
+ return r;
+}
+let __statsRaf=0;
+function scheduleStatsRefresh(cls){
+ if(__statsRaf)return;
+ __statsRaf=requestAnimationFrame(()=>{__statsRaf=0;
+  if(cur()!==cls)return;
+  renderStats();const r=renderTopFollow(cls);
+  const ranks={};r.forEach(x=>ranks[x.s.id]=x.rank);
+  document.querySelectorAll('#book tr[data-stu-row] [data-cell="rank"]').forEach(c=>{
+   const id=c.closest("tr").dataset.stuRow;if(ranks[id]!=null)c.textContent=ranks[id]});
+  if($("weekGroup").value==="final"){
+   const missing=r.reduce((a,x)=>a+x.t.missing,0);
+   $("bookWarn").textContent=missing?`تنبيه: توجد ${missing} خانة ناقصة في المتوسط/الاختبارات/المشروع.`:"";
+  }
+ });
 }
 $("weekGroup").onchange=renderBook;
 
@@ -1551,37 +1609,19 @@ function renderAbsenceBook(cls,t){
  head+=`<tr>${weeks.map(()=>absDays(cls).map((dn,di)=>`<th><input class="hdin dayin" data-day="${di}" value="${esc(dn)}" title="اضغط لتعديل اليوم"></th>`).join("")).join("")}</tr>`;
  let body="";
  list.forEach((s,i)=>{
-  body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
+  body+=`<tr data-stu-row="${s.id}"><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td>`;
   let exc=0,unexc=0;
   (s.absence||[]).forEach(wk=>{(wk||[]).forEach(v=>{if(v==="ع")exc++;else if(v==="غ")unexc++})});
   unexc+=countAbsentMarks(s);
   weeks.forEach(w=>{for(let dn=0;dn<6;dn++){const v=s.absence&&s.absence[w]?s.absence[w][dn]??"":"";
    body+=`<td><input class="absin" data-stu="${s.id}" data-abs="${w}:${dn}" maxlength="2" value="${esc(v)}" title="ح = حاضر، غ = غائب، ع = غائب بعذر"></td>`;}});
-  body+=`<td>${exc}</td><td>${unexc}</td><td><strong>${exc+unexc}</strong></td></tr>`;
+  body+=`<td data-cell="absExc">${exc}</td><td data-cell="absUnexc">${unexc}</td><td data-cell="absTotal"><strong>${exc+unexc}</strong></td></tr>`;
  });
  const padN=Math.max(0,50-list.length);
  for(let r=0;r<padN;r++){body+=`<tr><td>${list.length+r+1}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+`<td><input class="absin padgrade" maxlength="2" title="اكتب اسم الطالب الأول"></td>`.repeat(weeks.length*6)+"<td></td>".repeat(3)+"</tr>"}
  t.innerHTML=head+body;bindNameInputs(t);bindHeaderInputs(t);
- t.querySelectorAll("input.absin").forEach(inp=>{
-  inp.addEventListener("input",()=>{
-   const stu=cls.students.find(x=>x.id===inp.dataset.stu);if(!stu)return;
-   const [w,dn]=inp.dataset.abs.split(":");stu.absence=stu.absence||[];stu.absence[w]=stu.absence[w]||[];
-   const v=inp.value.trim();if(v)stu.absence[w][dn]=v;else delete stu.absence[w][dn];save();
-  });
-  inp.addEventListener("change",()=>{
-   const stu=cls.students.find(x=>x.id===inp.dataset.stu);if(!stu)return;
-   const [w,dn]=inp.dataset.abs.split(":");stu.absence=stu.absence||[];stu.absence[w]=stu.absence[w]||[];
-   const v=inp.value.trim();const old=stu.absence[w][dn]??"";
-   if(v)stu.absence[w][dn]=v;else delete stu.absence[w][dn];
-   audit("رصد غياب",`${stu.name} - أسبوع ${+w+1} ${absDays(cls)[dn]}: ${old} ← ${v}`);
-   save();renderBook();
-  });
-  inp.addEventListener("keydown",e=>navKey(e,inp));
- });
  $("bookWarn").textContent="اكتب في خانة اليوم: ح حاضر، غ غائب، ع غائب بعذر. و«غ» في خانة درجة بتتحسب غياب وصفر في المجموع — متعلمهاش مرتين. الإجمالي بيتحسب لوحده.";
- const r=ranked(cls);
- $("topList").innerHTML=r.filter(x=>x.t.pct>=85).slice(0,10).map(x=>`<div>${x.rank}. ${esc(x.s.name)} — ${fmt(x.t.pct)}%</div>`).join("")||"لا يوجد بعد";
- $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
+ renderTopFollow(cls);
 }
 $("tbAbsence").onclick=()=>{
  window.__absMode=!window.__absMode;
@@ -1591,21 +1631,10 @@ $("tbAbsence").onclick=()=>{
  renderBook();
 };
 
-function bindPadGrades(t){
- t.querySelectorAll("input.padgrade").forEach(inp=>{
-  inp.addEventListener("focus",()=>{
-   const tr=inp.closest("tr");const nameInp=tr?tr.querySelector("input.newname"):null;
-   msg("اكتب اسم الطالب الأول في خانة الاسم، وبعدها ارصد درجته هنا");
-   if(nameInp)setTimeout(()=>enableEdit(nameInp),30);
-  });
- });
-}
+function bindPadGrades(t){/* التركيز على خانات الصفوف الفاضية بيتلقط بالتفويض تحت */}
 function __draftRowKey(inp){const tr=inp.closest("tr");const n=tr&&tr.cells[0]?parseInt(tr.cells[0].textContent):NaN;return isNaN(n)?(tr?tr.rowIndex:0):n}
-function bindNameInputs(t){lockBookCells();bindPadGrades(t);
- t.querySelectorAll("input.namein").forEach(inp=>{
-  // بنحفظ نسخة من الحالة قبل تعديل الاسم عشان «رجوع خطوة» يرجّع الاسم كامل لو اتمسح بالغلط
-  inp.addEventListener("focus",()=>{inp.__beforeNameEdit=JSON.stringify(state);inp.__nameWasCleared=false});
-  inp.addEventListener("input",()=>{
+function bindNameInputs(t){lockBookCells()}
+function nameInput(inp){
    const cls=cur();if(!cls)return;
    if(inp.dataset.stu){const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;
     const v=inp.value.trim();
@@ -1632,8 +1661,8 @@ function bindNameInputs(t){lockBookCells();bindPadGrades(t);
       __redoStack=[];__lastUndoPush=Date.now()}
      delete cls.draftNames[row]}
     save()}
-  });
-  inp.addEventListener("change",()=>{
+}
+function nameChange(inp){
    const cls=cur();if(!cls)return;const name=inp.value.trim();
    if(!name){
     // الاسم اتمسح واتحفظ خلاص؛ الطالب ودرجاته موجودين، وحذفهم بزر «احذف الطالب» بس
@@ -1651,10 +1680,66 @@ function bindNameInputs(t){lockBookCells();bindPadGrades(t);
      const empties=document.querySelectorAll("#book input.newname");if(empties.length)enableEdit(empties[0]);
     }else renderBook();
    }
-  });
-  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();inp.blur()}});
- });
 }
+function absInput(inp){
+   const cls=cur();if(!cls)return;
+   const stu=cls.students.find(x=>x.id===inp.dataset.stu);if(!stu)return;
+   const [w,dn]=inp.dataset.abs.split(":");stu.absence=stu.absence||[];stu.absence[w]=stu.absence[w]||[];
+   const v=inp.value.trim();if(v)stu.absence[w][dn]=v;else delete stu.absence[w][dn];save();
+}
+function absChange(inp){
+   const cls=cur();if(!cls)return;
+   const stu=cls.students.find(x=>x.id===inp.dataset.stu);if(!stu)return;
+   const [w,dn]=inp.dataset.abs.split(":");stu.absence=stu.absence||[];stu.absence[w]=stu.absence[w]||[];
+   const v=inp.value.trim();const old=stu.absence[w][dn]??"";
+   if(v)stu.absence[w][dn]=v;else delete stu.absence[w][dn];
+   audit("رصد غياب",`${stu.name} - أسبوع ${+w+1} ${absDays(cls)[dn]}: ${old} ← ${v}`);
+   save();
+   /* تحديث إجماليات الصف بس بدل إعادة رسم الجدول كله */
+   const tr=inp.closest("tr");
+   if(tr){let exc=0,unexc=0;(stu.absence||[]).forEach(wk=>{(wk||[]).forEach(x=>{if(x==="ع")exc++;else if(x==="غ")unexc++})});
+    unexc+=countAbsentMarks(stu);
+    const set=(k,val)=>{const c=tr.querySelector(`[data-cell="${k}"]`);if(c)c.innerHTML=val};
+    set("absExc",exc);set("absUnexc",unexc);set("absTotal",`<strong>${exc+unexc}</strong>`)}
+}
+/* تفويض أحداث الجدول: مستمع واحد لكل نوع بدل مئات المستمعات مع كل إعادة رسم */
+(function(){
+ const book=$("book");if(!book)return;
+ book.addEventListener("input",e=>{
+  const inp=e.target;if(!inp.classList)return;
+  if(inp.classList.contains("namein"))nameInput(inp);
+  else if(inp.classList.contains("absin"))absInput(inp);
+  else if(inp.classList.contains("grade")){
+   if(inp.dataset.weekpart||inp.dataset.final)setOfficialGrade(inp,true);
+   else setGrade(inp,true);
+  }
+ });
+ book.addEventListener("change",e=>{
+  const inp=e.target;if(!inp.classList)return;
+  if(inp.classList.contains("namein"))nameChange(inp);
+  else if(inp.classList.contains("absin"))absChange(inp);
+  else if(inp.classList.contains("hdin"))headerChange(inp);
+  else if(inp.classList.contains("grade")){
+   if(inp.dataset.weekpart||inp.dataset.final)setOfficialGrade(inp);
+   else setGrade(inp);
+  }
+ });
+ book.addEventListener("keydown",e=>{
+  const inp=e.target;if(!inp.classList)return;
+  if(inp.classList.contains("grade")||inp.classList.contains("absin"))navKey(e,inp);
+  else if((inp.classList.contains("namein")||inp.classList.contains("hdin"))&&e.key==="Enter"){e.preventDefault();inp.blur()}
+ });
+ book.addEventListener("focusin",e=>{
+  const inp=e.target;if(!inp.classList)return;
+  if(inp.classList.contains("namein")){inp.__beforeNameEdit=JSON.stringify(state);inp.__nameWasCleared=false}
+  else if(inp.classList.contains("padgrade")){
+   const tr=inp.closest("tr");const nameInp=tr?tr.querySelector("input.newname"):null;
+   msg("اكتب اسم الطالب الأول في خانة الاسم، وبعدها ارصد درجته هنا");
+   if(nameInp)setTimeout(()=>enableEdit(nameInp),30);
+  }
+  else if(inp.classList.contains("grade")){try{inp.select()}catch(err){}}
+ });
+})();
 function renderParts(){
  const cls=cur();if(!cls)return;
  const mk=(rows,attr)=>`<tr><th class="name">اسم الخانة</th><th>الدرجة العظمى</th><th>حذف</th></tr>`+rows.map(r=>`<tr><td class="name"><input data-${attr}-name="${r.key}" value="${esc(r.name)}" style="width:100%"></td><td><input data-${attr}-max="${r.key}" type="number" min="0" step="0.5" value="${r.max}"></td><td><button class="small danger" data-${attr}-del="${r.key}">حذف</button></td></tr>`).join("");
@@ -1671,7 +1756,7 @@ $("addPart").onclick=()=>{const cls=cur();if(!cls)return;cls.parts=cls.parts||of
 $("addFinal").onclick=()=>{const cls=cur();if(!cls)return;cls.finalItems=finalItems(cls);cls.finalItems.push({key:"f"+uid(),name:"خانة نهائية جديدة",max:10});render()};
 $("tbPrint").onclick=()=>$("printClass").click();
 $("tbExcel").onclick=()=>$("exportExcel").click();
-$("tbSettings").onclick=()=>$("settingsModal").classList.remove("hidden");
+$("tbSettings").onclick=()=>{renderSettingsPanes();$("settingsModal").classList.remove("hidden")};
 $("closeSettings").onclick=()=>$("settingsModal").classList.add("hidden");
 $("settingsModal").addEventListener("click",e=>{if(e.target.id==="settingsModal")e.target.classList.add("hidden")});
 $("tbAddStudent").onclick=()=>{const e=document.querySelector("#book input.newname");if(e){e.scrollIntoView({block:"center"});enableEdit(e)}else msg("الفصل مليان 50 طالب، زوّد من إعدادات الطلاب",true)};

@@ -38,6 +38,13 @@ input,select,textarea{font:inherit;background:#fff;color:#000}
 .offtitle{text-align:center;font-size:27px;font-weight:bold;margin:10px 0 4px}
 .offsub{text-align:center;font-size:15px;margin-bottom:10px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
 .offsub select{border:1.5px solid #000;border-radius:4px;padding:5px 8px;font-weight:bold}
+.stagebar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+.stagebar button{font-size:18px;padding:10px 26px;border-radius:8px}
+.stagebar button.active{background:#137547;color:#fff;border-color:#137547}
+.savestate{color:#137547;font-weight:bold;font-size:13px}
+.helpstrip{background:#eef6ff;border:1.5px solid #1d6fb8;padding:8px 12px;margin:8px 0;font-size:15px;text-align:center}
+.offsub input{border:1.5px solid #000;border-radius:4px;padding:5px 8px;font-weight:bold;width:150px}
+#ocrStatus{font-weight:bold;color:#1d6fb8;text-align:center;min-height:22px;margin:4px 0}
 .weeknav{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
 .weeknav select{border:1.5px solid #000;border-radius:4px;padding:6px 10px;font-weight:bold;background:#fff9db}
 .weeknav input[type=search]{border:1.5px solid #000;border-radius:4px;padding:6px 10px}
@@ -112,7 +119,9 @@ footer{color:#555;text-align:center;padding:18px;font-size:13px}
 <span class="brand"><img src="../../logo.png" alt=""> Smart Teacher</span>
 <button id="tbPrint">طباعة</button>
 <button id="tbExcel">إكسل</button>
-<button id="tbOcr">تصوير ورقة</button>
+<button id="tbOcr">📷 تصوير ورقة</button>
+<button id="tbOcrGallery">رفع صورة ورقة</button>
+<span class="savestate" id="saveState">✓ الحفظ تلقائي شغال</span>
 <button id="tbAddStudent">إضافة طالب</button>
 <button id="tbSettings">إعدادات</button>
 <a class="btn" href="download.html">تحميل APK</a>
@@ -123,9 +132,20 @@ footer{color:#555;text-align:center;padding:18px;font-size:13px}
 <div class="fld"><span>إدارة</span><input id="admin" placeholder="................"></div>
 <div class="fld"><span>مدرسة</span><input id="school" placeholder="................"></div>
 </div>
+<div class="stagebar" id="stageBar">
+<button data-stage="primary">ابتدائي</button>
+<button data-stage="prep">إعدادي</button>
+<button data-stage="secondary">ثانوي</button>
+</div>
 <div class="offtitle" id="offTitle">سجل رصد درجات فصل</div>
+<div style="text-align:center;font-weight:bold" id="stageInfo"></div>
+<div class="helpstrip"><strong>الرصد في 3 خطوات:</strong> ① اختر المرحلة فوق &nbsp; ② اكتب أسماء الطلاب في خانة الاسم &nbsp; ③ اكتب الدرجة في خانتها واضغط <b>Enter</b> تنزل للطالب اللي بعده — المجموع والمتوسط بيتحسبوا لوحدهم، وكل حاجة بتتحفظ تلقائيًا أول ما تكتبها.</div>
+<div id="ocrStatus"></div>
 <div class="offsub">
 <select id="classSelect" title="الفصل / المادة"></select>
+<input id="curGrade" title="الصف" placeholder="الصف">
+<input id="curClass" title="الفصل" placeholder="الفصل">
+<input id="curSubject" title="المادة" placeholder="المادة">
 <select id="sortMode" title="ترتيب الطلاب"><option value="seat">برقم الجلوس</option><option value="alpha">أبجديًا</option><option value="rank">بالترتيب (الأعلى درجة)</option></select>
 </div>
 <div class="weeknav">
@@ -246,9 +266,16 @@ footer{color:#555;text-align:center;padding:18px;font-size:13px}
 <div class="tablebox"><table id="auditTable"></table></div>
 </section>
 
+<section class="card"><h2>خانات الأسبوع والخانات النهائية (قابلة للتعديل)</h2>
+<p style="font-size:14px">عدّل اسم أي خانة أو درجتها العظمى، أو زوّد خانة واحذف خانة. التعديل بيظهر في الجدول والطباعة على طول.</p>
+<h3>خانات كل أسبوع</h3><div class="tablebox"><table id="partsTable"></table></div>
+<p><button class="secondary" id="addPart">إضافة خانة أسبوعية</button></p>
+<h3>الخانات النهائية (اختبارات / مشروع / امتحان)</h3><div class="tablebox"><table id="finalTable"></table></div>
+<p><button class="secondary" id="addFinal">إضافة خانة نهائية</button></p>
+</section>
 <section class="card"><h3>تصوير ورقة الدرجات (اختياري)</h3>
 <p style="color:var(--muted);font-size:14px">ارفع صورة ورقة درجات وسيحاول التطبيق قراءة الأرقام وملء الخانات بالترتيب. قراءة خط اليد العربي ضعيفة، فراجع كل درجة قبل الاعتماد. الصورة لا تغادر جهازك.</p>
-<div class="row"><div><input type="file" id="ocrFile" accept="image/*"></div><div class="narrow"><button class="secondary" id="ocrBtn">قراءة الصورة</button></div></div>
+<div class="row"><div><input type="file" id="ocrFile" accept="image/*" capture="environment"></div><div class="narrow"><button class="secondary" id="ocrBtn">قراءة الصورة</button></div></div>
 <pre id="ocrText" style="white-space:pre-wrap;background:#f7fafd;padding:10px;border-radius:10px"></pre>
 </section>
 <button class="hidden" id="toggleWeeks"></button>
@@ -280,9 +307,38 @@ function templateItems(kind){
  return[{id:uid(),name:"أعمال السنة",max:40,type:"year"},{id:uid(),name:"امتحان الفصل الدراسي",max:60,type:"exam"}];
 }
 let state=load()||{school:"",admin:"",teacher:"",year:"",term:"الأول",classes:[],currentId:null,audit:[],pinHash:""};
-let showWeeks=false;
+let showWeeks=true;
+const STAGES={
+ primary:{label:"ابتدائي",grade:"السادس الابتدائي",weeks:14,info:"ابتدائي: أعمال السنة 40 (تقييم أسبوعي 10 + اختبار شهري 15 + واجب 5 + كراسة حصة 5 + مواظبة وسلوك 5) + امتحان الفصل 60 = 100",
+  parts:[{key:"eval",name:"تقييم أسبوعي",max:10},{key:"homework",name:"واجب منزلي",max:5},{key:"classwork",name:"كراسة حصة",max:5},{key:"behavior",name:"مواظبة وسلوك",max:5}],
+  finalItems:[{key:"monthly",name:"اختبار شهري",max:15},{key:"exam",name:"امتحان الفصل الدراسي",max:60}]},
+ prep:{label:"إعدادي",grade:"الثالث الإعدادي",weeks:14,info:"إعدادي: أعمال السنة 70 (تقييم أسبوعي 20 + شهر أول 15 + شهر ثاني 15 + كراسة واجب وحصة 10 + مواظبة وسلوك 10) + امتحان الفصل 30 = 100",
+  parts:[{key:"eval",name:"تقييم أسبوعي",max:20},{key:"notebook",name:"كراسة واجب وحصة",max:10},{key:"behavior",name:"مواظبة وسلوك",max:10}],
+  finalItems:[{key:"month1",name:"اختبار الشهر الأول",max:15},{key:"month2",name:"اختبار الشهر الثاني",max:15},{key:"exam",name:"امتحان الفصل الدراسي",max:30}]},
+ secondary:{label:"ثانوي",grade:"الثاني الثانوي",weeks:19,info:"ثانوي: 19 أسبوع × 45 (تقييم أسبوعي 20 + أداء منزلي وصفي 15 + مواظبة وسلوك 10) ومتوسطها + اختبار أول 20 + اختبار ثاني 20 + مشروع 15 = 100",
+  parts:[{key:"eval",name:"تقييم أسبوعي",max:20},{key:"home",name:"الأداء المنزلي والصفي",max:15},{key:"behavior",name:"المواظبة والسلوك",max:10}],
+  finalItems:[{key:"test1",name:"اختبار أول",max:20},{key:"test2",name:"اختبار ثاني",max:20},{key:"project",name:"المشروع",max:15}]}
+};
+function makeClass(stage,grade,className,subject){
+ const cfg=STAGES[stage]||STAGES.secondary;
+ return{id:uid(),stage,grade:grade||cfg.grade,className:className||"فصل",subject:subject||"مادة",mode:"official",weeks:cfg.weeks,weekMax:10,
+  parts:JSON.parse(JSON.stringify(cfg.parts)),finalItems:JSON.parse(JSON.stringify(cfg.finalItems)),
+  testMax1:20,testMax2:20,projectMax:15,items:templateItems(stage==="primary"?"primary":stage==="prep"?"prep":"prep"),students:[],draftNames:{}};
+}
+function finalItems(cls){
+ if(cls.finalItems&&cls.finalItems.length)return cls.finalItems;
+ return[{key:"test1",name:"اختبار أول",max:cls.testMax1??20},{key:"test2",name:"اختبار ثاني",max:cls.testMax2??20},{key:"project",name:"المشروع",max:cls.projectMax??15}];
+}
 function load(){try{return JSON.parse(localStorage.getItem("smartTeacherV1"))}catch(e){return null}}
-function save(){localStorage.setItem("smartTeacherV1",JSON.stringify(state))}
+function save(){try{localStorage.setItem("smartTeacherV1",JSON.stringify(state));
+ const el=document.getElementById("saveState");if(el)el.textContent="✓ اتحفظ تلقائيًا "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}catch(e){const el=document.getElementById("saveState");if(el)el.textContent="⚠ تعذر الحفظ على الجهاز"}}
+function flushSave(){const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.closest("#book"))a.dispatchEvent(new Event("change",{bubbles:true}));save()}
+window.__flushSave=flushSave;
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushSave()});
+window.addEventListener("pagehide",flushSave);
+window.addEventListener("beforeunload",flushSave);
+window.addEventListener("blur",flushSave);
 function msg(t,err){const m=$("msg");m.textContent=t||"";m.className="msg"+(err?" err":"");if(t)setTimeout(()=>{if(m.textContent===t)m.textContent=""},5000)}
 function audit(action,detail){state.audit.unshift({at:new Date().toLocaleString("ar-EG"),by:state.teacher||"المعلم",action,detail});state.audit=state.audit.slice(0,500)}
 function cur(){return state.classes.find(c=>c.id===state.currentId)||state.classes[0]||null}
@@ -322,8 +378,13 @@ function render(){
  $("school").value=state.school;$("admin").value=state.admin||"";$("teacher").value=state.teacher;$("year").value=state.year;$("term").value=state.term;
  const sel=$("classSelect");sel.innerHTML=state.classes.map(c=>`<option value="${c.id}">${esc(c.grade)} - ${esc(c.className)} - ${esc(c.subject)}</option>`).join("")||'<option value="">لا توجد فصول بعد</option>';
  const cls=cur();if(cls){state.currentId=cls.id;sel.value=cls.id}
- const wg=$("weekGroup");if(cls){const groups=[];for(let s=0;s<cls.weeks;s+=4)groups.push(s);const prev=wg.value;wg.innerHTML=groups.map(s=>`<option value="${s}">الأسابيع ${s+1} - ${Math.min(s+4,cls.weeks)}</option>`).join("")+`<option value="final">المتوسط والاختبارات والمشروع والغياب</option>`;if([...wg.options].some(o=>o.value===prev))wg.value=prev}
- renderStats();renderBook();renderStudents();renderItems();renderReports();renderAudit();save();
+ const wg=$("weekGroup");if(cls){const groups=[];for(let s=0;s<cls.weeks;s+=4)groups.push(s);const prev=wg.value;wg.innerHTML=groups.map(s=>`<option value="${s}">الأسابيع ${s+1} - ${Math.min(s+4,cls.weeks)}</option>`).join("")+`<option value="final">المتوسط والخانات النهائية والغياب</option>`;if([...wg.options].some(o=>o.value===prev))wg.value=prev}
+ document.querySelectorAll("#stageBar button").forEach(b=>b.classList.toggle("active",!!cls&&cls.stage===b.dataset.stage));
+ if(cls){$("stageInfo").textContent=(STAGES[cls.stage]?STAGES[cls.stage].info:"")+" — وكل الخانات قابلة للتعديل من الإعدادات";
+  if(document.activeElement!==$("curGrade"))$("curGrade").value=cls.grade||"";
+  if(document.activeElement!==$("curClass"))$("curClass").value=cls.className||"";
+  if(document.activeElement!==$("curSubject"))$("curSubject").value=cls.subject||"";}
+ renderStats();renderBook();renderStudents();renderItems();renderParts();renderReports();renderAudit();save();
 }
 function renderStats(){
  const cls=cur();let students=0,avg="-",missing=0;
@@ -357,10 +418,11 @@ function renderBook(){
   body+=`<td>${fmt(tt.year)}</td><td><strong>${fmt(tt.total)}</strong> / ${tt.max}</td><td>${fmt(tt.pct)}%</td><td>${tt.grade}</td><td>${ranks[s.id]}</td></tr>`;
  });
  const _list=sortedStudents(cls);const _pad=Math.max(0,50-_list.length);
- for(let r=0;r<_pad;r++){body+=`<tr><td>${_list.length+r+1}</td><td></td><td class="name"><input class="namein newname" placeholder=""></td>`+"<td></td>".repeat((showWeeks?cls.weeks:0)+cls.items.length+5)+"</tr>"}
+ for(let r=0;r<_pad;r++){body+=`<tr><td>${_list.length+r+1}</td><td></td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+"<td></td>".repeat((showWeeks?cls.weeks:0)+cls.items.length+5)+"</tr>"}
  t.innerHTML=head+body;bindNameInputs(t);
  t.querySelectorAll("input.grade").forEach(inp=>{
   const v=inp.value;inp.classList.toggle("missing",v==="");
+  inp.addEventListener("input",()=>setGrade(inp,true));
   inp.addEventListener("change",()=>setGrade(inp));
   inp.addEventListener("keydown",e=>navKey(e,inp));
  });
@@ -370,31 +432,32 @@ function renderBook(){
  $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
 }
 function navKey(e,inp){
- const inputs=[...document.querySelectorAll("#book input.grade")];
- const i=inputs.indexOf(inp);const cols=new Set(inputs.map(x=>x.dataset.item||("w"+x.dataset.week))).size||1;
+ const inputs=[...document.querySelectorAll("#book input.grade, #book input.absin")];
+ const i=inputs.indexOf(inp);const cols=inp.closest("tr")?inp.closest("tr").querySelectorAll("input.grade,input.absin").length||1:1;
  let n=null;
  if(e.key==="Enter"||e.key==="ArrowDown")n=i+cols;
  else if(e.key==="ArrowUp")n=i-cols;
  else if(e.key==="ArrowLeft")n=i+1;
  else if(e.key==="ArrowRight")n=i-1;
+ if(e.key==="Enter"){window.__enterNav=true;inp.dispatchEvent(new Event("change",{bubbles:true}));e.preventDefault();return}
  if(n!=null&&inputs[n]){e.preventDefault();inputs[n].focus();inputs[n].select()}
 }
-function setGrade(inp){
+function setGrade(inp,instant){
  const cls=cur();if(!cls)return;
  const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;
  const max=parseFloat(inp.max);let v=inp.value===""?null:parseFloat(inp.value);
  if(v!=null&&(isNaN(v)||v<0)){msg("درجة غير صحيحة",true);renderBook();return}
- if(v!=null&&v>max){msg(`الدرجة أكبر من العظمى (${max}) ولم تُحفظ`,true);inp.classList.add("over");return}
+ if(v!=null&&v>max){if(!instant){msg(`الدرجة أكبر من العظمى (${max}) ولم تُحفظ`,true);inp.classList.add("over")}return}
  if(inp.dataset.week!=null){
   stu.weekly=stu.weekly||[];const old=stu.weekly[inp.dataset.week]??"";
   stu.weekly[inp.dataset.week]=v;
-  audit("تعديل تقييم أسبوعي",`${stu.name} - أسبوع ${+inp.dataset.week+1}: ${old} ← ${v??""}`);
+  if(!instant)audit("تعديل تقييم أسبوعي",`${stu.name} - أسبوع ${+inp.dataset.week+1}: ${old} ← ${v??""}`);
  }else{
   const it=cls.items.find(x=>x.id===inp.dataset.item);const old=stu.grades[it.id]??"";
   if(v==null)delete stu.grades[it.id];else stu.grades[it.id]=v;
-  audit("تعديل درجة",`${stu.name} - ${it.name}: ${old} ← ${v??""}`);
+  if(!instant)audit("تعديل درجة",`${stu.name} - ${it.name}: ${old} ← ${v??""}`);
  }
- save();const wg=$("weekGroup");if(cls){const groups=[];for(let s=0;s<cls.weeks;s+=4)groups.push(s);const prev=wg.value;wg.innerHTML=groups.map(s=>`<option value="${s}">الأسابيع ${s+1} - ${Math.min(s+4,cls.weeks)}</option>`).join("")+`<option value="final">المتوسط والاختبارات والمشروع والغياب</option>`;if([...wg.options].some(o=>o.value===prev))wg.value=prev}
+ save();if(instant)return;const wg=$("weekGroup");if(cls){const groups=[];for(let s=0;s<cls.weeks;s+=4)groups.push(s);const prev=wg.value;wg.innerHTML=groups.map(s=>`<option value="${s}">الأسابيع ${s+1} - ${Math.min(s+4,cls.weeks)}</option>`).join("")+`<option value="final">المتوسط والخانات النهائية والغياب</option>`;if([...wg.options].some(o=>o.value===prev))wg.value=prev}
  renderStats();renderBook();
  const again=document.querySelector(`#book input[data-stu="${stu.id}"]${inp.dataset.week!=null?`[data-week="${inp.dataset.week}"]`:`[data-item="${inp.dataset.item}"]`}`);
  if(again)again.focus();
@@ -557,19 +620,27 @@ function weeksSheetsHTML(){
  }
  // final sheet like last page of the model
  const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
- let h=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th><th colspan="${parts.length+1}">متوسط الفصل الدراسي الأول</th><th colspan="3">الاختبارات</th><th rowspan="2">المشروع</th><th rowspan="2">المجموع الكلي</th><th rowspan="2">عدد أيام الغياب</th></tr>`;
- h+=`<tr>${parts.map(p=>`<th>${esc(p.name)}<br>${p.max}</th>`).join("")}<th>المجموع<br>${partMax}</th><th>الأول<br>${cls.testMax1??20}</th><th>الثاني<br>${cls.testMax2??20}</th><th>المجموع<br>${(cls.testMax1??20)+(cls.testMax2??20)}</th></tr>`;
+ const fis=finalItems(cls);const finMax=fis.reduce((a,f)=>a+(+f.max||0),0);
+ let h=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th><th colspan="${parts.length+1}">متوسط الأسابيع</th>${fis.map(f=>`<th rowspan="2">${esc(f.name)}<br>${f.max}</th>`).join("")}<th rowspan="2">المجموع الكلي<br>${partMax+finMax}</th><th rowspan="2">عدد أيام الغياب</th></tr>`;
+ h+=`<tr>${parts.map(p=>`<th>${esc(p.name)}<br>${p.max}</th>`).join("")}<th>المجموع<br>${partMax}</th></tr>`;
  list.forEach((s,i)=>{
   const tt=officialTotals(cls,s);const f=s.final||{};
   const partAvg=p=>{const vals=[];for(let w=0;w<cls.weeks;w++){const v=s.weekParts&&s.weekParts[w]?num(s.weekParts[w][p.key]):null;if(v!=null)vals.push(v)}return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null};
-  h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>${parts.map(p=>{const v=partAvg(p);return`<td>${v==null?"":fmt(v)}</td>`}).join("")}<td>${tt.avg==null?"":fmt(tt.avg)}</td><td>${f.test1??""}</td><td>${f.test2??""}</td><td>${fmt(tt.tests)}</td><td>${f.project??""}</td><td>${fmt(tt.total)}</td><td>${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)}</td></tr>`;
+  h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>${parts.map(p=>{const v=partAvg(p);return`<td>${v==null?"":fmt(v)}</td>`}).join("")}<td>${tt.avg==null?"":fmt(tt.avg)}</td>${fis.map(fi=>`<td>${f[fi.key]??""}</td>`).join("")}<td>${fmt(tt.total)}</td><td>${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)}</td></tr>`;
  });
- h+=padRows(parts.length+7,list.length)+"</table>";
+ h+=padRows(parts.length+3+fis.length,list.length)+"</table>";
  out+=officialHead("سجل رصد درجات فصل")+h+officialFoot();
  return out;
 }
 function rowsData(){
  const cls=cur();const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
+ if(cls.mode==="official"){
+  const parts=officialParts(cls),fis=finalItems(cls);
+  const head=["رقم الجلوس","اسم الطالب","متوسط الأسابيع",...fis.map(f=>`${f.name} (${f.max})`),"المجموع","النسبة %","التقدير","الترتيب","غياب بعذر","غياب بدون عذر"];
+  const rows=sortedStudents(cls).map(s=>{const t=totals(cls,s);const f=s.final||{};
+   return[s.seat,s.name,t.avg==null?"":+fmt(t.avg),...fis.map(fi=>f[fi.key]??""),+fmt(t.total),+fmt(t.pct),t.grade,ranks[s.id],f.absExcused??"",f.absUnexcused??""]});
+  return{head,rows,cls};
+ }
  const head=["رقم الجلوس","اسم الطالب",...cls.items.map(i=>`${i.name} (${i.max})`),"أعمال السنة","المجموع","النسبة %","التقدير","الترتيب"];
  const rows=sortedStudents(cls).map(s=>{const t=totals(cls,s);
   return[s.seat,s.name,...cls.items.map(it=>{const v=itemScore(cls,s,it);return v==null?"":+fmt(v)}),+fmt(t.year),+fmt(t.total),+fmt(t.pct),t.grade,ranks[s.id]]});
@@ -579,12 +650,22 @@ function download(name,content,type){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 /* events */
-["school","admin","teacher","year","term"].forEach(id=>$(id).addEventListener("change",()=>{state[id]=$(id).value;save()}));
+["school","admin","teacher","year","term"].forEach(id=>$(id).addEventListener("input",()=>{state[id]=$(id).value;save()}));
+[["curGrade","grade"],["curClass","className"],["curSubject","subject"]].forEach(([id,key])=>$(id).addEventListener("input",()=>{const cls=cur();if(cls){cls[key]=$(id).value;save()}}));
+document.querySelectorAll("#stageBar button").forEach(b=>b.onclick=()=>{
+ const stage=b.dataset.stage;
+ let cls=state.classes.find(c=>c.stage===stage);
+ if(!cls){cls=makeClass(stage);state.classes.push(cls);audit("إضافة فصل "+STAGES[stage].label,cls.grade)}
+ state.currentId=cls.id;window.__absMode=false;$("offTitle").textContent="سجل رصد درجات فصل";$("tbAbsence").textContent="سجل الغياب";
+ save();render();msg("المرحلة: "+STAGES[stage].label+" — اكتب أسماء الطلاب والدرجات في الجدول على طول");
+ const e=document.querySelector("#book input.newname, #book input.namein");if(e)e.focus();
+});
 $("classSelect").onchange=e=>{state.currentId=e.target.value;render()};
 $("addClass").onclick=()=>{
  const grade=$("newGrade").value.trim(),className=$("newClass").value.trim(),subject=$("newSubject").value.trim();
  if(!grade||!className||!subject){msg("اكتب الصف والفصل والمادة",true);return}
- const tpl=$("newTemplate").value;const cls={id:uid(),stage:$("newStage").value,grade,className,subject,mode:tpl==="official"?"official":"items",weeks:tpl==="official"?19:14,weekMax:10,parts:[{key:"eval",name:"تقييم أسبوعي",max:20},{key:"home",name:"الأداء المنزلي والصفي",max:15},{key:"behavior",name:"المواظبة والسلوك",max:10}],testMax1:20,testMax2:20,projectMax:15,items:templateItems(tpl==="official"?"prep":tpl),students:[]};
+ const stage=$("newStage").value==="custom"?"secondary":$("newStage").value;
+ const cls=makeClass(stage,grade,className,subject);cls.stage=$("newStage").value;
  state.classes.push(cls);state.currentId=cls.id;audit("إضافة فصل",`${grade} ${className} ${subject}`);render();msg("تمت إضافة الفصل");
 };
 $("delClass").onclick=()=>{const cls=cur();if(!cls)return;if(!confirm(`حذف فصل ${cls.grade} ${cls.className} ${cls.subject} بكل طلابه ودرجاته؟`))return;
@@ -635,7 +716,7 @@ document.querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
  cls.items=templateItems(b.dataset.template);cls.students.forEach(s=>{s.grades={};s.weekly=Array(cls.weeks).fill(null)});
  audit("تطبيق قالب درجات",b.dataset.template);render();
 });
-$("printClass").onclick=()=>{if(cur())printHTML("سجل رصد درجات فصل",classTableHTML(false),true)};
+$("printClass").onclick=()=>{if(!cur())return;if(cur().mode==="official"){$("printWeeks").click();return}printHTML("سجل رصد درجات فصل",classTableHTML(false),true)};
 $("printWeeks").onclick=()=>{if(!cur())return;$("printArea").innerHTML=weeksSheetsHTML();let st=$("pageStyle");if(!st){st=document.createElement("style");st.id="pageStyle";document.head.appendChild(st)}st.textContent=`@media print{@page{size:${$("paper").value} portrait;margin:10mm}}`;window.print()};
 $("printReview").onclick=()=>{if(cur())printHTML("سجل رصد درجات فصل - مراجعة المجاميع",classTableHTML(true),true)};
 $("printStudent").onclick=()=>{
@@ -681,38 +762,128 @@ $("unlockBtn").onclick=async()=>{
  if(await hashPin($("pinInput").value.trim())===state.pinHash){$("lock").classList.add("hidden");$("pinInput").value=""}
  else $("lockMsg").textContent="رقم سري غير صحيح";
 };
-$("ocrBtn").onclick=async()=>{
- const f=$("ocrFile").files[0];const cls=cur();
- if(!f||!cls){msg("اختر صورة وفصلًا أولًا",true);return}
- $("ocrText").textContent="جارٍ قراءة الصورة...";
+const OCR_CDNS=[
+ "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+ "https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js",
+ "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"];
+function ocrStatus(t){const el=$("ocrStatus");if(el)el.textContent=t||"";$("ocrText").textContent=t||""}
+async function loadTesseract(){
+ if(typeof Tesseract!=="undefined")return;
+ let lastErr=null;
+ for(const src of OCR_CDNS){
+  try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("تعذر تحميل مكتبة القراءة"));document.head.appendChild(sc)});
+   if(typeof Tesseract!=="undefined")return;}catch(e){lastErr=e}
+ }
+ throw new Error("مكتبة قراءة الصور لم تُحمّل. التصوير يحتاج إنترنت أول مرة بس، اتأكد إن النت شغال وجرّب تاني.");
+}
+async function preprocessImage(file){
  try{
-  if(typeof Tesseract==="undefined"){
-   await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  const bmp=await createImageBitmap(file);
+  const scale=Math.min(1,2200/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(bmp.width*scale);cv.height=Math.round(bmp.height*scale);
+  const ctx=cv.getContext("2d");ctx.drawImage(bmp,0,0,cv.width,cv.height);
+  const img=ctx.getImageData(0,0,cv.width,cv.height),d=img.data;
+  for(let i=0;i<d.length;i+=4){let g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];g=g<150?g*0.75:Math.min(255,g*1.12+12);d[i]=d[i+1]=d[i+2]=g}
+  ctx.putImageData(img,0,0);
+  return await new Promise(res=>cv.toBlob(res,"image/png"));
+ }catch(e){return file}
+}
+function parseOcrText(text){
+ const norm=String(text||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".");
+ const numbers=(norm.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>n>=0&&n<=100);
+ const names=norm.split(/\n/).map(l=>l.replace(/[0-9.\-|_\/\\:;،,()\[\]]/g," ").replace(/\s+/g," ").trim())
+  .filter(l=>/[؀-ۿ]/.test(l)&&l.split(" ").length>=2&&l.length>=6&&!/سجل|رصد|درجات|غياب|الأسبوع|الاسبوع|المجموع|تقييم|مواظبة|الأداء|الاداء|اختبار|مشروع|امتحان|الاسم|مدرسة|إدارة|ادارة/.test(l));
+ return{numbers,names};
+}
+async function runOcr(file){
+ const cls=cur();
+ if(!file||!cls){msg("اختر صورة الأول",true);return}
+ if(!navigator.onLine&&typeof Tesseract==="undefined"){ocrStatus("⚠ مفيش نت. تصوير الورقة يحتاج إنترنت أول مرة لتحميل مكتبة القراءة، وبعدها بيشتغل. وصّل النت وجرّب تاني.");msg("مفيش نت لقراءة الصورة",true);return}
+ ocrStatus("جارٍ تجهيز قراءة الصورة...");
+ try{
+  await loadTesseract();
+  const img=await preprocessImage(file);
+  ocrStatus("جارٍ قراءة الصورة... ممكن تاخد دقيقة أول مرة");
+  let data=null,lastErr=null;
+  const logger=m=>{if(m.status==="recognizing text")ocrStatus("جارٍ قراءة الصورة... "+Math.round(m.progress*100)+"%")};
+  const attempts=[
+   ["ara+eng",{logger}],
+   ["ara",{logger,langPath:"https://unpkg.com/@tesseract.js-data/ara/4.0.0_best_int",
+     workerPath:"https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js",
+     corePath:"https://unpkg.com/tesseract.js-core@5.1.0"}],
+   ["ara+eng",{logger,langPath:"https://tessdata.projectnaptha.com/4.0.0_best"}]
+  ];
+  for(const [langs,opts] of attempts){
+   let worker=null;
+   try{
+    worker=await Tesseract.createWorker(langs,1,opts);
+    data=(await worker.recognize(img)).data;
+    break;
+   }catch(e){lastErr=e;ocrStatus("جارٍ تجربة مصدر تاني لقراءة الصورة...")}
+   finally{if(worker)try{await worker.terminate()}catch(e){}}
   }
-  const{data}=await Tesseract.recognize(f,"ara+eng");
-  $("ocrText").textContent=data.text;
-  const numbers=(data.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  if(!data)throw lastErr||new Error("تعذرت القراءة");
+  const{numbers,names}=parseOcrText(data.text);
+  let addedNames=0;
+  if(!cls.students.length&&names.length){
+   for(const n of names.slice(0,50)){if(addStudent(n,"",true))addedNames++}
+  }
   let k=0,filled=0;
+  const list=sortedStudents(cls);
   if(cls.mode==="official"){
-   const start=parseInt($("weekGroup").value)||0;
-   for(const s of sortedStudents(cls))for(let w=start;w<Math.min(start+4,cls.weeks);w++)for(const p of officialParts(cls)){
-    if(k>=numbers.length)break;
-    if(numbers[k]<=p.max){s.weekParts=s.weekParts||[];s.weekParts[w]=s.weekParts[w]||{};s.weekParts[w][p.key]=numbers[k];filled++}
-    k++;
+   const group=$("weekGroup").value;
+   if(group==="final"){
+    const fis=finalItems(cls);
+    for(const st of list)for(const fi of fis){
+     while(k<numbers.length&&numbers[k]>fi.max)k++;
+     if(k>=numbers.length)break;
+     st.final=st.final||{};st.final[fi.key]=numbers[k++];filled++;
+    }
+   }else{
+    const start=parseInt(group)||0;
+    for(const st of list)for(let w=start;w<Math.min(start+4,cls.weeks);w++)for(const part of officialParts(cls)){
+     while(k<numbers.length&&numbers[k]>part.max)k++;
+     if(k>=numbers.length)break;
+     st.weekParts=st.weekParts||[];st.weekParts[w]=st.weekParts[w]||{};st.weekParts[w][part.key]=numbers[k++];filled++;
+    }
    }
   }else{
    const editable=cls.items.filter(i=>!i.weekly);
-   for(const s of sortedStudents(cls))for(const it of editable){
+   for(const st of list)for(const it of editable){
+    while(k<numbers.length&&numbers[k]>it.max)k++;
     if(k>=numbers.length)break;
-    if(numbers[k]<=it.max){s.grades[it.id]=numbers[k];filled++}
-    k++;
+    st.grades[it.id]=numbers[k++];filled++;
    }
   }
-  audit("قراءة صورة OCR",`مُلئت ${filled} خانة للمراجعة`);render();
-  msg(`قُرئت الصورة ومُلئت ${filled} خانة. راجع كل درجة قبل الاعتماد.`);
- }catch(err){$("ocrText").textContent="";msg("تعذرت قراءة الصورة: "+err.message,true)}
-};
-if(!state.classes.length){const cls={id:uid(),stage:"secondary",grade:"الثاني الثانوي",className:"فصل",subject:"مادة",mode:"official",weeks:19,weekMax:10,parts:[{key:"eval",name:"تقييم أسبوعي",max:20},{key:"home",name:"الأداء المنزلي والصفي",max:15},{key:"behavior",name:"المواظبة والسلوك",max:10}],testMax1:20,testMax2:20,projectMax:15,items:templateItems("prep"),students:[]};state.classes.push(cls);state.currentId=cls.id}
+  audit("قراءة صورة OCR",`مُلئت ${filled} خانة وأُضيف ${addedNames} اسم للمراجعة`);
+  save();render();
+  ocrStatus(`✓ اتقرت الصورة: اتملت ${filled} خانة${addedNames?` واتضاف ${addedNames} اسم`:""}. راجع كل درجة في الجدول قبل ما تعتمدها، لأن قراءة خط اليد مش دقيقة دايمًا.`);
+  msg(`اتقرت الصورة واتملت ${filled} خانة. راجعها في الجدول.`);
+ }catch(err){
+  ocrStatus("⚠ تعذرت قراءة الصورة: "+(err&&err.message?err.message:err)+" — جرّب صورة أوضح وإضاءة كويسة، واتأكد إن النت شغال أول مرة.");
+  msg("تعذرت قراءة الصورة",true);
+ }
+}
+$("ocrBtn").onclick=()=>runOcr($("ocrFile").files[0]);
+function pickOcrImage(camera){
+ const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+ if(camera)inp.setAttribute("capture","environment");
+ inp.style.display="none";document.body.appendChild(inp);
+ inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(f)runOcr(f)};
+ inp.click();
+}
+if(!state.classes.length){const cls=makeClass("secondary");state.classes.push(cls);state.currentId=cls.id}
+state.classes.forEach(cls=>{
+ if(!cls.finalItems)cls.finalItems=finalItems(cls);
+ if(cls.mode!=="official"&&(cls.stage==="primary"||cls.stage==="prep")){
+  const cfg=STAGES[cls.stage];cls.mode="official";cls.parts=JSON.parse(JSON.stringify(cfg.parts));cls.finalItems=JSON.parse(JSON.stringify(cfg.finalItems));
+  cls.students.forEach(stu=>{stu.weekParts=(stu.weekly||[]).map(v=>v==null?{}:{eval:v});stu.final=stu.final||{};
+   (cls.items||[]).forEach(it=>{const v=stu.grades?stu.grades[it.id]:null;if(v==null)return;
+    if(/شهري|الشهر الأول/.test(it.name))stu.final[cls.stage==="primary"?"monthly":"month1"]=v;
+    else if(/الشهر الثاني/.test(it.name))stu.final.month2=v;
+    else if(/امتحان/.test(it.name))stu.final.exam=v;});});
+ }
+});
 
 if(state.pinHash)$("lock").classList.remove("hidden");
 render();
@@ -727,12 +898,11 @@ function officialTotals(cls,stu){
  const parts=officialParts(cls);const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
  const weeks=[];for(let w=0;w<cls.weeks;w++){const t=weekTotal(cls,stu,w);if(t!=null)weeks.push(t)}
  const avg=weeks.length?weeks.reduce((a,b)=>a+b,0)/weeks.length:null;
- const t1=num(stu.final?.test1),t2=num(stu.final?.test2),proj=num(stu.final?.project);
- const tests=(t1||0)+(t2||0);
- const total=(avg||0)+tests+(proj||0);
- const max=partMax+(cls.testMax1??20)+(cls.testMax2??20)+(cls.projectMax??15);
- let missing=0;if(avg==null)missing++;if(t1==null)missing++;if(t2==null)missing++;if(proj==null)missing++;
- return{year:avg||0,exam:tests,total,max,pct:max?total/max*100:0,missing,grade:gradeOf(max?total/max*100:0),avg,tests,proj};
+ const fis=finalItems(cls);let fin=0,finMax=0,missing=avg==null?1:0;
+ for(const fi of fis){finMax+=+fi.max||0;const v=num(stu.final?.[fi.key]);if(v==null)missing++;else fin+=v}
+ const total=(avg||0)+fin;
+ const max=partMax+finMax;
+ return{year:avg||0,exam:fin,total,max,pct:max?total/max*100:0,missing,grade:gradeOf(max?total/max*100:0),avg,tests:fin,proj:num(stu.final?.project)};
 }
 
 function renderOfficialBook(cls,t){
@@ -742,17 +912,15 @@ function renderOfficialBook(cls,t){
  if(window.__absMode&&group!=="final"){renderAbsenceBook(cls,t);return}
  let head,body="";let missingTotal=0;
  if(group==="final"){
-  head=`<tr><th>م</th><th class="name">الاســــم</th><th>متوسط الفصل الدراسي الأول (${partMax})</th><th>اختبار أول (${cls.testMax1??20})</th><th>اختبار ثاني (${cls.testMax2??20})</th><th>مجموع الاختبارات</th><th>المشروع (${cls.projectMax??15})</th><th>المجموع الكلي (100)</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>عدد أيام الغياب</th></tr>`;
+  const fis=finalItems(cls);const finMax=fis.reduce((a,f)=>a+(+f.max||0),0);
+  head=`<tr><th>م</th><th class="name">الاســــم</th><th>متوسط الأسابيع (${partMax})</th>${fis.map(f=>`<th>${esc(f.name)} (${f.max})</th>`).join("")}<th>المجموع الكلي (${partMax+finMax})</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>عدد أيام الغياب</th></tr>`;
   list.forEach((s,i)=>{const tt=officialTotals(cls,s);missingTotal+=tt.missing;
    const f=s.final||{};
    body+=`<tr><td>${i+1}</td><td class="name"><input class="namein" data-stu="${s.id}" value="${esc(s.name)}"></td><td>${tt.avg==null?"—":fmt(tt.avg)}</td>
-   <td><input class="grade" data-stu="${s.id}" data-final="test1" type="number" step="0.25" min="0" max="${cls.testMax1??20}" value="${f.test1??""}"></td>
-   <td><input class="grade" data-stu="${s.id}" data-final="test2" type="number" step="0.25" min="0" max="${cls.testMax2??20}" value="${f.test2??""}"></td>
-   <td>${fmt(tt.tests)}</td>
-   <td><input class="grade" data-stu="${s.id}" data-final="project" type="number" step="0.25" min="0" max="${cls.projectMax??15}" value="${f.project??""}"></td>
+   ${fis.map(fi=>`<td><input class="grade" data-stu="${s.id}" data-final="${fi.key}" type="number" inputmode="decimal" step="0.25" min="0" max="${fi.max}" value="${f[fi.key]??""}"></td>`).join("")}
    <td><strong>${fmt(tt.total)}</strong></td><td>${fmt(tt.pct)}%</td><td>${tt.grade}</td><td>${ranks[s.id]}</td>
-   <td><input class="grade" data-stu="${s.id}" data-final="absExcused" type="number" min="0" value="${f.absExcused??""}"></td>
-   <td><input class="grade" data-stu="${s.id}" data-final="absUnexcused" type="number" min="0" value="${f.absUnexcused??""}"></td>
+   <td><input class="grade" data-stu="${s.id}" data-final="absExcused" type="number" inputmode="numeric" min="0" value="${f.absExcused??""}"></td>
+   <td><input class="grade" data-stu="${s.id}" data-final="absUnexcused" type="number" inputmode="numeric" min="0" value="${f.absUnexcused??""}"></td>
    <td>${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)}</td></tr>`;});
  }else{
   const start=parseInt(group)||0;const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
@@ -771,35 +939,40 @@ function renderOfficialBook(cls,t){
  }
  const padN=Math.max(0,50-list.length);
  for(let r=0;r<padN;r++){const n=list.length+r+1;
-  if(group==="final"){body+=`<tr><td>${n}</td><td class="name"><input class="namein newname" placeholder=""></td>`+"<td></td>".repeat(12)+"</tr>"}
-  else{const _st=parseInt(group)||0;const _wc=Math.min(_st+4,cls.weeks)-_st;body+=`<tr><td>${n}</td><td class="name"><input class="namein newname" placeholder=""></td>`+"<td></td>".repeat(_wc*(parts.length+1))+"</tr>"}
+  if(group==="final"){body+=`<tr><td>${n}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+"<td></td>".repeat(finalItems(cls).length+9)+"</tr>"}
+  else{const _st=parseInt(group)||0;const _wc=Math.min(_st+4,cls.weeks)-_st;body+=`<tr><td>${n}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+"<td></td>".repeat(_wc*(parts.length+1))+"</tr>"}
  }
  t.innerHTML=head+body;
  bindNameInputs(t);
  t.querySelectorAll("input.grade").forEach(inp=>{
   inp.classList.toggle("missing",inp.value==="");
+  inp.addEventListener("input",()=>setOfficialGrade(inp,true));
   inp.addEventListener("change",()=>setOfficialGrade(inp));
   inp.addEventListener("keydown",e=>navKey(e,inp));
+  inp.addEventListener("focus",()=>inp.select());
  });
  const r=ranked(cls);
  $("bookWarn").textContent=missingTotal?`تنبيه: توجد ${missingTotal} خانة ناقصة في المتوسط/الاختبارات/المشروع.`:"";
  $("topList").innerHTML=r.filter(x=>x.t.pct>=85).slice(0,10).map(x=>`<div>${x.rank}. ${esc(x.s.name)} — ${fmt(x.t.pct)}%</div>`).join("")||"لا يوجد بعد";
  $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
 }
-function setOfficialGrade(inp){
+function setOfficialGrade(inp,instant){
  const cls=cur();const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;
  const max=inp.max?parseFloat(inp.max):null;let v=inp.value===""?null:parseFloat(inp.value);
- if(v!=null&&(isNaN(v)||v<0||(max!=null&&v>max))){msg(max!=null?`الدرجة أكبر من العظمى (${max}) ولم تُحفظ`:"قيمة غير صحيحة",true);renderBook();return}
+ if(v!=null&&(isNaN(v)||v<0||(max!=null&&v>max))){if(!instant){msg(max!=null?`الدرجة أكبر من العظمى (${max}) ولم تُحفظ`:"قيمة غير صحيحة",true);renderBook()}return}
  if(inp.dataset.weekpart){
   const [w,key]=inp.dataset.weekpart.split(":");stu.weekParts=stu.weekParts||[];stu.weekParts[w]=stu.weekParts[w]||{};
   const old=stu.weekParts[w][key]??"";if(v==null)delete stu.weekParts[w][key];else stu.weekParts[w][key]=v;
-  audit("تعديل درجة أسبوعية",`${stu.name} - أسبوع ${+w+1} ${key}: ${old} ← ${v??""}`);
+  if(!instant)audit("تعديل درجة أسبوعية",`${stu.name} - أسبوع ${+w+1} ${key}: ${old} ← ${v??""}`);
  }else{
   stu.final=stu.final||{};const old=stu.final[inp.dataset.final]??"";
   if(v==null)delete stu.final[inp.dataset.final];else stu.final[inp.dataset.final]=v;
-  audit("تعديل خانة نهائية",`${stu.name} - ${inp.dataset.final}: ${old} ← ${v??""}`);
+  if(!instant)audit("تعديل خانة نهائية",`${stu.name} - ${inp.dataset.final}: ${old} ← ${v??""}`);
  }
- save();renderStats();renderBook();
+ save();if(instant)return;renderStats();renderBook();
+ const again=document.querySelector(`#book input[data-stu="${stu.id}"]${inp.dataset.weekpart?`[data-weekpart="${inp.dataset.weekpart}"]`:`[data-final="${inp.dataset.final}"]`}`);
+ if(again&&window.__enterNav){const all=[...document.querySelectorAll("#book input.grade")];const cols=again.closest("tr").querySelectorAll("input.grade").length||1;const nxt=all[all.indexOf(again)+cols];if(nxt){nxt.focus();nxt.select()}}
+ window.__enterNav=false;
 }
 $("weekGroup").onchange=renderBook;
 
@@ -833,9 +1006,14 @@ function renderAbsenceBook(cls,t){
   body+=`<td>${exc}</td><td>${unexc}</td><td><strong>${exc+unexc}</strong></td></tr>`;
  });
  const padN=Math.max(0,50-list.length);
- for(let r=0;r<padN;r++){body+=`<tr><td>${list.length+r+1}</td><td class="name"><input class="namein newname" placeholder=""></td>`+"<td></td>".repeat(weeks.length*6+3)+"</tr>"}
+ for(let r=0;r<padN;r++){body+=`<tr><td>${list.length+r+1}</td><td class="name"><input class="namein newname" placeholder="اكتب اسم الطالب" value="${esc((cls.draftNames||{})[list.length+r+1]||"")}"></td>`+"<td></td>".repeat(weeks.length*6+3)+"</tr>"}
  t.innerHTML=head+body;bindNameInputs(t);
  t.querySelectorAll("input.absin").forEach(inp=>{
+  inp.addEventListener("input",()=>{
+   const stu=cls.students.find(x=>x.id===inp.dataset.stu);if(!stu)return;
+   const [w,dn]=inp.dataset.abs.split(":");stu.absence=stu.absence||[];stu.absence[w]=stu.absence[w]||[];
+   const v=inp.value.trim();if(v)stu.absence[w][dn]=v;else delete stu.absence[w][dn];save();
+  });
   inp.addEventListener("change",()=>{
    const stu=cls.students.find(x=>x.id===inp.dataset.stu);if(!stu)return;
    const [w,dn]=inp.dataset.abs.split(":");stu.absence=stu.absence||[];stu.absence[w]=stu.absence[w]||[];
@@ -861,6 +1039,11 @@ $("tbAbsence").onclick=()=>{
 
 function bindNameInputs(t){
  t.querySelectorAll("input.namein").forEach(inp=>{
+  inp.addEventListener("input",()=>{
+   const cls=cur();if(!cls)return;
+   if(inp.dataset.stu){const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(stu&&inp.value.trim()&&!dupCheck(cls,inp.value.trim(),stu.seat,stu.id)){stu.name=inp.value.trim();save()}}
+   else{cls.draftNames=cls.draftNames||{};const row=inp.closest("tr").rowIndex;cls.draftNames[row]=inp.value;save()}
+  });
   inp.addEventListener("change",()=>{
    const cls=cur();if(!cls)return;const name=inp.value.trim();if(!name){renderBook();return}
    if(inp.dataset.stu){
@@ -876,13 +1059,28 @@ function bindNameInputs(t){
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();inp.blur()}});
  });
 }
+function renderParts(){
+ const cls=cur();if(!cls)return;
+ const mk=(rows,attr)=>`<tr><th class="name">اسم الخانة</th><th>الدرجة العظمى</th><th>حذف</th></tr>`+rows.map(r=>`<tr><td class="name"><input data-${attr}-name="${r.key}" value="${esc(r.name)}" style="width:100%"></td><td><input data-${attr}-max="${r.key}" type="number" min="0" step="0.5" value="${r.max}"></td><td><button class="small danger" data-${attr}-del="${r.key}">حذف</button></td></tr>`).join("");
+ $("partsTable").innerHTML=mk(officialParts(cls),"part");
+ $("finalTable").innerHTML=mk(finalItems(cls),"fin");
+ const bind=(attr,list)=>{document.querySelectorAll(`[data-${attr}-name]`).forEach(el=>el.onchange=()=>{const r=list.find(x=>x.key===el.dataset[attr+"Name"]);if(r){r.name=el.value.trim()||r.name;audit("تعديل خانة",r.name);render()}});
+  document.querySelectorAll(`[data-${attr}-max]`).forEach(el=>el.onchange=()=>{const r=list.find(x=>x.key===el.dataset[attr+"Max"]);if(r){r.max=Math.max(0,parseFloat(el.value)||0);audit("تعديل درجة عظمى",r.name+" "+r.max);render()}});
+  document.querySelectorAll(`[data-${attr}-del]`).forEach(el=>el.onclick=()=>{const i=list.findIndex(x=>x.key===el.dataset[attr+"Del"]);if(i>=0&&confirm("حذف الخانة ودرجاتها؟")){list.splice(i,1);render()}});};
+ if(!cls.parts)cls.parts=officialParts(cls);
+ if(!cls.finalItems)cls.finalItems=finalItems(cls);
+ bind("part",cls.parts);bind("fin",cls.finalItems);
+}
+$("addPart").onclick=()=>{const cls=cur();if(!cls)return;cls.parts=cls.parts||officialParts(cls);cls.parts.push({key:"p"+uid(),name:"خانة جديدة",max:10});render()};
+$("addFinal").onclick=()=>{const cls=cur();if(!cls)return;cls.finalItems=finalItems(cls);cls.finalItems.push({key:"f"+uid(),name:"خانة نهائية جديدة",max:10});render()};
 $("tbPrint").onclick=()=>$("printClass").click();
 $("tbExcel").onclick=()=>$("exportExcel").click();
 $("tbSettings").onclick=()=>$("settingsModal").classList.remove("hidden");
 $("closeSettings").onclick=()=>$("settingsModal").classList.add("hidden");
 $("settingsModal").addEventListener("click",e=>{if(e.target.id==="settingsModal")e.target.classList.add("hidden")});
 $("tbAddStudent").onclick=()=>{const e=document.querySelector("#book input.newname");if(e){e.scrollIntoView({block:"center"});e.focus()}else msg("الفصل مليان 50 طالب، زوّد من إعدادات الطلاب",true)};
-$("tbOcr").onclick=()=>{const f=$("ocrFile");f.onchange=()=>{if(f.files.length)$("ocrBtn").click()};f.click()};
+$("tbOcr").onclick=()=>pickOcrImage(true);
+$("tbOcrGallery").onclick=()=>pickOcrImage(false);
 function stepWeekGroup(d){const wg=$("weekGroup");const n=Math.min(wg.options.length-1,Math.max(0,wg.selectedIndex+d));if(n!==wg.selectedIndex){wg.selectedIndex=n;renderBook()}}
 $("weekPrev").onclick=()=>stepWeekGroup(-1);
 $("weekNext").onclick=()=>stepWeekGroup(1);

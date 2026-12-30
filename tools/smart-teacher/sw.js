@@ -1,5 +1,5 @@
 /* Smart Teacher service worker: التطبيق يشتغل أوفلاين بعد أول فتح */
-const CACHE = "smart-teacher-v2";
+const CACHE = "smart-teacher-v3";
 const CORE = [
   "./",
   "./index.html",

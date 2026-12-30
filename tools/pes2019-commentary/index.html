@@ -44,20 +44,20 @@ input[type=file]{width:100%}
 <div class="grid" id="events"></div>
 <p class="small">اختصارات الكيبورد وانت فاتح الصفحة: <kbd>1</kbd> هجمة، <kbd>2</kbd> مراوغة، <kbd>3</kbd> تمريرة، <kbd>4</kbd> تسديدة، <kbd>5</kbd> هدف، <kbd>6</kbd> تصدي، <kbd>7</kbd> فاول، <kbd>8</kbd> ضربة جزاء، <kbd>9</kbd> نهاية الماتش.</p>
 <div id="now">اختار لاعب واضغط أي حدث…</div>
-<div class="row" style="margin-top:12px"><button id="auto">▶ تشغيل تعليق تلقائي</button><button onclick="stopAll()">⏹ إيقاف الصوت</button></div>
-<p class="small">التعليق التلقائي بيقول جملة حماسية بأسماء لاعبين مشهورين كل حوالي 18 ثانية.</p></div>
+<div class="row" style="margin-top:12px"><button id="auto">▶ شغّل التعليق مع اللعبة</button><button onclick="stopAll()">⏹ إيقاف الصوت</button></div>
+<p class="small">التعليق التلقائي بيشتغل لوحده مع اللعبة: لو حطيت مقاطع الشوالي تحت، هي دي اللي هتشتغل أساسي، والصوت المولّد احتياطي بس لو مفيش مقطع مناسب.</p></div>
 
 
 <div class="card"><h2>🎧 حط صوت الشوالي بتاعك من PES 2013</h2>
-<p class="sub">اختار ملفات الصوت اللي معاك، والأداة هتحوّلها في المتصفح لصيغة WAV وتشغّلها في التعليق. الصيغ المدعومة: <b>WAV وMP3 وOGG وADX</b>، وكمان ملف <b>AFS</b> اللي جواه مقاطع ADX.</p>
+<p class="sub">حط ملفات الشوالي اللي معاك على طول، زي <b>dt00_e.img</b> و<b>dt05_e.img</b> بتاعة PES 2013، والأداة هتستخرج المقاطع اللي جواها وتحوّلها وتشغّلها في التعليق. الصيغ المدعومة: <b>IMG وAFS</b> (أرشيفات جواها مقاطع ADX) و<b>WAV وMP3 وOGG وADX</b>. صوت الشوالي من ملفاتك هو التعليق الأساسي، والصوت المولّد احتياطي بس لو مفيش مقطع مناسب.</p>
 <p class="small">🔒 <b>ملفاتك بتفضل على جهازك ومش بتترفع على أي سيرفر.</b> التحويل والحفظ بيحصلوا محليًا في متصفحك (IndexedDB)، فهتلاقي مقاطعك موجودة لما تفتح الصفحة تاني على نفس الجهاز والمتصفح.</p>
 <label>الحدث الافتراضي للملفات اللي هتختارها</label>
 <select id="upEvent"><option value="">عام (أي حدث)</option></select>
 <label>اسم اللاعب (اختياري، لو المقطع بيقول اسم لاعب معين)</label>
 <input id="upPlayer" list="playerList" placeholder="مثال: محمد صلاح"><datalist id="playerList"></datalist>
 <label>اختار ملف أو أكتر</label>
-<input id="upFiles" type="file" multiple accept=".wav,.mp3,.ogg,.adx,.afs,audio/*">
-<p class="small">لو اسم الملف فيه كلمة زي goal أو هدف أو اسم لاعب، الأداة هتحاول تربطه لوحدها. وبعد الرفع تقدر تغيّر ربط كل مقطع من القائمة اللي تحت.</p>
+<input id="upFiles" type="file" multiple accept=".img,.afs,.wav,.mp3,.ogg,.adx,audio/*">
+<p class="small">سيب الحدث «عام» واسم اللاعب فاضي وانت بتحط dt00_e.img وdt05_e.img، وبعد ما يخلصوا التعليق هيشتغل لوحده مع اللعبة. الملفات الكبيرة ممكن تاخد وقت أول مرة، والمقاطع بتتحفظ على جهازك فالمرة اللي بعدها تشغّل على طول.</p>
 <div id="uploadStatus"></div>
 <h3>مقاطعك المحفوظة على الجهاز (<span id="clipCount">0</span>)</h3>
 <div id="clipList"><p class="small">لسه مفيش مقاطع. حط ملفات صوتك وهتظهر هنا.</p></div>
@@ -65,9 +65,10 @@ input[type=file]{width:100%}
 </div>
 
 <div class="card"><h2>خطوات التجربة مع PES 2019</h2><ol>
-<li>افتح الأداة دي على الموبايل، أو على الكمبيوتر في نافذة لوحدها.</li>
+<li>افتح الأداة دي على الكمبيوتر في نافذة لوحدها جنب اللعبة، أو على الموبايل.</li>
+<li>حط ملفين الشوالي <b>dt00_e.img</b> و<b>dt05_e.img</b> في قسم «حط صوت الشوالي» اللي فوق، واستنى لما يخلصوا.</li>
 <li>في اللعبة: اخفض صوت المعلق الأصلي من إعدادات الصوت، وسيب صوت الجماهير.</li>
-<li>ابدأ الماتش، وكل ما يحصل حدث اضغط زراره هنا أو شغّل التعليق التلقائي. لو حطيت مقاطع صوتك، الحدث هيشغّل مقطعك بدل الصوت المولّد.</li>
+<li>ابدأ الماتش، والتعليق هيشتغل لوحده بمقاطع الشوالي من غير ما تضغط أزرار. لو المتصفح منع الصوت، اضغط «▶ شغّل التعليق مع اللعبة» مرة واحدة بس.</li>
 <li>مش عاجبك؟ اقفل الصفحة بس. مفيش ملفات اتعدلت في اللعبة، فالرجوع فوري وآمن.</li></ol>
 <p class="small">ليه مش باتش CPK جوه اللعبة؟ لأن مفيش باتش تعليق شوالي موثوق لـPES 2019 كمبيوتر، والروابط المنتشرة لنسخ PSP وPES 6 و2016 أو مواقع مشبوهة. تركيب ملف غلط ممكن يبوّظ اللعبة، فالأداة دي بتشتغل جنبها بأمان.</p></div>
 
@@ -94,15 +95,35 @@ function voices(){let vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.to
 speechSynthesis.onvoiceschanged=voices;voices();
 function speak(text){P('now').textContent=text;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';u.rate=+P('rate').value;u.pitch=+P('pitch').value;let v=speechSynthesis.getVoices().find(v=>v.name==P('voice').value);if(v)u.voice=v;speechSynthesis.speak(u)}
 function say(k,player){if(playCustom(k,player||name()))return;let arr=phrases[k];let t=arr[Math.floor(Math.random()*arr.length)].replaceAll('{p}',player||name());speak(t)}
-let timer=null;P('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;P('auto').textContent='▶ تشغيل تعليق تلقائي';stopAll();return}P('auto').textContent='⏸ إيقاف التعليق التلقائي';const tick=()=>{const ks=['attack','dribble','pass','shot','save'];say(ks[Math.floor(Math.random()*ks.length)],players[Math.floor(Math.random()*40)])};tick();timer=setInterval(tick,18000)};
+let timer=null,autoOn=false,lastClipId=null;
+function pickClip(pool){let p=pool.length>1?pool.filter(c=>c.id!=lastClipId):pool;let c=p[Math.floor(Math.random()*p.length)];lastClipId=c.id;return c}
+function autoTick(){
+ if(!autoOn)return;
+ let wait=18000;
+ if(typeof clips!=='undefined'&&clips.length){
+  // صوت الشوالي من ملفات المستخدم هو الأساسي في التعليق التلقائي
+  let pool=clips.filter(c=>!c.event||['attack','dribble','pass','shot','save'].includes(c.event));
+  if(pool.length){let c=pickClip(pool);playClip(c);wait=Math.max(6000,(c.duration||5)*1000+4000+Math.random()*4000)}
+  else{const ks=['attack','dribble','pass','shot','save'];say(ks[Math.floor(Math.random()*ks.length)],players[Math.floor(Math.random()*40)])}
+ }else{
+  const ks=['attack','dribble','pass','shot','save'];say(ks[Math.floor(Math.random()*ks.length)],players[Math.floor(Math.random()*40)]);
+ }
+ timer=setTimeout(autoTick,wait);
+}
+function setAuto(on){
+ autoOn=on;clearTimeout(timer);timer=null;
+ P('auto').textContent=on?'⏸ إيقاف التعليق مع اللعبة':'▶ شغّل التعليق مع اللعبة';
+ if(on)autoTick();else stopAll();
+}
+P('auto').onclick=()=>setAuto(!autoOn);
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const ks=Object.keys(labels);let i=+e.key-1;if(ks[i])say(ks[i])});
 
 // ===== مقاطع صوت المستخدم (PES 2013) — تحويل وحفظ محلي فقط =====
-let clips=[],currentAudio=null,currentUrl=null;
+let clips=[],currentAudio=null,currentUrl=null,playSeq=0;
 const eventKeys=Object.keys(labels);
 eventKeys.forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=labels[k];P('upEvent').appendChild(o)});
 players.forEach(n=>{let o=document.createElement('option');o.value=n;P('playerList').appendChild(o)});
-function stopAll(){speechSynthesis.cancel();if(currentAudio){currentAudio.pause();currentAudio=null}if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}}
+function stopAll(){playSeq++;speechSynthesis.cancel();if(currentAudio){currentAudio.pause();currentAudio=null}if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}}
 function dbOpen(){return new Promise((res,rej)=>{let r=indexedDB.open('adomax-commentary',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function dbTx(mode,fn){let db=await dbOpen();return new Promise((res,rej)=>{let tx=db.transaction('clips',mode),st=tx.objectStore('clips'),out=fn(st);tx.oncomplete=()=>res(out&&out.result);tx.onerror=()=>rej(tx.error)})}
 async function loadClips(){try{clips=await dbTx('readonly',st=>st.getAll())||[]}catch(e){clips=[]}renderClips()}
@@ -111,23 +132,27 @@ function renderClips(){
  P('clipCount').textContent=clips.length;
  if(!clips.length){P('clipList').innerHTML='<p class="small">لسه مفيش مقاطع. حط ملفات صوتك وهتظهر هنا.</p>';return}
  P('clipList').innerHTML='';
- clips.forEach(c=>{
+ if(clips.length>200){let n=document.createElement('p');n.className='small';n.textContent='بنعرض أول 200 مقطع بس عشان الصفحة ما تتقلش، وكل المقاطع شغالة في التعليق.';P('clipList').appendChild(n)}
+ clips.slice(0,200).forEach(c=>{
   let d=document.createElement('div');d.className='clip';
-  d.innerHTML='<b>'+esc(c.name)+'</b> <span class="small">('+c.duration.toFixed(1)+' ثانية، اتحولت WAV)</span>'+
+  d.innerHTML='<b>'+esc(c.name)+'</b> <span class="small">('+c.duration.toFixed(1)+' ثانية)</span>'+
    '<div class="row"><select data-f="event"><option value="">عام (أي حدث)</option>'+
    eventKeys.map(k=>'<option value="'+k+'"'+(c.event==k?' selected':'')+'>'+labels[k]+'</option>').join('')+'</select>'+
    '<input data-f="player" list="playerList" placeholder="اسم لاعب (اختياري)" value="'+esc(c.player||'')+'"></div>'+
    '<div class="row"><button data-a="play">▶ اسمع</button><button data-a="dl">⬇ نزّل WAV</button><button data-a="del">🗑 احذف</button></div>';
   d.querySelectorAll('[data-f]').forEach(el=>el.onchange=async()=>{c[el.dataset.f]=el.value.trim();await dbTx('readwrite',st=>st.put(c));status('اتحفظ ربط «'+c.name+'» على جهازك.')});
   d.querySelector('[data-a=play]').onclick=()=>playClip(c);
-  d.querySelector('[data-a=dl]').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download=c.name.replace(/\.[^.]+$/,'')+'.wav';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+  d.querySelector('[data-a=dl]').onclick=async()=>{let blob=c.blob;if(c.kind=='adx')blob=encodeWAV(decodeADX(await c.blob.arrayBuffer()));let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=c.name.replace(/\.[^.]+$/,'')+'.wav';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
   d.querySelector('[data-a=del]').onclick=async()=>{await dbTx('readwrite',st=>st.delete(c.id));clips=clips.filter(x=>x.id!=c.id);renderClips();status('اتحذف «'+c.name+'» من جهازك.')};
   P('clipList').appendChild(d);
  });
 }
 function status(t){P('uploadStatus').textContent=t}
-function playClip(c){
- stopAll();currentUrl=URL.createObjectURL(c.blob);currentAudio=new Audio(currentUrl);
+async function playClip(c){
+ stopAll();let my=playSeq;
+ let blob=c.blob;
+ if(c.kind=='adx'){try{let ab=await c.blob.arrayBuffer();if(my!=playSeq)return;blob=encodeWAV(decodeADX(ab))}catch(e){status('مقدرناش نحوّل المقطع «'+c.name+'»: '+e.message);return}}
+ currentUrl=URL.createObjectURL(blob);currentAudio=new Audio(currentUrl);
  P('now').textContent='🎧 بيشتغل مقطعك: '+c.name;
  currentAudio.onended=()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;currentAudio=null};
  currentAudio.play().catch(()=>status('المتصفح منع التشغيل، اضغط أي زرار حدث تاني.'));
@@ -139,7 +164,7 @@ function playCustom(k,player){
   clips.filter(c=>!c.event&&c.player&&c.player==player),
   clips.filter(c=>c.event==k&&!c.player),
   clips.filter(c=>!c.event&&!c.player)];
- for(let t of tiers){if(t.length){playClip(t[Math.floor(Math.random()*t.length)]);return true}}
+ for(let t of tiers){if(t.length){playClip(pickClip(t));return true}}
  return false;
 }
 // تحويل أي AudioBuffer لملف WAV
@@ -188,17 +213,48 @@ function decodeADX(ab){
  for(let i=0;i<ch;i++)buf.copyToChannel(data[i],i);
  return buf;
 }
-// استخراج مقاطع ADX من أرشيف AFS
-function extractAFS(ab){
- let v=new DataView(ab),u=new Uint8Array(ab);
- if(String.fromCharCode(u[0],u[1],u[2])!='AFS')throw new Error('مش ملف AFS سليم');
- let count=v.getUint32(4,true),out=[];
- for(let i=0;i<count;i++){
-  let off=v.getUint32(8+i*8,true),size=v.getUint32(12+i*8,true);
-  if(off>0&&size>20&&off+size<=ab.byteLength)out.push({name:'مقطع-'+(i+1)+'.adx',buf:ab.slice(off,off+size)});
+// استخراج مقاطع ADX من أرشيف AFS — وده نفس أرشيف ملفات .img بتاعة PES 2013 زي dt00_e.img
+function adxInfo(u,v,off,size){
+ // بيرجع مدة المقطع لو ده ADX سليم، وnull لو مش ADX أو مشفر
+ if(size<20||off+20>u.length||u[off]!=0x80||u[off+1]!=0)return null;
+ let enc=u[off+4],block=u[off+5],bits=u[off+6],ch=u[off+7];
+ let rate=v.getUint32(off+8),total=v.getUint32(off+12),flags=u[off+19];
+ if(flags&8||bits!=4||ch<1||ch>2||block<3||rate<8000||rate>48000||!total)return null;
+ if(enc!=2&&enc!=3&&enc!=4)return null;
+ return{duration:total/rate,rate:rate,total:total,block:block,ch:ch,header:v.getUint16(off+2)+4};
+}
+function scanADX(ab){
+ // احتياطي: لو الأرشيف مش بادئ بـAFS، ندور على مقاطع ADX جواه على طول
+ let v=new DataView(ab),u=new Uint8Array(ab),out=[];
+ for(let i=0;i+20<u.length;i++){
+  if(u[i]!=0x80||u[i+1]!=0)continue;
+  let info=adxInfo(u,v,i,u.length-i);if(!info)continue;
+  let perBlock=(info.block-2)*2;
+  let size=info.header+Math.ceil(info.total/perBlock)*info.block*info.ch;
+  if(size<=20||i+size>u.length)continue;
+  out.push({name:'مقطع-'+(out.length+1)+'.adx',buf:ab.slice(i,i+size),duration:info.duration});
+  i+=size-1;
  }
- if(!out.length)throw new Error('ملقيناش مقاطع جوه ملف AFS');
  return out;
+}
+function extractAFS(ab){
+ let v=new DataView(ab),u=new Uint8Array(ab),out=[],entries=0;
+ if(u.length>8&&String.fromCharCode(u[0],u[1],u[2])=='AFS'){
+  let count=v.getUint32(4,true);
+  if(count>0&&count<100000&&8+count*8<=ab.byteLength){
+   entries=count;
+   for(let i=0;i<count;i++){
+    let off=v.getUint32(8+i*8,true),size=v.getUint32(12+i*8,true);
+    if(off>0&&size>20&&off+size<=ab.byteLength){
+     let info=adxInfo(u,v,off,size);
+     if(info)out.push({name:'مقطع-'+(i+1)+'.adx',buf:ab.slice(off,off+size),duration:info.duration});
+    }
+   }
+  }
+ }
+ if(!out.length)out=scanADX(ab);
+ if(!out.length)throw new Error('ملقيناش مقاطع صوت ADX جوه الملف ده. اتأكد إنه ملف تعليق PES 2013 زي dt00_e.img أو dt05_e.img');
+ return{parts:out,entries:entries||out.length};
 }
 async function decodeAny(name,ab){
  let u=new Uint8Array(ab);
@@ -223,24 +279,47 @@ async function addClip(name,ab){
  await dbTx('readwrite',st=>st.put(clip));clips.push(clip);
  return clip;
 }
+async function addArchiveClips(fileName,parts){
+ // بنحفظ المقطع الأصلي الصغير ونحوّله وقت التشغيل، عشان ملفات .img الكبيرة ما تملاش الجهاز
+ let base=fileName.replace(/\.(img|afs)$/i,''),made=[];
+ for(let i=0;i<parts.length;i++){
+  let part=parts[i],name=base+'-'+part.name,g=guess(name);
+  made.push({id:'arc-'+base+'-'+part.name+'-'+part.buf.byteLength,name:name,kind:'adx',
+   event:P('upEvent').value||g.event,player:P('upPlayer').value.trim()||g.player,
+   blob:new Blob([part.buf],{type:'audio/adx'}),duration:part.duration||0});
+  if(i%200==199){status('بنستخرج مقاطع «'+fileName+'»: '+ (i+1) +' من '+parts.length+'…');await new Promise(r=>setTimeout(r,0))}
+ }
+ await dbTx('readwrite',st=>{made.forEach(c=>st.put(c))});
+ let ids=new Set(made.map(c=>c.id));
+ clips=clips.filter(c=>!ids.has(c.id)).concat(made);
+ return made.length;
+}
 P('upFiles').addEventListener('change',async e=>{
  let files=[...e.target.files];if(!files.length)return;
- let lines=[];
+ let lines=[],added=0;
  for(let f of files){
   try{
-   status('بنحوّل «'+f.name+'»…');
+   status('بنقرا «'+f.name+'»… الملفات الكبيرة بتاخد وقت، استنى شوية.');
    let ab=await f.arrayBuffer();
-   if(/\.afs$/i.test(f.name)){
-    let parts=extractAFS(ab),ok=0;
-    for(let part of parts){try{await addClip(f.name.replace(/\.afs$/i,'')+'-'+part.name,part.buf);ok++}catch(err){}}
-    lines.push('✅ '+f.name+': طلعنا '+ok+' مقطع من '+parts.length+' واتحولوا واتحفظوا على جهازك.');
+   let u=new Uint8Array(ab.slice(0,3));
+   if(/\.(img|afs)$/i.test(f.name)||String.fromCharCode(u[0],u[1],u[2])=='AFS'){
+    let res=extractAFS(ab);
+    status('لقينا '+res.parts.length+' مقطع صوت جوه «'+f.name+'»، بنحفظهم على جهازك…');
+    let ok=await addArchiveClips(f.name,res.parts);added+=ok;
+    lines.push('✅ '+f.name+': طلعنا '+ok+' مقطع صوت وحفظناهم على جهازك، وبيتحولوا ويشتغلوا في التعليق على طول.');
    }else{
-    let c=await addClip(f.name,ab);
+    let c=await addClip(f.name,ab);added++;
     lines.push('✅ '+f.name+': اتحولت WAV واتحفظت على جهازك'+(c.event?' واتربطت بحدث «'+labels[c.event]+'»':'')+(c.player?' وللاعب «'+c.player+'»':'')+'.');
    }
   }catch(err){lines.push('❌ '+f.name+': '+err.message)}
  }
- renderClips();status(lines.join('\n'));e.target.value='';
+ renderClips();
+ if(added&&clips.length){
+  lines.push('🎙️ صوت الشوالي بقى هو التعليق الأساسي، والتعليق هيشتغل لوحده مع اللعبة. اخفض صوت المعلق الأصلي في اللعبة وسيب صوت الجماهير.');
+  status(lines.join('\n'));
+  if(!autoOn)setAuto(true);
+ }else status(lines.join('\n'));
+ e.target.value='';
 });
 P('clearClips').onclick=async()=>{
  if(!clips.length)return status('مفيش مقاطع محفوظة أصلًا.');

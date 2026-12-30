@@ -123,7 +123,7 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
 <div><label>الصف</label><input id="newGrade" placeholder="مثال: الرابع الابتدائي"></div>
 <div><label>الفصل</label><input id="newClass" placeholder="مثال: 4 / 1"></div>
 <div><label>المادة</label><input id="newSubject" placeholder="مثال: رياضيات"></div>
-<div><label>قالب توزيع الدرجات</label><select id="newTemplate"><option value="primary">ابتدائي 40 / 60</option><option value="prep">إعدادي وثانوي نقل 70 / 30</option><option value="custom">مخصص (عدّله بعد الإنشاء)</option></select></div>
+<div><label>قالب توزيع الدرجات</label><select id="newTemplate"><option value="official" selected>ثانوي رسمي: 19 أسبوع × 45 + اختبارات 40 + مشروع 15 = 100</option><option value="primary">ابتدائي 40 / 60</option><option value="prep">إعدادي وثانوي نقل 70 / 30</option><option value="custom">مخصص (عدّله بعد الإنشاء)</option></select></div>
 </div>
 <p><button id="addClass">إضافة الفصل</button></p>
 </section>
@@ -132,7 +132,7 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
 <div class="row">
 <div><label>بحث عن طالب</label><input id="search" placeholder="اكتب جزءًا من الاسم"></div>
 <div><label>ترتيب الطلاب</label><select id="sortMode"><option value="seat">برقم الجلوس</option><option value="alpha">أبجديًا</option><option value="rank">بالترتيب (الأعلى درجة)</option></select></div>
-<div class="narrow"><button class="secondary" id="toggleWeeks">إظهار / إخفاء الأسابيع</button></div>
+<div><label>أسابيع العرض</label><select id="weekGroup"></select></div><div class="narrow"><button class="secondary" id="toggleWeeks">إظهار / إخفاء الأسابيع</button></div>
 </div>
 <p class="sub" style="color:var(--muted)">إدخال سريع: Enter أو السهم لأسفل للطالب التالي، والأسهم يمينًا ويسارًا بين الخانات. الخانة الصفراء = درجة ناقصة.</p>
 <div id="bookWarn" class="msg err"></div>
@@ -253,6 +253,7 @@ function weeklyScore(cls,stu,item){
 }
 function itemScore(cls,stu,item){return item.weekly?weeklyScore(cls,stu,item):num(stu.grades[item.id])}
 function totals(cls,stu){
+ if(cls.mode==="official")return officialTotals(cls,stu);
  let year=0,exam=0,yearMax=0,examMax=0,missing=0;
  for(const it of cls.items){
   const s=itemScore(cls,stu,it);
@@ -280,6 +281,7 @@ function render(){
  $("school").value=state.school;$("admin").value=state.admin||"";$("teacher").value=state.teacher;$("year").value=state.year;$("term").value=state.term;
  const sel=$("classSelect");sel.innerHTML=state.classes.map(c=>`<option value="${c.id}">${esc(c.grade)} - ${esc(c.className)} - ${esc(c.subject)}</option>`).join("")||'<option value="">لا توجد فصول بعد</option>';
  const cls=cur();if(cls){state.currentId=cls.id;sel.value=cls.id}
+ const wg=$("weekGroup");if(cls){const groups=[];for(let s=0;s<cls.weeks;s+=4)groups.push(s);const prev=wg.value;wg.innerHTML=groups.map(s=>`<option value="${s}">الأسابيع ${s+1} - ${Math.min(s+4,cls.weeks)}</option>`).join("")+`<option value="final">المتوسط والاختبارات والمشروع والغياب</option>`;if([...wg.options].some(o=>o.value===prev))wg.value=prev}
  renderStats();renderBook();renderStudents();renderItems();renderReports();renderAudit();save();
 }
 function renderStats(){
@@ -292,6 +294,7 @@ function renderStats(){
 function renderBook(){
  const cls=cur(),t=$("book");
  if(!cls){t.innerHTML="<tr><td>أضف فصلًا ومادة أولًا من قسم الفصول والمواد.</td></tr>";$("topList").innerHTML="";$("followList").innerHTML="";return}
+ if(cls.mode==="official"){renderOfficialBook(cls,t);return}
  const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
  let head=`<tr><th>م</th><th>رقم الجلوس</th><th class="name">اسم الطالب</th>`;
  if(showWeeks)for(let i=0;i<cls.weeks;i++)head+=`<th>أسبوع ${i+1}<br><small>من ${cls.weekMax}</small></th>`;
@@ -348,7 +351,8 @@ function setGrade(inp){
   if(v==null)delete stu.grades[it.id];else stu.grades[it.id]=v;
   audit("تعديل درجة",`${stu.name} - ${it.name}: ${old} ← ${v??""}`);
  }
- save();renderStats();renderBook();
+ save();const wg=$("weekGroup");if(cls){const groups=[];for(let s=0;s<cls.weeks;s+=4)groups.push(s);const prev=wg.value;wg.innerHTML=groups.map(s=>`<option value="${s}">الأسابيع ${s+1} - ${Math.min(s+4,cls.weeks)}</option>`).join("")+`<option value="final">المتوسط والاختبارات والمشروع والغياب</option>`;if([...wg.options].some(o=>o.value===prev))wg.value=prev}
+ renderStats();renderBook();
  const again=document.querySelector(`#book input[data-stu="${stu.id}"]${inp.dataset.week!=null?`[data-week="${inp.dataset.week}"]`:`[data-item="${inp.dataset.item}"]`}`);
  if(again)again.focus();
 }
@@ -468,19 +472,51 @@ function classTableHTML(review){
 }
 function weeksSheetsHTML(){
  const cls=cur();const list=sortedStudents(cls);let out="";
+ if(cls.mode!=="official"){
+  for(let start=0;start<cls.weeks;start+=4){
+   const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
+   let h=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp">الأسبوع ${w+1}</th>`).join("")}<th rowspan="2">متوسط الأسابيع</th></tr>`;
+   h+=`<tr>${weeks.map(()=>`<th>من ${cls.weekMax}</th>`).join("")}</tr>`;
+   list.forEach((s,i)=>{
+    const vals=(s.weekly||[]).map(num).filter(v=>v!=null);
+    const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+    h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>${weeks.map(w=>`<td>${s.weekly&&s.weekly[w]!=null?fmt(s.weekly[w]):""}</td>`).join("")}<td>${avg==null?"":fmt(avg)}</td></tr>`;
+   });
+   h+=padRows(weeks.length+1,list.length)+"</table>";
+   out+=officialHead("سجل رصد درجات فصل")+h+officialFoot();
+   if(start+4<cls.weeks)out+='<div class="pagebreak"></div>';
+  }
+  return out;
+ }
+ const parts=officialParts(cls);const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
+ // grade sheets: 4 weeks per page, exactly like the model
  for(let start=0;start<cls.weeks;start+=4){
   const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
-  let h=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp">الأسبوع ${w+1}</th>`).join("")}<th rowspan="2">متوسط الأسابيع</th></tr>`;
-  h+=`<tr>${weeks.map(()=>`<th>من ${cls.weekMax}</th>`).join("")}</tr>`;
+  let h=`<table><tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th class="grp" colspan="${parts.length+1}">الأسبوع ${w+1}</th>`).join("")}</tr>`;
+  h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${esc(p.name)}</th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
+  h+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${p.max}</th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
   list.forEach((s,i)=>{
-   const vals=(s.weekly||[]).map(num).filter(v=>v!=null);
-   const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
-   h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>${weeks.map(w=>`<td>${s.weekly&&s.weekly[w]!=null?fmt(s.weekly[w]):""}</td>`).join("")}<td>${avg==null?"":fmt(avg)}</td></tr>`;
+   h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>`;
+   weeks.forEach(w=>{
+    parts.forEach(p=>{const v=s.weekParts&&s.weekParts[w]?s.weekParts[w][p.key]:"";h+=`<td>${v==null?"":fmt(v)}</td>`});
+    const wt=weekTotal(cls,s,w);h+=`<td>${wt==null?"":fmt(wt)}</td>`;
+   });
+   h+="</tr>";
   });
-  h+=padRows(weeks.length+1,list.length)+"</table>";
-  out+=officialHead("سجل رصد درجات فصل")+h+officialFoot();
-  if(start+4<cls.weeks)out+='<div class="pagebreak"></div>';
+  h+=padRows(weeks.length*(parts.length+1),list.length)+"</table>";
+  out+=officialHead("سجل رصد درجات فصل")+h+officialFoot()+'<div class="pagebreak"></div>';
  }
+ // final sheet like last page of the model
+ const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
+ let h=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th><th colspan="${parts.length+1}">متوسط الفصل الدراسي الأول</th><th colspan="3">الاختبارات</th><th rowspan="2">المشروع</th><th rowspan="2">المجموع الكلي</th><th rowspan="2">عدد أيام الغياب</th></tr>`;
+ h+=`<tr>${parts.map(p=>`<th>${esc(p.name)}<br>${p.max}</th>`).join("")}<th>المجموع<br>${partMax}</th><th>الأول<br>${cls.testMax1??20}</th><th>الثاني<br>${cls.testMax2??20}</th><th>المجموع<br>${(cls.testMax1??20)+(cls.testMax2??20)}</th></tr>`;
+ list.forEach((s,i)=>{
+  const tt=officialTotals(cls,s);const f=s.final||{};
+  const partAvg=p=>{const vals=[];for(let w=0;w<cls.weeks;w++){const v=s.weekParts&&s.weekParts[w]?num(s.weekParts[w][p.key]):null;if(v!=null)vals.push(v)}return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null};
+  h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>${parts.map(p=>{const v=partAvg(p);return`<td>${v==null?"":fmt(v)}</td>`}).join("")}<td>${tt.avg==null?"":fmt(tt.avg)}</td><td>${f.test1??""}</td><td>${f.test2??""}</td><td>${fmt(tt.tests)}</td><td>${f.project??""}</td><td>${fmt(tt.total)}</td><td>${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)}</td></tr>`;
+ });
+ h+=padRows(parts.length+7,list.length)+"</table>";
+ out+=officialHead("سجل رصد درجات فصل")+h+officialFoot();
  return out;
 }
 function rowsData(){
@@ -499,7 +535,7 @@ $("classSelect").onchange=e=>{state.currentId=e.target.value;render()};
 $("addClass").onclick=()=>{
  const grade=$("newGrade").value.trim(),className=$("newClass").value.trim(),subject=$("newSubject").value.trim();
  if(!grade||!className||!subject){msg("اكتب الصف والفصل والمادة",true);return}
- const cls={id:uid(),stage:$("newStage").value,grade,className,subject,weeks:14,weekMax:10,items:templateItems($("newTemplate").value),students:[]};
+ const tpl=$("newTemplate").value;const cls={id:uid(),stage:$("newStage").value,grade,className,subject,mode:tpl==="official"?"official":"items",weeks:tpl==="official"?19:14,weekMax:10,parts:[{key:"eval",name:"تقييم أسبوعي",max:20},{key:"home",name:"الأداء المنزلي والصفي",max:15},{key:"behavior",name:"المواظبة والسلوك",max:10}],testMax1:20,testMax2:20,projectMax:15,items:templateItems(tpl==="official"?"prep":tpl),students:[]};
  state.classes.push(cls);state.currentId=cls.id;audit("إضافة فصل",`${grade} ${className} ${subject}`);render();msg("تمت إضافة الفصل");
 };
 $("delClass").onclick=()=>{const cls=cur();if(!cls)return;if(!confirm(`حذف فصل ${cls.grade} ${cls.className} ${cls.subject} بكل طلابه ودرجاته؟`))return;
@@ -619,6 +655,85 @@ $("ocrBtn").onclick=async()=>{
 };
 if(state.pinHash)$("lock").classList.remove("hidden");
 render();
+/* official register mode */
+function officialParts(cls){return cls.parts||[{key:"eval",name:"تقييم أسبوعي",max:20},{key:"home",name:"الأداء المنزلي والصفي",max:15},{key:"behavior",name:"المواظبة والسلوك",max:10}]}
+function weekTotal(cls,stu,w){
+ const p=(stu.weekParts||[])[w];if(!p)return null;
+ let sum=0,any=false;for(const part of officialParts(cls)){const v=num(p[part.key]);if(v!=null){sum+=v;any=true}}
+ return any?sum:null;
+}
+function officialTotals(cls,stu){
+ const parts=officialParts(cls);const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
+ const weeks=[];for(let w=0;w<cls.weeks;w++){const t=weekTotal(cls,stu,w);if(t!=null)weeks.push(t)}
+ const avg=weeks.length?weeks.reduce((a,b)=>a+b,0)/weeks.length:null;
+ const t1=num(stu.final?.test1),t2=num(stu.final?.test2),proj=num(stu.final?.project);
+ const tests=(t1||0)+(t2||0);
+ const total=(avg||0)+tests+(proj||0);
+ const max=partMax+(cls.testMax1??20)+(cls.testMax2??20)+(cls.projectMax??15);
+ let missing=0;if(avg==null)missing++;if(t1==null)missing++;if(t2==null)missing++;if(proj==null)missing++;
+ return{year:avg||0,exam:tests,total,max,pct:max?total/max*100:0,missing,grade:gradeOf(max?total/max*100:0),avg,tests,proj};
+}
+
+function renderOfficialBook(cls,t){
+ const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
+ const parts=officialParts(cls);const partMax=parts.reduce((a,p)=>a+(+p.max||0),0);
+ const group=$("weekGroup").value||"0";const list=sortedStudents(cls);
+ let head,body="";let missingTotal=0;
+ if(group==="final"){
+  head=`<tr><th>م</th><th class="name">الاســــم</th><th>متوسط الفصل الدراسي الأول (${partMax})</th><th>اختبار أول (${cls.testMax1??20})</th><th>اختبار ثاني (${cls.testMax2??20})</th><th>مجموع الاختبارات</th><th>المشروع (${cls.projectMax??15})</th><th>المجموع الكلي (100)</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>عدد أيام الغياب</th></tr>`;
+  list.forEach((s,i)=>{const tt=officialTotals(cls,s);missingTotal+=tt.missing;
+   const f=s.final||{};
+   body+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td><td>${tt.avg==null?"—":fmt(tt.avg)}</td>
+   <td><input class="grade" data-stu="${s.id}" data-final="test1" type="number" step="0.25" min="0" max="${cls.testMax1??20}" value="${f.test1??""}"></td>
+   <td><input class="grade" data-stu="${s.id}" data-final="test2" type="number" step="0.25" min="0" max="${cls.testMax2??20}" value="${f.test2??""}"></td>
+   <td>${fmt(tt.tests)}</td>
+   <td><input class="grade" data-stu="${s.id}" data-final="project" type="number" step="0.25" min="0" max="${cls.projectMax??15}" value="${f.project??""}"></td>
+   <td><strong>${fmt(tt.total)}</strong></td><td>${fmt(tt.pct)}%</td><td>${tt.grade}</td><td>${ranks[s.id]}</td>
+   <td><input class="grade" data-stu="${s.id}" data-final="absExcused" type="number" min="0" value="${f.absExcused??""}"></td>
+   <td><input class="grade" data-stu="${s.id}" data-final="absUnexcused" type="number" min="0" value="${f.absUnexcused??""}"></td>
+   <td>${(num(f.absExcused)||0)+(num(f.absUnexcused)||0)}</td></tr>`;});
+ }else{
+  const start=parseInt(group)||0;const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
+  head=`<tr><th rowspan="3">م</th><th class="name" rowspan="3">الاســــم</th>${weeks.map(w=>`<th colspan="${parts.length+1}">الأسبوع ${w+1}</th>`).join("")}</tr>`;
+  head+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${esc(p.name)}</th>`).join("")+`<th>المجموع</th>`).join("")}</tr>`;
+  head+=`<tr>${weeks.map(()=>parts.map(p=>`<th>${p.max}</th>`).join("")+`<th>${partMax}</th>`).join("")}</tr>`;
+  list.forEach((s,i)=>{
+   body+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>`;
+   weeks.forEach(w=>{
+    parts.forEach(p=>{const v=s.weekParts&&s.weekParts[w]?s.weekParts[w][p.key]??"":"";
+     body+=`<td><input class="grade" data-stu="${s.id}" data-weekpart="${w}:${p.key}" type="number" step="0.25" min="0" max="${p.max}" value="${v}"></td>`;});
+    const wt=weekTotal(cls,s,w);body+=`<td><strong>${wt==null?"":fmt(wt)}</strong></td>`;
+   });
+   body+="</tr>";
+  });
+ }
+ t.innerHTML=head+(body||'<tr><td colspan="20">لا يوجد طلاب. أضفهم من تبويب الطلاب.</td></tr>');
+ t.querySelectorAll("input.grade").forEach(inp=>{
+  inp.classList.toggle("missing",inp.value==="");
+  inp.addEventListener("change",()=>setOfficialGrade(inp));
+  inp.addEventListener("keydown",e=>navKey(e,inp));
+ });
+ const r=ranked(cls);
+ $("bookWarn").textContent=missingTotal?`تنبيه: توجد ${missingTotal} خانة ناقصة في المتوسط/الاختبارات/المشروع.`:"";
+ $("topList").innerHTML=r.filter(x=>x.t.pct>=85).slice(0,10).map(x=>`<div>${x.rank}. ${esc(x.s.name)} — ${fmt(x.t.pct)}%</div>`).join("")||"لا يوجد بعد";
+ $("followList").innerHTML=r.filter(x=>x.t.pct<50||x.t.missing>0).slice(0,15).map(x=>`<div>${esc(x.s.name)} — ${fmt(x.t.pct)}%${x.t.missing?` (ناقص ${x.t.missing})`:""}</div>`).join("")||"لا يوجد";
+}
+function setOfficialGrade(inp){
+ const cls=cur();const stu=cls.students.find(s=>s.id===inp.dataset.stu);if(!stu)return;
+ const max=inp.max?parseFloat(inp.max):null;let v=inp.value===""?null:parseFloat(inp.value);
+ if(v!=null&&(isNaN(v)||v<0||(max!=null&&v>max))){msg(max!=null?`الدرجة أكبر من العظمى (${max}) ولم تُحفظ`:"قيمة غير صحيحة",true);renderBook();return}
+ if(inp.dataset.weekpart){
+  const [w,key]=inp.dataset.weekpart.split(":");stu.weekParts=stu.weekParts||[];stu.weekParts[w]=stu.weekParts[w]||{};
+  const old=stu.weekParts[w][key]??"";if(v==null)delete stu.weekParts[w][key];else stu.weekParts[w][key]=v;
+  audit("تعديل درجة أسبوعية",`${stu.name} - أسبوع ${+w+1} ${key}: ${old} ← ${v??""}`);
+ }else{
+  stu.final=stu.final||{};const old=stu.final[inp.dataset.final]??"";
+  if(v==null)delete stu.final[inp.dataset.final];else stu.final[inp.dataset.final]=v;
+  audit("تعديل خانة نهائية",`${stu.name} - ${inp.dataset.final}: ${old} ← ${v??""}`);
+ }
+ save();renderStats();renderBook();
+}
+$("weekGroup").onchange=renderBook;
 
 </script>
 </body>

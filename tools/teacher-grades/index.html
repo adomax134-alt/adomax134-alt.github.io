@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>رصد درجات الطلاب للمعلمين في مصر | أداة مجانية — adomax</title>
+<meta name="description" content="أداة عربية مجانية للمعلمين في مصر لرصد درجات الطلاب: أعمال السنة والتقييمات الأسبوعية والامتحان، حساب تلقائي للمجموع والنسبة والتقدير، طباعة سجل جاهز وتنزيل إكسل، وكل الخانات قابلة للتعديل حسب مدرستك." />
+<link rel="canonical" href="https://adomax134-alt.github.io/tools/teacher-grades/" />
+<link rel="icon" type="image/png" href="../../favicon.png" />
+<link rel="apple-touch-icon" href="../../logo.png" />
+<meta name="theme-color" content="#0b1114" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="adomax" />
+<meta property="og:locale" content="ar_EG" />
+<meta property="og:title" content="رصد درجات الطلاب للمعلمين في مصر | أداة مجانية" />
+<meta property="og:description" content="اكتب أسماء الطلاب والدرجات، والأداة تحسب أعمال السنة والمجموع والنسبة والتقدير وتطبع سجل جاهز. كل حاجة قابلة للتعديل." />
+<meta property="og:url" content="https://adomax134-alt.github.io/tools/teacher-grades/" />
+<meta property="og:image" content="https://adomax134-alt.github.io/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../styles.css" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3585773369202830" crossorigin="anonymous"></script>
+<style>
+.wrap{width:min(1280px,96%);margin-inline:auto}
+.panel{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:18px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{font-weight:700;font-size:.92rem;color:var(--text-secondary);display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border-radius:9px;border:1px solid var(--border-strong);background:var(--bg-surface-elevated);color:var(--text-primary);font:inherit}
+textarea{min-height:90px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{cursor:pointer;font:inherit}
+.tblwrap{overflow:auto;border:1px solid var(--border-subtle);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px;background:var(--bg-surface)}
+th,td{border:1px solid var(--border-subtle);padding:6px;text-align:center;white-space:nowrap}
+th{background:var(--accent-soft);font-size:.88rem}
+td.name{text-align:right;min-width:170px}
+td input{padding:6px;text-align:center;min-width:64px}
+td.name input{text-align:right;min-width:150px}
+.calc{font-weight:800;color:var(--accent)}
+.small{color:var(--text-muted);font-size:.9rem}
+.colcfg{display:grid;grid-template-columns:2fr 1fr 1.4fr auto;gap:8px;margin-bottom:8px;align-items:end}
+.danger{background:#7f1d1d;color:#fff;border:0;border-radius:9px;padding:10px 14px}
+.printhead{display:none}
+@media(max-width:640px){.colcfg{grid-template-columns:1fr 1fr}}
+@media print{
+ body{background:#fff;color:#000}
+ .site-header,.site-footer,.noprint{display:none!important}
+ .panel{border:0;padding:0;background:#fff}
+ .printhead{display:block;text-align:center;margin-bottom:12px;color:#000}
+ .tblwrap{overflow:visible;border:0}
+ table{min-width:0;background:#fff;color:#000;font-size:12px}
+ th,td{border:1px solid #333;color:#000}
+ th{background:#eee}
+ td input{border:0;background:transparent;color:#000;padding:2px;min-width:0}
+ .calc{color:#000}
+ .delcol{display:none}
+}
+</style>
+</head>
+<body>
+<header class="site-header noprint"><div class="container nav-bar">
+<a href="../../" class="brand"><img src="../../logo.png" alt="شعار adomax" class="brand-logo" width="40" height="40" /><span>adomax</span></a>
+<nav class="nav-links" aria-label="التنقل الرئيسي"><a href="../../#apps">التطبيقات</a><a href="../../about/">من نحن</a><a href="../../privacy/">سياسة الخصوصية</a><a href="../../contact/">تواصل</a></nav>
+</div></header>
+
+<main class="wrap">
+<section style="padding:34px 0 6px" class="noprint">
+<h1>رصد درجات الطلاب للمعلمين</h1>
+<p class="hero-subtitle">اكتب الأسماء مرة واحدة والدرجات، والأداة تحسب أعمال السنة والمجموع والنسبة والتقدير لوحدها. كل حاجة قابلة للتعديل حسب مدرستك، والبيانات بتتحفظ على جهازك بس ومش بتتبعت لأي مكان.</p>
+</section>
+
+<div class="printhead"><h2 id="ph-school"></h2><p id="ph-meta"></p></div>
+
+<section class="panel noprint">
+<h2>بيانات السجل</h2>
+<div class="grid">
+<div><label>المرحلة</label><select id="stage">
+<option value="primary">ابتدائي (أعمال سنة 40 + امتحان 60)</option>
+<option value="prep">إعدادي / ثانوي نقل (أعمال سنة 70 + امتحان 30)</option>
+<option value="custom">مخصص (عدّل الخانات بنفسك)</option>
+</select></div>
+<div><label>اسم المدرسة</label><input id="m-school" placeholder="مثال: مدرسة الشهيد..."></div>
+<div><label>المادة</label><input id="m-subject" placeholder="مثال: رياضيات"></div>
+<div><label>الفصل</label><input id="m-class" placeholder="مثال: 5/2"></div>
+<div><label>اسم المعلم</label><input id="m-teacher"></div>
+<div><label>الفصل الدراسي</label><input id="m-term" placeholder="الأول 2026 ـ 2027"></div>
+<div><label>عدد أسابيع التقييم</label><input id="m-weeks" type="number" min="1" max="40" value="14"></div>
+<div><label>درجة التقييم الأسبوعي الواحد من</label><input id="m-weekmax" type="number" min="1" value="10"></div>
+</div>
+<p class="small">تغيير المرحلة بيبدّل الخانات للافتراضي بتاعها وبيفضّي الدرجات، فاختارها قبل ما تبدأ الرصد. التقييم الأسبوعي بيتحسب من متوسط درجات الأسابيع اللي كتبتها.</p>
+</section>
+
+<section class="panel noprint">
+<h2>خانات الدرجات (قابلة للتعديل)</h2>
+<div id="cols"></div>
+<div class="row"><button class="btn btn-secondary btn-sm" id="add-col">+ خانة جديدة</button></div>
+</section>
+
+<section class="panel noprint">
+<h2>أسماء الطلاب</h2>
+<div class="grid">
+<div><label>اسم طالب واحد</label><input id="one-name" placeholder="اكتب الاسم واضغط إضافة"></div>
+<div><label>أو الصق قائمة أسماء (كل اسم في سطر)</label><textarea id="paste-names" placeholder="أحمد محمد&#10;سارة علي&#10;..."></textarea></div>
+</div>
+<div class="row">
+<button class="btn btn-primary btn-sm" id="add-one">إضافة طالب</button>
+<button class="btn btn-secondary btn-sm" id="add-paste">إضافة القائمة</button>
+</div>
+</section>
+
+<section class="panel noprint">
+<h2>تصوير ورقة الدرجات</h2>
+<p class="small">صوّر الورقة وارفع الصورة، والأداة هتحاول تقرأ الأسماء والأرقام وتملى الجدول. القراءة العربية مش دقيقة دايمًا، فراجع كل درجة قبل ما تعتمدها. الصورة بتتقرأ على جهازك ومش بتترفع لأي سيرفر.</p>
+<div class="row">
+<input type="file" id="ocr-file" accept="image/*" capture="environment" style="max-width:340px">
+<span id="ocr-status" class="small"></span>
+</div>
+<textarea id="ocr-text" placeholder="النص اللي اتقرأ من الصورة هيظهر هنا للمراجعة" hidden></textarea>
+</section>
+
+<section class="panel">
+<h2 class="noprint">سجل الدرجات</h2>
+<div class="tblwrap"><table id="tbl"></table></div>
+<div class="row noprint">
+<button class="btn btn-primary btn-sm" onclick="window.print()">طباعة السجل</button>
+<button class="btn btn-secondary btn-sm" id="csv">تنزيل إكسل (CSV)</button>
+<button class="btn btn-secondary btn-sm" id="weekly-toggle">إظهار/إخفاء الأسابيع</button>
+<button class="danger" id="reset">مسح كل البيانات</button>
+</div>
+<p class="small noprint" id="summary"></p>
+</section>
+
+<section class="panel noprint">
+<h2>إزاي تستخدمها؟</h2>
+<ol>
+<li>اختار المرحلة، وعدّل الخانات والدرجات لو مدرستك مختلفة.</li>
+<li>الصق أسماء الفصل مرة واحدة.</li>
+<li>اكتب الدرجات، والمجموع والنسبة والتقدير بيتحسبوا لوحدهم.</li>
+<li>اطبع السجل أو نزّله إكسل. شغلك بيتحفظ على جهازك وبيفضل موجود لما ترجع.</li>
+</ol>
+</section>
+</main>
+
+<footer class="site-footer noprint"><div class="container">
+<p class="footer-brand">adomax — مكتبة التطبيقات والأدوات المجانية</p>
+<nav class="footer-links"><a href="../../">الرئيسية</a><a href="../../privacy/">سياسة الخصوصية</a><a href="../../contact/">تواصل</a></nav>
+<p class="footer-copy">© 2026 adomax</p>
+</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const PRESETS={
+ primary:[["التقييم الأسبوعي",10,"weekly"],["الاختبار الشهري",15,"year"],["الواجب المنزلي",5,"year"],["كراسة الحصة",5,"year"],["المواظبة والسلوك",5,"year"],["امتحان الفصل",60,"exam"]],
+ prep:[["التقييم الأسبوعي",20,"weekly"],["اختبار الشهر الأول",15,"year"],["اختبار الشهر الثاني",15,"year"],["كراسة الواجب والحصة",10,"year"],["المواظبة والسلوك",10,"year"],["امتحان الفصل",30,"exam"]]
+};
+let uid=1;
+const mkCols=p=>p.map(c=>({id:"c"+(uid++),name:c[0],max:c[1],kind:c[2]}));
+let S=load()||{stage:"primary",meta:{school:"",subject:"",className:"",teacher:"",term:""},weeks:14,weekMax:10,cols:mkCols(PRESETS.primary),students:[],showWeekly:false};
+function load(){try{const s=JSON.parse(localStorage.getItem("adomax-teacher-grades"));if(s&&s.cols)return s}catch(e){}return null}
+function save(){localStorage.setItem("adomax-teacher-grades",JSON.stringify(S))}
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const fmt=n=>Math.round(n*100)/100;
+function weeklyScore(st,col){
+ const vals=(st.weekly||[]).filter(v=>v!==""&&v!=null).map(num);
+ if(!vals.length)return 0;
+ const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+ return Math.min(col.max,avg/(S.weekMax||10)*col.max);
+}
+function calc(st){
+ let year=0,exam=0,max=0;
+ S.cols.forEach(c=>{max+=num(c.max);const v=c.kind==="weekly"?weeklyScore(st,c):num(st.scores[c.id]);if(c.kind==="exam")exam+=v;else year+=v});
+ const total=year+exam,pct=max?total/max*100:0;
+ const grade=pct>=85?"ممتاز":pct>=75?"جيد جدًا":pct>=65?"جيد":pct>=50?"مقبول":"ضعيف";
+ return{year,exam,total,max,pct,grade};
+}
+function renderMeta(){
+ $("stage").value=S.stage;$("m-school").value=S.meta.school;$("m-subject").value=S.meta.subject;
+ $("m-class").value=S.meta.className;$("m-teacher").value=S.meta.teacher;$("m-term").value=S.meta.term;
+ $("m-weeks").value=S.weeks;$("m-weekmax").value=S.weekMax;
+ $("ph-school").textContent=S.meta.school||"سجل درجات الطلاب";
+ $("ph-meta").textContent=[S.meta.subject&&("المادة: "+S.meta.subject),S.meta.className&&("الفصل: "+S.meta.className),S.meta.teacher&&("المعلم: "+S.meta.teacher),S.meta.term&&("الفصل الدراسي: "+S.meta.term)].filter(Boolean).join(" | ");
+}
+function renderCols(){
+ $("cols").innerHTML=S.cols.map((c,i)=>`<div class="colcfg">
+ <div><label>اسم الخانة</label><input data-col="${i}" data-f="name" value="${esc(c.name)}"></div>
+ <div><label>الدرجة من</label><input data-col="${i}" data-f="max" type="number" min="0" value="${c.max}"></div>
+ <div><label>النوع</label><select data-col="${i}" data-f="kind">
+  <option value="year" ${c.kind==="year"?"selected":""}>أعمال سنة</option>
+  <option value="weekly" ${c.kind==="weekly"?"selected":""}>تقييم أسبوعي (من الأسابيع)</option>
+  <option value="exam" ${c.kind==="exam"?"selected":""}>امتحان الفصل</option></select></div>
+ <button class="danger" data-delcol="${i}">حذف</button></div>`).join("");
+ document.querySelectorAll("[data-col]").forEach(el=>el.oninput=()=>{const c=S.cols[+el.dataset.col];c[el.dataset.f]=el.dataset.f==="max"?num(el.value):el.value;save();renderTable()});
+ document.querySelectorAll("[data-delcol]").forEach(b=>b.onclick=()=>{if(confirm("حذف الخانة دي ودرجاتها؟")){S.cols.splice(+b.dataset.delcol,1);save();renderAll()}});
+}
+function esc(s){return String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
+function renderTable(){
+ const wk=S.showWeekly?Array.from({length:S.weeks},(_,i)=>`<th>أسبوع ${i+1}<br><span class="small">من ${S.weekMax}</span></th>`).join(""):"";
+ let h=`<tr><th>م</th><th>اسم الطالب</th>${wk}${S.cols.map(c=>`<th>${esc(c.name)}<br><span class="small">من ${c.max}</span></th>`).join("")}<th>أعمال السنة</th><th>المجموع الكلي</th><th>النسبة</th><th>التقدير</th><th class="delcol noprint"></th></tr>`;
+ if(!S.students.length)h+=`<tr><td colspan="20">لسه مفيش طلاب. ضيف الأسماء من فوق.</td></tr>`;
+ S.students.forEach((st,i)=>{
+  const r=calc(st);
+  const wkCells=S.showWeekly?Array.from({length:S.weeks},(_,w)=>`<td><input type="number" min="0" data-wk="${i}:${w}" value="${st.weekly?.[w]??""}"></td>`).join(""):"";
+  const cells=S.cols.map(c=>c.kind==="weekly"
+    ?`<td class="calc" title="متوسط الأسابيع">${fmt(weeklyScore(st,c))}</td>`
+    :`<td><input type="number" min="0" max="${c.max}" data-score="${i}:${c.id}" value="${st.scores[c.id]??""}"></td>`).join("");
+  h+=`<tr><td>${i+1}</td><td class="name"><input data-name="${i}" value="${esc(st.name)}"></td>${wkCells}${cells}
+  <td class="calc">${fmt(r.year)}</td><td class="calc">${fmt(r.total)} / ${fmt(r.max)}</td><td class="calc">${fmt(r.pct)}%</td><td class="calc">${r.grade}</td>
+  <td class="delcol noprint"><button class="danger" data-delst="${i}">حذف</button></td></tr>`;
+ });
+ $("tbl").innerHTML=h;
+ document.querySelectorAll("[data-name]").forEach(el=>el.oninput=()=>{S.students[+el.dataset.name].name=el.value;save()});
+ document.querySelectorAll("[data-score]").forEach(el=>el.oninput=()=>{const[i,id]=el.dataset.score.split(":");S.students[+i].scores[id]=el.value;save();refreshCalcs()});
+ document.querySelectorAll("[data-wk]").forEach(el=>el.oninput=()=>{const[i,w]=el.dataset.wk.split(":");S.students[+i].weekly=S.students[+i].weekly||[];S.students[+i].weekly[+w]=el.value;save();refreshCalcs()});
+ document.querySelectorAll("[data-delst]").forEach(b=>b.onclick=()=>{if(confirm("حذف الطالب ده؟")){S.students.splice(+b.dataset.delst,1);save();renderTable()}});
+ summary();
+}
+function refreshCalcs(){const a=document.activeElement;renderTable();if(a&&a.dataset){const k=a.dataset.score?"score":a.dataset.wk?"wk":null;if(k){const el=document.querySelector(`[data-${k}="${a.dataset[k]}"]`);if(el){el.focus();el.setSelectionRange?.(el.value.length,el.value.length)}}}}
+function summary(){
+ if(!S.students.length){$("summary").textContent="";return}
+ const avg=S.students.reduce((a,st)=>a+calc(st).pct,0)/S.students.length;
+ $("summary").textContent=`عدد الطلاب: ${S.students.length} — متوسط النسبة: ${fmt(avg)}%`;
+}
+function renderAll(){renderMeta();renderCols();renderTable()}
+$("stage").onchange=e=>{
+ const v=e.target.value;
+ if(v!=="custom"&&PRESETS[v]){if(S.students.some(s=>Object.keys(s.scores).length)&&!confirm("تغيير المرحلة هيبدّل الخانات ويفضّي الدرجات. تكمل؟")){e.target.value=S.stage;return}
+ S.cols=mkCols(PRESETS[v]);S.students.forEach(s=>s.scores={});}
+ S.stage=v;save();renderAll();
+};
+[["m-school","school"],["m-subject","subject"],["m-class","className"],["m-teacher","teacher"],["m-term","term"]].forEach(([id,k])=>$(id).oninput=e=>{S.meta[k]=e.target.value;save();renderMeta()});
+$("m-weeks").oninput=e=>{S.weeks=Math.max(1,Math.min(40,num(e.target.value)||14));save();renderTable()};
+$("m-weekmax").oninput=e=>{S.weekMax=Math.max(1,num(e.target.value)||10);save();renderTable()};
+$("add-col").onclick=()=>{S.cols.push({id:"c"+(uid++),name:"خانة جديدة",max:10,kind:"year"});S.stage="custom";save();renderAll()};
+function addStudents(names){names.map(n=>n.trim()).filter(Boolean).forEach(n=>S.students.push({name:n,scores:{},weekly:[]}));save();renderTable()}
+$("add-one").onclick=()=>{addStudents([$("one-name").value]);$("one-name").value=""};
+$("one-name").onkeydown=e=>{if(e.key==="Enter")$("add-one").click()};
+$("add-paste").onclick=()=>{addStudents($("paste-names").value.split(/\n|،|,/));$("paste-names").value=""};
+$("weekly-toggle").onclick=()=>{S.showWeekly=!S.showWeekly;save();renderTable()};
+$("reset").onclick=()=>{if(confirm("مسح كل البيانات والبدء من جديد؟")){localStorage.removeItem("adomax-teacher-grades");location.reload()}};
+$("csv").onclick=()=>{
+ const head=["م","اسم الطالب",...S.cols.map(c=>`${c.name} (من ${c.max})`),"أعمال السنة","المجموع الكلي","النسبة %","التقدير"];
+ const rows=S.students.map((st,i)=>{const r=calc(st);return[i+1,st.name,...S.cols.map(c=>c.kind==="weekly"?fmt(weeklyScore(st,c)):st.scores[c.id]??""),fmt(r.year),fmt(r.total),fmt(r.pct),r.grade]});
+ const csv="\ufeff"+[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ a.download="سجل-الدرجات.csv";a.click();URL.revokeObjectURL(a.href);
+};
+// OCR (اختياري، للمراجعة)
+$("ocr-file").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ $("ocr-status").textContent="جاري قراءة الصورة... ممكن تاخد وقت أول مرة.";
+ try{
+  if(!window.Tesseract)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  const {data}=await Tesseract.recognize(file,"ara+eng",{logger:m=>{if(m.status==="recognizing text")$("ocr-status").textContent="جاري القراءة "+Math.round(m.progress*100)+"%"}});
+  $("ocr-text").hidden=false;$("ocr-text").value=data.text;
+  const fillCols=S.cols.filter(c=>c.kind!=="weekly");
+  let filled=0;
+  data.text.split("\n").forEach(line=>{
+   const nums=(line.match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(",","."));
+   const name=line.replace(/[\d.,|]/g," ").replace(/\s+/g," ").trim();
+   if(!nums.length||name.length<3)return;
+   let st=S.students.find(s=>s.name&&name.includes(s.name.split(" ")[0]));
+   if(!st){st={name,scores:{},weekly:[]};S.students.push(st)}
+   nums.slice(0,fillCols.length).forEach((n,i)=>st.scores[fillCols[i].id]=n);
+   filled++;
+  });
+  save();renderTable();
+  $("ocr-status").textContent=filled?`اتملى ${filled} سطر من الصورة. راجع كل درجة قبل الاعتماد.`:"معرفناش نقرأ درجات واضحة من الصورة. جرّب صورة أوضح وإضاءة أحسن.";
+ }catch(err){$("ocr-status").textContent="القراءة منفعتش. اتأكد من النت وجرّب تاني، أو اكتب الدرجات يدويًا."}
+};
+renderAll();
+</script>
+</body>
+</html>

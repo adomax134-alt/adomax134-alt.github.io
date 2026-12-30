@@ -64,7 +64,14 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
  #printArea th{background:#ddd!important;color:#000;position:static}
  #printArea td.name,#printArea th.name{position:static;background:#fff}
  .phead{text-align:center;margin-bottom:12px}.phead h2{margin:2px}
- .sign{display:flex;justify-content:space-between;margin-top:28px}
+ .sign{display:flex;justify-content:space-between;margin-top:10px;font-weight:bold}
+ .offhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+ .offtitle{text-align:center;font-size:20px;font-weight:bold;margin:4px 0 8px}
+ #printArea th{background:#fffbe6!important}
+ #printArea th.name{background:#fff3b0!important;font-size:16px}
+ #printArea td{height:19px;padding:2px 4px}
+ #printArea .grp{background:#eef6ee!important;color:#b42318}
+ .pagebreak{page-break-after:always}
 }
 </style>
 </head>
@@ -87,6 +94,7 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
 
 <section class="card"><h2>بيانات المدرسة والمعلم</h2>
 <div class="grid">
+<div><label>إدارة تعليمية</label><input id="admin" placeholder="إدارة ... التعليمية"></div>
 <div><label>اسم المدرسة</label><input id="school" placeholder="مدرسة الشهيد مقدم احمد حسين الرسمية للغات"></div>
 <div><label>اسم المعلم (يظهر في سجل التعديلات)</label><input id="teacher" placeholder="اسم المعلم"></div>
 <div><label>العام الدراسي</label><input id="year" placeholder="2026 / 2027"></div>
@@ -174,7 +182,8 @@ footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
 <div><label>نتيجة طالب</label><select id="reportStudent"></select></div>
 </div>
 <p class="row">
-<button id="printClass">طباعة كشف الفصل</button>
+<button id="printClass">طباعة سجل رصد درجات فصل</button>
+<button id="printWeeks">طباعة سجل الأسابيع</button>
 <button id="printStudent">طباعة نتيجة الطالب</button>
 <button id="printReview">كشف مراجعة المجاميع</button>
 <button class="secondary" id="exportExcel">تصدير Excel</button>
@@ -229,7 +238,7 @@ function templateItems(kind){
   {id:uid(),name:"امتحان الفصل الدراسي",max:30,type:"exam"}];
  return[{id:uid(),name:"أعمال السنة",max:40,type:"year"},{id:uid(),name:"امتحان الفصل الدراسي",max:60,type:"exam"}];
 }
-let state=load()||{school:"",teacher:"",year:"",term:"الأول",classes:[],currentId:null,audit:[],pinHash:""};
+let state=load()||{school:"",admin:"",teacher:"",year:"",term:"الأول",classes:[],currentId:null,audit:[],pinHash:""};
 let showWeeks=false;
 function load(){try{return JSON.parse(localStorage.getItem("smartTeacherV1"))}catch(e){return null}}
 function save(){localStorage.setItem("smartTeacherV1",JSON.stringify(state))}
@@ -268,7 +277,7 @@ function sortedStudents(cls){
  return arr;
 }
 function render(){
- $("school").value=state.school;$("teacher").value=state.teacher;$("year").value=state.year;$("term").value=state.term;
+ $("school").value=state.school;$("admin").value=state.admin||"";$("teacher").value=state.teacher;$("year").value=state.year;$("term").value=state.term;
  const sel=$("classSelect");sel.innerHTML=state.classes.map(c=>`<option value="${c.id}">${esc(c.grade)} - ${esc(c.className)} - ${esc(c.subject)}</option>`).join("")||'<option value="">لا توجد فصول بعد</option>';
  const cls=cur();if(cls){state.currentId=cls.id;sel.value=cls.id}
  renderStats();renderBook();renderStudents();renderItems();renderReports();renderAudit();save();
@@ -422,27 +431,57 @@ function renderAudit(){
  $("auditTable").innerHTML=`<tr><th>الوقت</th><th>بواسطة</th><th>الإجراء</th><th class="name">التفاصيل</th></tr>`+
   (state.audit.map(a=>`<tr><td>${esc(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td class="name">${esc(a.detail)}</td></tr>`).join("")||'<tr><td colspan="4">لا توجد تعديلات بعد</td></tr>');
 }
-function printHTML(title,inner){
+function officialHead(title){
  const cls=cur();
- $("printArea").innerHTML=`<div class="phead"><h2>${esc(state.school||"المدرسة")}</h2><div>${esc(title)}</div>
- <div>${cls?`${esc(cls.grade)} - فصل ${esc(cls.className)} - مادة ${esc(cls.subject)}`:""} · العام الدراسي ${esc(state.year)} · الفصل الدراسي ${esc(state.term)}</div></div>
- ${inner}<div class="sign"><span>معلم المادة: ${esc(state.teacher)}</span><span>التوقيع: ....................</span><span>مدير المدرسة: ....................</span></div>`;
+ return `<div class="offhead"><span>إدارة ${esc(state.admin||"................")} التعليمية</span><span>مدرسة ${esc(state.school||"................")}</span></div>
+ <div class="offtitle">${esc(title)}</div>
+ <div style="text-align:center;margin-bottom:6px">${cls?`${esc(cls.grade)} - فصل ${esc(cls.className)} - مادة ${esc(cls.subject)}`:""} · العام الدراسي ${esc(state.year)} · الفصل الدراسي ${esc(state.term)}</div>`;
+}
+function officialFoot(){
+ return `<div class="sign"><span>معلم المادة</span><span>موجه المادة</span><span>مدير المدرسة</span></div>`;
+}
+function printHTML(title,inner,portrait){
+ $("printArea").innerHTML=officialHead(title)+inner+officialFoot();
  let st=$("pageStyle");if(!st){st=document.createElement("style");st.id="pageStyle";document.head.appendChild(st)}
- st.textContent=`@media print{@page{size:${$("paper").value} landscape;margin:10mm}}`;
+ st.textContent=`@media print{@page{size:${$("paper").value} ${portrait?"portrait":"landscape"};margin:10mm}}`;
  window.print();
+}
+function padRows(cols,count){
+ let h="";for(let i=count;i<50;i++)h+=`<tr><td>${i+1}</td><td class="name"></td>${"<td></td>".repeat(cols)}</tr>`;
+ return h;
 }
 function classTableHTML(review){
  const cls=cur();const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
- let h=`<table><tr><th>م</th><th>رقم الجلوس</th><th class="name">اسم الطالب</th>`;
- cls.items.forEach(it=>h+=`<th>${esc(it.name)} (${it.max})</th>`);
+ let h=`<table><tr><th>م</th><th class="name">الاســــم</th>`;
+ cls.items.forEach(it=>h+=`<th>${esc(it.name)}</th>`);
  h+=`<th>أعمال السنة</th><th>المجموع</th><th>النسبة</th><th>التقدير</th><th>الترتيب</th>${review?"<th>مراجعة الجمع</th>":""}</tr>`;
- sortedStudents(cls).forEach((s,i)=>{
+ h+=`<tr><th></th><th class="name"></th>${cls.items.map(it=>`<th>${it.max}</th>`).join("")}<th></th><th>${cls.items.reduce((a,i)=>a+(+i.max||0),0)}</th><th>100%</th><th></th><th></th>${review?"<th></th>":""}</tr>`;
+ const list=sortedStudents(cls);
+ list.forEach((s,i)=>{
   const t=totals(cls,s);
-  h+=`<tr><td>${i+1}</td><td>${esc(s.seat||"")}</td><td class="name">${esc(s.name)}</td>`;
+  h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>`;
   cls.items.forEach(it=>{const v=itemScore(cls,s,it);h+=`<td>${v==null?"":fmt(v)}</td>`});
-  h+=`<td>${fmt(t.year)}</td><td>${fmt(t.total)}/${t.max}</td><td>${fmt(t.pct)}%</td><td>${t.grade}</td><td>${ranks[s.id]}</td>${review?`<td>${t.missing?`ناقص ${t.missing}`:"✓"}</td>`:""}</tr>`;
+  h+=`<td>${fmt(t.year)}</td><td>${fmt(t.total)}</td><td>${fmt(t.pct)}%</td><td>${t.grade}</td><td>${ranks[s.id]}</td>${review?`<td>${t.missing?`ناقص ${t.missing}`:"✓"}</td>`:""}</tr>`;
  });
+ h+=padRows(cls.items.length+5+(review?1:0),list.length);
  return h+"</table>";
+}
+function weeksSheetsHTML(){
+ const cls=cur();const list=sortedStudents(cls);let out="";
+ for(let start=0;start<cls.weeks;start+=4){
+  const weeks=[];for(let w=start;w<Math.min(start+4,cls.weeks);w++)weeks.push(w);
+  let h=`<table><tr><th rowspan="2">م</th><th class="name" rowspan="2">الاســــم</th>${weeks.map(w=>`<th class="grp">الأسبوع ${w+1}</th>`).join("")}<th rowspan="2">متوسط الأسابيع</th></tr>`;
+  h+=`<tr>${weeks.map(()=>`<th>من ${cls.weekMax}</th>`).join("")}</tr>`;
+  list.forEach((s,i)=>{
+   const vals=(s.weekly||[]).map(num).filter(v=>v!=null);
+   const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+   h+=`<tr><td>${i+1}</td><td class="name">${esc(s.name)}</td>${weeks.map(w=>`<td>${s.weekly&&s.weekly[w]!=null?fmt(s.weekly[w]):""}</td>`).join("")}<td>${avg==null?"":fmt(avg)}</td></tr>`;
+  });
+  h+=padRows(weeks.length+1,list.length)+"</table>";
+  out+=officialHead("سجل رصد درجات فصل")+h+officialFoot();
+  if(start+4<cls.weeks)out+='<div class="pagebreak"></div>';
+ }
+ return out;
 }
 function rowsData(){
  const cls=cur();const ranks={};ranked(cls).forEach(x=>ranks[x.s.id]=x.rank);
@@ -455,7 +494,7 @@ function download(name,content,type){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 /* events */
-["school","teacher","year","term"].forEach(id=>$(id).addEventListener("change",()=>{state[id]=$(id).value;save()}));
+["school","admin","teacher","year","term"].forEach(id=>$(id).addEventListener("change",()=>{state[id]=$(id).value;save()}));
 $("classSelect").onchange=e=>{state.currentId=e.target.value;render()};
 $("addClass").onclick=()=>{
  const grade=$("newGrade").value.trim(),className=$("newClass").value.trim(),subject=$("newSubject").value.trim();
@@ -511,8 +550,9 @@ document.querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
  cls.items=templateItems(b.dataset.template);cls.students.forEach(s=>{s.grades={};s.weekly=Array(cls.weeks).fill(null)});
  audit("تطبيق قالب درجات",b.dataset.template);render();
 });
-$("printClass").onclick=()=>{if(cur())printHTML("كشف رصد درجات",classTableHTML(false))};
-$("printReview").onclick=()=>{if(cur())printHTML("كشف مراجعة ومطابقة المجاميع",classTableHTML(true))};
+$("printClass").onclick=()=>{if(cur())printHTML("سجل رصد درجات فصل",classTableHTML(false),true)};
+$("printWeeks").onclick=()=>{if(!cur())return;$("printArea").innerHTML=weeksSheetsHTML();let st=$("pageStyle");if(!st){st=document.createElement("style");st.id="pageStyle";document.head.appendChild(st)}st.textContent=`@media print{@page{size:${$("paper").value} portrait;margin:10mm}}`;window.print()};
+$("printReview").onclick=()=>{if(cur())printHTML("سجل رصد درجات فصل - مراجعة المجاميع",classTableHTML(true),true)};
 $("printStudent").onclick=()=>{
  const cls=cur();if(!cls)return;const s=cls.students.find(x=>x.id===$("reportStudent").value);if(!s){msg("اختر طالبًا",true);return}
  const t=totals(cls,s);const rank=ranked(cls).find(x=>x.s.id===s.id).rank;

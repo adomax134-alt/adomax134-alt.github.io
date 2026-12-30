@@ -3,193 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>محوّل صوت PES 2013 | adomax</title>
-<meta name="description" content="حوّل ملفات صوت التعليق dt00_e.img وdt05_e.img بتاعة PES 2013 لمقاطع WAV جاهزة للتشغيل مع PES 2019.">
+<title>تعليق حماسي PES 2019 | adomax</title>
+<meta name="description" content="تعليق عربي حماسي مولّد بأسماء اللاعبين يشتغل جنب لعبة PES 2019 على الكمبيوتر أو الموبايل.">
 <style>
 body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:24px;line-height:1.8}
 main{max-width:640px;margin:auto}
 h1{font-size:26px}
 .card{background:#1e293b;border-radius:16px;padding:20px;margin:16px 0}
-button{background:#22c55e;color:#052e16;border:0;border-radius:12px;padding:14px 22px;font-size:18px;font-weight:700;cursor:pointer;width:100%}
-button:disabled{opacity:.5;cursor:wait}
-input{width:100%;padding:12px;background:#0f172a;border:1px dashed #475569;border-radius:12px;color:#e2e8f0;box-sizing:border-box}
-#status{white-space:pre-line;margin-top:12px}
+button{background:#22c55e;color:#052e16;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:700;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.grid button{background:#334155;color:#e2e8f0}
+.grid button.goal{background:#dc2626;color:#fff}
+select,input{width:100%;padding:12px;background:#0f172a;border:1px solid #475569;border-radius:12px;color:#e2e8f0;box-sizing:border-box;margin:6px 0}
+#now{font-size:20px;min-height:36px;text-align:center}
 .note{color:#fbbf24}
 a{color:#38bdf8}
 </style>
 </head>
 <body>
 <main>
-<h1>🎧 محوّل صوت PES 2013</h1>
-<p>حط ملفات التعليق اللي معاك، والأداة هتحوّلها لمقاطع صوت جاهزة للتشغيل مع PES 2019. بس كده.</p>
+<h1>🎙️ تعليق حماسي PES 2019</h1>
+<p>تعليق عربي حماسي بأسماء اللاعبين، يشتغل جنب اللعبة على الكمبيوتر أو الموبايل، من غير ما نلمس ملفات اللعبة.</p>
+<p class="note">تنبيه صريح: الصوت ده مولّد بالذكاء الاصطناعي بأسلوب حماسي، ومش صوت أي معلق حقيقي ومش تقليد لصوت حد.</p>
 
 <div class="card">
-<p><b>1)</b> اختار الملفين: <b>dt00_e.img</b> و<b>dt05_e.img</b></p>
-<input type="file" id="files" accept=".img,.afs,.adx" multiple>
-<p><b>2)</b> اضغط الزر، واستنى لما ينزّل ملف ZIP فيه المقاطع.</p>
-<button id="go">حوّل ونزّل</button>
-<div id="status"></div>
+<p><b>1) اختار اللاعب</b></p>
+<select id="player"></select>
+<input id="custom" placeholder="أو اكتب اسم لاعب تاني">
 </div>
 
 <div class="card">
-<h2>النتيجة بتشتغل إزاي؟</h2>
+<p><b>2) اضغط الحدث والتعليق هيشتغل</b></p>
+<div class="grid" id="events"></div>
+<p id="now">اختار لاعب واضغط أي حدث...</p>
+<button id="auto" style="width:100%">▶ شغّل التعليق التلقائي مع اللعبة</button>
+</div>
+
+<div class="card">
+<h2>بيشتغل إزاي؟</h2>
 <ol>
-<li>فك ضغط ملف ZIP اللي نزل، هتلاقي مقاطع WAV وملف شرح.</li>
-<li>في PES 2019 اخفض صوت المعلق الأصلي من إعدادات الصوت، وسيب صوت الجماهير.</li>
-<li>شغّل مقاطع التعليق من أي مشغّل صوت على الكمبيوتر وانت بتلعب.</li>
+<li>افتح الصفحة دي على الموبايل أو في نافذة على الكمبيوتر.</li>
+<li>في اللعبة اخفض صوت المعلق الأصلي من إعدادات الصوت، وسيب صوت الجماهير.</li>
+<li>ابدأ الماتش واضغط زرار الحدث، أو شغّل التعليق التلقائي.</li>
 </ol>
-<p class="note">بصراحة: تركيب الصوت جوه PES 2019 نفسها مش ممكن من المتصفح، لأن اللعبة بتستخدم ملفات CPK بصيغة وترتيب داخلي مختلف تمامًا عن ملفات 2013، وبناء ملف CPK متوافق محتاج ملف التعليق الأصلي بتاع 2019 وأدوات كمبيوتر خاصة. فالبديل الأقرب هو المقاطع المحوّلة دي تشتغل جنب اللعبة. ومتحطش ملفات ZIP أو WAV جوه مجلد اللعبة، مش هتشتغل من هناك.</p>
-<p>ملفاتك بتفضل على جهازك ومش بتترفع على أي سيرفر؛ التحويل بيحصل في متصفحك. الملفات الكبيرة ممكن تاخد وقت وتطلع ZIP كبير.</p>
+<p>نطق الأسماء بيعتمد على الصوت العربي الموجود على جهازك؛ لو مفيش صوت عربي جرّب متصفح تاني.</p>
 <p><a href="../../">← رجوع لموقع adomax</a></p>
 </div>
 </main>
 <script>
-function encodeWAV(buf){
- let ch=Math.min(2,buf.numberOfChannels),len=buf.length,bytes=44+len*ch*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
- let ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
- ws(0,'RIFF');v.setUint32(4,bytes-8,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);
- v.setUint16(22,ch,true);v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*ch*2,true);
- v.setUint16(32,ch*2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,len*ch*2,true);
- let chans=[];for(let c=0;c<ch;c++)chans.push(buf.getChannelData(c));
- let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){let x=Math.max(-1,Math.min(1,chans[c][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
- return new Blob([ab],{type:'audio/wav'});
-}
-// فك CRI ADX (صيغة باتشات PES) في المتصفح
-function decodeADX(ab){
- let v=new DataView(ab),u=new Uint8Array(ab);
- if(ab.byteLength<20||v.getUint16(0)!=0x8000)throw new Error('مش ملف ADX سليم');
- let enc=u[4],block=u[5],bits=u[6],ch=u[7],rate=v.getUint32(8),total=v.getUint32(12),cut=v.getUint16(16)||500,flags=u[19];
- if(flags&8)throw new Error('ملف ADX مشفر، مش بنقدر نفكه هنا');
- if(bits!=4||ch<1||ch>2||block<3||!rate||!total)throw new Error('ADX بصيغة غير مدعومة');
- if(enc!=2&&enc!=3&&enc!=4)throw new Error('نوع ترميز ADX غير مدعوم ('+enc+')');
- let a=Math.SQRT2-Math.cos(2*Math.PI*cut/rate),b=Math.SQRT2-1,c=(a-Math.sqrt((a+b)*(a-b)))/b;
- let coef=[c*2,-(c*c)];
- let preset=[[0,0],[0x0f00/4096,0],[0x1cc0/4096,-0x0d00/4096],[0x1880/4096,-0x0dc0/4096]];
- let perBlock=(block-2)*2,start=v.getUint16(2)+4;
- let data=[];for(let i=0;i<ch;i++)data.push(new Float32Array(total));
- let hist=[];for(let i=0;i<ch;i++)hist.push([0,0]);
- let frames=Math.ceil(total/perBlock);
- for(let f=0;f<frames;f++)for(let chan=0;chan<ch;chan++){
-  let off=start+(f*ch+chan)*block;if(off+2>ab.byteLength)break;
-  let raw=v.getUint16(off),scale,cf=coef;
-  if(enc==2){cf=preset[(raw>>13)&3];scale=(raw&0x1fff)+1}
-  else if(enc==4){scale=Math.pow(2,12-(raw>>8))}
-  else scale=(raw&0x1fff)+1;
-  for(let i=0;i<perBlock;i++){
-   let idx=f*perBlock+i;if(idx>=total)break;
-   let byte=u[off+2+(i>>1)];if(byte===undefined)break;
-   let nib=(i&1)?(byte&15):(byte>>4);if(nib>=8)nib-=16;
-   let s=nib*scale+cf[0]*hist[chan][0]+cf[1]*hist[chan][1];
-   s=Math.max(-32768,Math.min(32767,s));
-   hist[chan][1]=hist[chan][0];hist[chan][0]=s;
-   data[chan][idx]=s/32768;
-  }
- }
- let ctx=new OfflineAudioContext(ch,total,rate),buf=ctx.createBuffer(ch,total,rate);
- for(let i=0;i<ch;i++)buf.copyToChannel(data[i],i);
- return buf;
-}
-// استخراج مقاطع ADX من أرشيف AFS — وده نفس أرشيف ملفات .img بتاعة PES 2013 زي dt00_e.img
-function adxInfo(u,v,off,size){
- // بيرجع مدة المقطع لو ده ADX سليم، وnull لو مش ADX أو مشفر
- if(size<20||off+20>u.length||u[off]!=0x80||u[off+1]!=0)return null;
- let enc=u[off+4],block=u[off+5],bits=u[off+6],ch=u[off+7];
- let rate=v.getUint32(off+8),total=v.getUint32(off+12),flags=u[off+19];
- if(flags&8||bits!=4||ch<1||ch>2||block<3||rate<8000||rate>48000||!total)return null;
- if(enc!=2&&enc!=3&&enc!=4)return null;
- return{duration:total/rate,rate:rate,total:total,block:block,ch:ch,header:v.getUint16(off+2)+4};
-}
-function scanADX(ab){
- // احتياطي: لو الأرشيف مش بادئ بـAFS، ندور على مقاطع ADX جواه على طول
- let v=new DataView(ab),u=new Uint8Array(ab),out=[];
- for(let i=0;i+20<u.length;i++){
-  if(u[i]!=0x80||u[i+1]!=0)continue;
-  let info=adxInfo(u,v,i,u.length-i);if(!info)continue;
-  let perBlock=(info.block-2)*2;
-  let size=info.header+Math.ceil(info.total/perBlock)*info.block*info.ch;
-  if(size<=20||i+size>u.length)continue;
-  out.push({name:'مقطع-'+(out.length+1)+'.adx',buf:ab.slice(i,i+size),duration:info.duration});
-  i+=size-1;
- }
- return out;
-}
-function extractAFS(ab){
- let v=new DataView(ab),u=new Uint8Array(ab),out=[],entries=0;
- if(u.length>8&&String.fromCharCode(u[0],u[1],u[2])=='AFS'){
-  let count=v.getUint32(4,true);
-  if(count>0&&count<100000&&8+count*8<=ab.byteLength){
-   entries=count;
-   for(let i=0;i<count;i++){
-    let off=v.getUint32(8+i*8,true),size=v.getUint32(12+i*8,true);
-    if(off>0&&size>20&&off+size<=ab.byteLength){
-     let info=adxInfo(u,v,off,size);
-     if(info)out.push({name:'مقطع-'+(i+1)+'.adx',buf:ab.slice(off,off+size),duration:info.duration});
-    }
-   }
-  }
- }
- if(!out.length)out=scanADX(ab);
- if(!out.length)throw new Error('ملقيناش مقاطع صوت ADX جوه الملف ده. اتأكد إنه ملف تعليق PES 2013 زي dt00_e.img أو dt05_e.img');
- return{parts:out,entries:entries||out.length};
-}
-
-// ZIP بسيط من غير ضغط
-const crcTable=(()=>{let t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=crcTable[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
-function makeZip(entries){
- let enc=new TextEncoder(),parts=[],central=[],offset=0;
- for(let e of entries){
-  let name=enc.encode(e.name),crc=crc32(e.data),size=e.data.length;
-  let h=new DataView(new ArrayBuffer(30));
-  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
-  h.setUint32(14,crc,true);h.setUint32(18,size,true);h.setUint32(22,size,true);h.setUint16(26,name.length,true);
-  parts.push(new Uint8Array(h.buffer),name,e.data);
-  let c=new DataView(new ArrayBuffer(46));
-  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
-  c.setUint32(16,crc,true);c.setUint32(20,size,true);c.setUint32(24,size,true);c.setUint16(28,name.length,true);
-  c.setUint32(42,offset,true);
-  central.push(new Uint8Array(c.buffer),name);
-  offset+=30+name.length+size;
- }
- let centralSize=central.reduce((a,p)=>a+p.length,0);
- let end=new DataView(new ArrayBuffer(22));
- end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
- end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
- return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
-}
-const readme='مقاطع تعليق محوّلة من ملفات PES 2013\n\nالتشغيل مع PES 2019:\n1) في اللعبة اخفض صوت المعلق الأصلي من إعدادات الصوت وسيب صوت الجماهير.\n2) شغّل مقاطع WAV دي من أي مشغّل صوت على الكمبيوتر وانت بتلعب.\n\nملحوظة: المقاطع دي مش بتتركب جوه اللعبة نفسها، ومتحطهاش في مجلد اللعبة.\n';
-const statusEl=document.getElementById('status');
-document.getElementById('go').onclick=async()=>{
- let files=[...document.getElementById('files').files];
- if(!files.length){statusEl.textContent='اختار dt00_e.img وdt05_e.img الأول.';return}
- let btn=document.getElementById('go');btn.disabled=true;
- try{
-  let entries=[{name:'اقرأني.txt',data:new TextEncoder().encode(readme)}],total=0,failed=0;
-  for(let f of files){
-   statusEl.textContent='بنقرأ '+f.name+' ...';
-   let ab=await f.arrayBuffer();
-   let parts;
-   if(/\.adx$/i.test(f.name))parts=[{name:f.name,buf:ab}];
-   else parts=extractAFS(ab).parts;
-   let base=f.name.replace(/\.[^.]+$/,'');
-   for(let i=0;i<parts.length;i++){
-    try{
-     let wav=encodeWAV(decodeADX(parts[i].buf));
-     entries.push({name:base+'/'+String(i+1).padStart(4,'0')+'.wav',data:new Uint8Array(await wav.arrayBuffer())});
-     total++;
-    }catch(e){failed++}
-    if(i%50==49){statusEl.textContent='بنحوّل '+f.name+': '+(i+1)+' من '+parts.length+' مقطع...';await new Promise(r=>setTimeout(r))}
-   }
-  }
-  if(!total)throw new Error('ملقيناش مقاطع صوت تتحول في الملفات دي.');
-  statusEl.textContent='بنجهز ملف ZIP...';
-  let zip=makeZip(entries);
-  let a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download='pes2013-commentary-wav.zip';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  statusEl.textContent='خلصنا ✅ اتحول '+total+' مقطع ونزل ملف pes2013-commentary-wav.zip'+(failed?'\n('+failed+' مقطع معرفناش نحوّله، غالبًا مشفر)':'')+'\nفك ضغطه وشغّل المقاطع وانت بتلعب، واخفض صوت المعلق الأصلي في اللعبة.';
- }catch(e){statusEl.textContent='حصلت مشكلة: '+e.message}
- btn.disabled=false;
+const players=['محمد صلاح','ليونيل ميسي','كريستيانو رونالدو','كيليان مبابي','نيمار','إيرلينج هالاند','كيفين دي بروين','محمد أبو تريكة','عمر مرموش','تريزيجيه','كريم بنزيما','روبرت ليفاندوفسكي','هاري كين','فينيسيوس جونيور','جود بيلينجهام','لامين يامال','بوكايو ساكا','برونو فرنانديز','سون هيونج مين','لوكا مودريتش','توني كروس','فيرجيل فان دايك','أليسون بيكر','تيبو كورتوا','مانويل نوير','أشرف حكيمي','رياض محرز','ساديو ماني','فيكتور أوسيمين','أنطوان جريزمان','برناردو سيلفا','فيل فودين','جمال موسيالا','فلوريان فيرتز','رودري','ديكلان رايس','ترينت ألكسندر أرنولد','أندرو روبرتسون','محمد الشناوي','أحمد حجازي'];
+const sel=document.getElementById('player');
+players.forEach(p=>{let o=document.createElement('option');o.textContent=p;sel.appendChild(o)});
+const lines={
+ 'هجمة ⚡':['هجمة خطيرة! {p} بيقود الهجمة بسرعة كبيرة!','{p} على الكرة والهجمة بتتبني!'],
+ 'مراوغة 🌀':['يا سلام على المراوغة! {p} عدّى من المدافع!','{p} بيراوغ وبيعدي بمهارة عالية!'],
+ 'تمريرة 🎯':['تمريرة ساحرة من {p}!','{p} بيمرر كرة بينية رائعة!'],
+ 'تسديدة 🚀':['تسديدة قوية من {p}!','{p} بيسدد من بعيد!'],
+ 'هدف ⚽':['جوووول! {p} بيسجل هدف رائع! يا لها من لحظة!','هدف! هدف! {p} بيهز الشباك!'],
+ 'تصدي 🧤':['تصدي خرافي! الحارس بيمنع {p} من التسجيل!','يا له من تصدي أمام تسديدة {p}!'],
+ 'فاول 🟨':['فاول على {p} والحكم بيوقف اللعب!'],
+ 'ضربة جزاء 🎯':['ضربة جزاء! {p} بيستعد للتسديد!'],
+ 'نهاية الماتش 🏁':['صافرة النهاية! مباراة كبيرة من {p} ورفاقه!']
 };
+function speak(text){
+ document.getElementById('now').textContent=text;
+ speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';u.rate=1.05;u.pitch=1.1;
+ let v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));
+ if(v)u.voice=v;
+ speechSynthesis.speak(u);
+}
+function player(){return document.getElementById('custom').value.trim()||sel.value}
+const ev=document.getElementById('events');
+Object.keys(lines).forEach(name=>{
+ let b=document.createElement('button');b.textContent=name;
+ if(name.startsWith('هدف'))b.className='goal';
+ b.onclick=()=>{let arr=lines[name];speak(arr[Math.floor(Math.random()*arr.length)].replace('{p}',player()))};
+ ev.appendChild(b);
+});
+let autoTimer=null;
+document.getElementById('auto').onclick=function(){
+ if(autoTimer){clearInterval(autoTimer);autoTimer=null;this.textContent='▶ شغّل التعليق التلقائي مع اللعبة';speechSynthesis.cancel();return}
+ this.textContent='⏹ وقّف التعليق التلقائي';
+ const tick=()=>{let names=Object.keys(lines).slice(0,6);let n=names[Math.floor(Math.random()*names.length)];
+  sel.selectedIndex=Math.floor(Math.random()*players.length);
+  let arr=lines[n];speak(arr[Math.floor(Math.random()*arr.length)].replace('{p}',player()))};
+ tick();autoTimer=setInterval(tick,18000);
+};
+if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=()=>{};
 </script>
 </body>
 </html>

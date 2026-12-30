@@ -1,5 +1,5 @@
 /* Smart Teacher service worker: التطبيق يشتغل أوفلاين بعد أول فتح */
-const CACHE = "smart-teacher-v9";
+const CACHE = "smart-teacher-v10";
 const CORE = [
   "./",
   "./index.html",
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin && !isLib) return;
   e.respondWith(
     caches.match(e.request, { ignoreSearch: url.origin === self.location.origin }).then((hit) => {
-      const net = fetch(e.request).then((res) => {
+      const net = fetch(e.request, e.request.mode === "navigate" ? { cache: "no-store" } : undefined).then((res) => {
         if (res && (res.ok || res.type === "opaque")) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));

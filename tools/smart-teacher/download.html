@@ -44,14 +44,14 @@
 <body>
   <main class="card">
     <img src="../../logo.png" alt="Smart Teacher" class="logo" />
-    <div><span class="badge">الإصدار 2.0 · كاميرا مدمجة + حفظ Excel</span></div>
+    <div><span class="badge">الإصدار 2.1 · زر مسح كل الأسماء + التصوير برقم الصف</span></div>
     <h1>Smart Teacher للأندرويد</h1>
     <p>تطبيق رصد درجات وغياب الطلاب للمعلم المصري — يعمل أوفلاين بالكامل ويدعم تصوير الدفتر والتسجيل المباشر.</p>
 
     <div class="actions">
-      <a id="dlDirect" href="../../downloads/SmartTeacher.apk" download="SmartTeacher.apk" class="btn btn-primary">
-        ⬇ تحميل التطبيق الآن (APK)
-      </a>
+      <button id="dlDirect" type="button" class="btn btn-primary">
+        ⬇ تحميل التطبيق الآن (APK) — نسخة 2.1
+      </button>
       <button id="retryBtn" type="button" class="btn hidden">↻ إعادة المحاولة عبر النسخة الاحتياطية</button>
       <a href="index.html" class="btn">← العودة لتشغيل التطبيق في المتصفح</a>
     </div>
@@ -59,7 +59,7 @@
     <div id="status" class="status" role="status">جاهز للتحميل المباشر</div>
 
     <div class="note">
-      <strong>طريقة التثبيت:</strong>
+      <strong>جديد في 2.1:</strong> زر «🧹 امسح كل الأسماء» في الشريط العلوي، والتصوير بيكتب كل اسم في نفس رقم صفه في الورقة (رقم 11 يروح لصف 11). لو الزر مش ظاهر عندك فأنت على نسخة قديمة — حدّث من هنا. ولو الموبايل رفض التثبيت فوق القديم، خد نسخة احتياطية JSON من إعدادات التطبيق الأول، وبعدين احذف القديم وثبّت الجديد.<br /><strong>طريقة التثبيت:</strong>
       <br />1. بعد انتهاء تحميل <code>SmartTeacher.apk</code> افتحه واضغط <strong>تثبيت (Install)</strong>.
       <br />2. لو طلب منك الموبايل السماح بالتثبيت من هذا المتصفح، فعّل الخيار ثم أكمل التثبيت.
       <br />3. عند أول فتح اسمح للتطبيق بإذن <strong>الكاميرا</strong> لتتمكن من تصوير الدفتر.
@@ -71,10 +71,7 @@
     const retryBtn = document.getElementById("retryBtn");
     const dlDirect = document.getElementById("dlDirect");
 
-    dlDirect.addEventListener("click", () => {
-      statusEl.className = "status";
-      statusEl.textContent = "✓ بدأ تحميل ملف SmartTeacher.apk على جهازك...";
-    });
+    dlDirect.addEventListener("click", fallbackBase64Download);
 
     async function fallbackBase64Download() {
       statusEl.className = "status";

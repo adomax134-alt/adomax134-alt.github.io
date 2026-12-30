@@ -230,6 +230,7 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 <button id="tbUndo" disabled title="رجوع خطوة لورا">↩ رجوع</button>
 <button id="tbRedo" disabled title="إعادة الخطوة">↪ إعادة</button>
 <button id="tbOcr" class="primary">📷 تصوير الدفتر</button>
+<button id="tbClearNames" type="button" class="danger" title="مسح كل أسماء طلاب الفصل الحالي مرة واحدة">🧹 امسح كل الأسماء</button>
 <button id="tbPrint">🖨 طباعة</button>
 <button id="tbSettings">⚙ الإعدادات</button>
 <a class="btn" href="download.html">📱 APK</a>
@@ -237,8 +238,10 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 <button id="tbOcrGallery" class="hidden">رفع صورة ورقة</button>
 <button id="tbAddStudent" class="hidden">إضافة طالب</button>
 <span class="savestate" id="saveState">✓ محفوظ</span>
+<span class="savestate" id="appVer" title="إصدار التطبيق">نسخة 2.1</span>
 </div>
 
+<div id="updateBar" class="hidden" style="position:sticky;top:0;z-index:60;background:#b45309;color:#fff;text-align:center;padding:12px;font-weight:800;font-size:16px">في نسخة جديدة من التطبيق وصلت <button id="updateNow" type="button" style="font-size:16px;padding:8px 18px;margin-inline-start:8px">حدّث دلوقتي</button></div>
 <main class="sheet">
 <div class="offhead">
 <div class="fld"><span>إدارة</span><input id="admin" placeholder="................"></div>
@@ -307,7 +310,7 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 <div id="camLiveWrap" class="cam-stage hidden">
  <video id="camVideo" autoplay playsinline muted></video>
  <div class="cam-guide"></div>
- <div class="cam-hint">وجّه الكاميرا على أسماء الطلاب والدرجات بشكل مستقيم وإضاءة واضحة</div>
+ <div class="cam-hint">صوّر الجدول كله بما فيه عمود الأرقام (م) على اليمين، بشكل مستقيم وإضاءة واضحة — الاسم هيتكتب في نفس رقم صفه</div>
 </div>
 <label class="cam-opt"><input type="checkbox" id="ocrAutoApply" checked><span>تسجيل مباشر في الجدول فور قراءة الصورة (مع إمكانية التراجع ↩)</span></label>
 <div class="row" style="margin-top:8px">
@@ -321,7 +324,7 @@ footer a{color:var(--primary);text-decoration:none;font-weight:700}
 <!-- OCR Review Modal -->
 <div class="modal hidden" id="ocrPreview"><div class="box">
 <div class="mhead"><h2>مراجعة قراءة الصورة</h2><button id="ocrCancel">إلغاء ✕</button></div>
-<p style="font-size:14.5px">راجع الأسماء والدرجات المستخرجة من الصورة، وعدّل أي خانة قبل الاعتماد. ملحوظة: قراءة خط اليد العربي مش دقيقة دايمًا، فاختار الاسم الصح من الاقتراحات اللي تحت كل سطر بدل ما يتكتب اسم غلط. ولو كتبت أسماء طلاب الفصل مرة واحدة في الجدول، المطابقة هتصحّح القراءة تلقائيًا بعد كده.</p>
+<p style="font-size:14.5px">راجع رقم الصف والاسم والدرجات المستخرجة من الصورة، وعدّل أي خانة قبل الاعتماد. الاسم هيتكتب في الجدول عند نفس رقم صفه في الورقة. ملحوظة: قراءة خط اليد العربي مش دقيقة دايمًا، فاختار الاسم الصح من الاقتراحات اللي تحت كل سطر بدل ما يتكتب اسم غلط. ولو كتبت أسماء طلاب الفصل مرة واحدة في الجدول، المطابقة هتصحّح القراءة تلقائيًا بعد كده.</p>
 <img id="ocrImg" class="ocrimg" alt="صورة الورقة">
 <div id="ocrPreviewBody"></div>
 <p class="row"><button id="ocrApply" class="primary" style="font-size:16px;padding:12px">✓ تسجيل البيانات في الجدول</button></p>
@@ -739,6 +742,20 @@ function addStudent(name,quiet){
  audit("إضافة طالب",`${name} (${cls.grade} ${cls.className})`);
  return true;
 }
+function blankStudent(cls){return{id:uid(),name:"",grades:{},weekly:Array(cls.weeks).fill(null)}}
+function addStudentAtRow(name,row){
+ const cls=cur();if(!cls)return false;
+ name=(name||"").trim();row=parseInt(row);
+ if(!name||!(row>=1&&row<=80))return addStudent(name);
+ if(dupCheck(cls,name)){msg("الاسم مكرر داخل الفصل",true);return false}
+ while(cls.students.length<row)cls.students.push(blankStudent(cls));
+ const stu=cls.students[row-1];
+ if(stu.name.trim()){ // الصف مشغول: زحزح اللي بعده لتحت بدل ما نكتب فوقه
+  cls.students.splice(row-1,0,{id:uid(),name,grades:{},weekly:Array(cls.weeks).fill(null)});
+ }else{stu.name=name;delete stu.sortName}
+ audit("إضافة طالب في صف "+row,`${name} (${cls.grade} ${cls.className})`);
+ return true;
+}
 function renderStudents(){
  const cls=cur(),t=$("studentsTable");
  if(!cls){t.innerHTML="<tr><td>لا يوجد فصل</td></tr>";return}
@@ -972,7 +989,7 @@ $("cfSave").onclick=()=>{
  msg("تمت إضافة فصل جديد: "+classLabel(cls)+" — اكتب أسماء طلابه في الجدول");
  const e=document.querySelector("#book input.newname, #book input.namein");if(e)enableEdit(e);
 };
-$("cbClearNames").onclick=()=>{const cls=cur();if(!cls)return;
+function clearAllNames(){const cls=cur();if(!cls)return;
  const named=cls.students.filter(x=>x.name.trim());
  const drafts=Object.keys(cls.draftNames||{}).length;
  if(!named.length&&!drafts){msg("مفيش أسماء في الفصل ده عشان تتمسح",true);return}
@@ -982,7 +999,9 @@ $("cbClearNames").onclick=()=>{const cls=cur();if(!cls)return;
  cls.draftNames={};
  audit("مسح كل أسماء الفصل",classLabel(cls)+" — "+named.length+" اسم");
  save(true);render();
- msg(`اتمسحت أسماء ${named.length} طالب من الفصل ده. لو غلطت اضغط ↩ رجوع`)};
+ msg(`اتمسحت أسماء ${named.length} طالب من الفصل ده. لو غلطت اضغط ↩ رجوع`)}
+$("cbClearNames").onclick=clearAllNames;
+$("tbClearNames").onclick=clearAllNames;
 $("cbDelete").onclick=()=>{const cls=cur();if(!cls)return;
  if(state.classes.length<=1){msg("ده الفصل الوحيد، ضيف فصل تاني الأول قبل ما تحذفه",true);return}
  if(!confirm(`حذف فصل ${classLabel(cls)} بكل طلابه ودرجاته وغيابه؟`))return;
@@ -1230,12 +1249,30 @@ async function preprocessImage(file){
    const octx=outCv.getContext("2d");octx.fillStyle="#fff";octx.fillRect(0,0,W,H);
    octx.translate(W/2,H/2);octx.rotate(-bestAngle*Math.PI/180);octx.drawImage(cv,-W/2,-H/2);
   }
+  // إزالة خطوط الجدول الطويلة: بتفرق جدًا في قراءة الأسماء والأرقام
+  try{
+   const octx2=outCv.getContext("2d");
+   const im2=octx2.getImageData(0,0,W,H),d2=im2.data;
+   const rowDark=new Float32Array(H),colDark=new Float32Array(W);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(d2[(y*W+x)*4]<170){rowDark[y]++;colDark[x]++}
+   }
+   for(let y=0;y<H;y++)if(rowDark[y]/W>0.3){
+    for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)
+     for(let x=0;x<W;x++){const i=(yy*W+x)*4;d2[i]=d2[i+1]=d2[i+2]=255}
+   }
+   for(let x=0;x<W;x++)if(colDark[x]/H>0.3){
+    for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++)
+     for(let y=0;y<H;y++){const i=(y*W+xx)*4;d2[i]=d2[i+1]=d2[i+2]=255}
+   }
+   octx2.putImageData(im2,0,0);
+  }catch(e){}
   window.__ocrCanvas=outCv;
   return await new Promise(res=>outCv.toBlob(res,"image/png"));
  }catch(e){return file}
 }
 const OCR_BAD=/سجل|رصد|درجات|غياب|الأسبوع|الاسبوع|المجموع|تقييم|مواظبة|الأداء|الاداء|اختبار|مشروع|امتحان|الاسم|مدرسة|إدارة|ادارة|الطالب|فصل|مادة|معلم|موجه|مدير|حاضر|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس/;
-const OCR_COMMON_NAMES="محمد أحمد محمود مصطفى إبراهيم يوسف عمر علي حسن حسين خالد وليد سامي كريم طارق عمرو شريف هاني رامي ماجد ناصر سعيد عادل باسم زياد أيمن أشرف حسام إسلام عبدالله عبدالرحمن عبدالعزيز عبدالحميد عبدالمجيد السيد الشاذلي النجار الحسيني الشرقاوي المنصوري البدري القاضي الشريف الهاشمي رضا علاء بهاء صفاء وفاء هناء دعاء أسماء آلاء إسراء فاطمة مريم نور هدى سارة منى رنا دينا هبة أميرة ياسمين ندى ريم سلمى حبيبة جنا ملك روان شهد فرح لينا حنين بسمة آية منه الله الرحمن الدين الفتاح النور الحق السلام الكريم اللطيف الخبير السميع البصير".split(" ");
+const OCR_COMMON_NAMES="محمد أحمد محمود مصطفى إبراهيم يوسف عمر علي حسن حسين خالد وليد سامي كريم طارق عمرو شريف هاني رامي ماجد ناصر سعيد عادل باسم زياد أيمن أشرف حسام إسلام عبدالله عبدالرحمن عبدالعزيز عبدالحميد عبدالمجيد السيد الشاذلي النجار الحسيني الشرقاوي المنصوري البدري القاضي الشريف الهاشمي رضا علاء بهاء صفاء وفاء هناء دعاء أسماء آلاء إسراء فاطمة مريم نور هدى سارة منى رنا دينا هبة أميرة ياسمين ندى ريم سلمى حبيبة جنا ملك روان شهد فرح لينا حنين بسمة آية منه الله الرحمن الدين الفتاح النور الحق السلام الكريم اللطيف الخبير السميع البصير عثمان رضوان سلطان عوض فرج نصر زيدان حبيب سليم أمين رشاد فؤاد نبيل سمير منير ياسر تامر وائل عماد عصام هشام وسام إيهاب شعبان رمضان رجب شوقي فاروق صلاح جمال كمال جلال هلال بلال طلال أنس حمزة بلال زياد سيف مروان أدهم ياسين آدم لؤي تيم مالك فارس جاسر حازم رائد ساهر ماهر زاهر طاهر باهر سامر عامر ثامر جابر صابر نادر قادر حاتم عاصم باسم قاسم هاشم أكرم أنور أشرق توفيق رفيق شفيق صديق عتيق فريق بريق حريق غريق طريق صديق سعيد وحيد فريد مجيد حميد رشيد وليد خليل جليل نبيل عليل قليل دليل سبيل جميل كريم حكيم عليم سليم رحيم عظيم فهيم نعيم زعيم مقيم".split(" ");
 function ocrSkeleton(v){
  return normalizeOcrName(v)
   .replace(/[بتثني]/g,"ب").replace(/[جحخ]/g,"ح").replace(/[دذ]/g,"د")
@@ -1250,7 +1287,19 @@ function fixCommonNameWord(w){
   const score=1-__lev(sk,cs)/Math.max(sk.length,cs.length);
   if(score>bestScore){second=bestScore;bestScore=score;best=c}else if(score>second)second=score;
  }
- return (best&&bestScore>=0.8&&bestScore-second>=0.12)?best:w;
+ return (best&&bestScore>=0.78&&(bestScore-second>=0.1||bestScore>=0.85))?best:w;
+}
+function segmentNameWord(w){
+ if(w.length<6||OCR_COMMON_NAMES.includes(w))return[w];
+ let best=null;
+ for(let i=3;i<=w.length-3;i++){
+  const a=w.slice(0,i),b=w.slice(i);
+  const fa=fixCommonNameWord(a),fb=fixCommonNameWord(b);
+  const sa=OCR_COMMON_NAMES.includes(fa)?2:(fa!==a?1:0);
+  const sb=OCR_COMMON_NAMES.includes(fb)?2:(fb!==b?1:0);
+  if(sa&&sb&&(!best||sa+sb>best.score))best={parts:[fa,fb],score:sa+sb};
+ }
+ return best?best.parts:[w];
 }
 function cleanOcrName(raw){
  let words=String(raw||"").replace(/[^؀-ۿ\s]/g," ").split(/\s+/)
@@ -1258,6 +1307,12 @@ function cleanOcrName(raw){
   .filter(w=>w.length>=2&&!/^(.)\1+$/.test(w));
  while(words.length>2&&OCR_BAD.test(words[0]))words.shift();
  while(words.length>2&&OCR_BAD.test(words[words.length-1]))words.pop();
+ if(words.length>2)words=words.filter(w=>!OCR_BAD.test(w));
+ if(words.length<=2&&words.some(w=>/الاسم|الطالب|المدرسه|المدرسة|السجل|الدرجات/.test(w)))return null;
+ words=words.flatMap(segmentNameWord);
+ if(words.length===1){const f=fixCommonNameWord(words[0]);
+  if(OCR_COMMON_NAMES.includes(f))return f;
+  return words[0].length>=4?words[0]:null}
  if(words.length<2)return null;
  const name=words.slice(0,5).map(fixCommonNameWord).join(" ").replace(/عبد (الله|الرحمن|العزيز|الحميد|المجيد|الفتاح|النور|الحق|السلام|الكريم|اللطيف|الخبير|السميع|البصير)/g,"عبد$1");
  if(name.length<5)return null;
@@ -1285,6 +1340,67 @@ function dropOcrTotal(out){
  }
  return out;
 }
+function ocrDigits(v){return String(v||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))}
+function ocrEdgeNums(line){
+ const toks=ocrDigits(line).trim().split(/\s+/).filter(Boolean);
+ const num=t=>{const m=String(t).replace(/[.)\-،,:؛]/g,"");return /^\d{1,2}$/.test(m)?+m:null};
+ const first=toks.length?num(toks[0]):null,last=toks.length>1?num(toks[toks.length-1]):null;
+ return{first:(first>=1&&first<=80)?first:null,last:(last>=1&&last<=80)?last:null};
+}
+function ocrSeqScore(vals){
+ let score=0,prev=null;
+ for(const v of vals){if(v==null)continue;
+  if(prev!=null&&v>prev&&v-prev<=3)score+=2;else if(prev==null)score+=1;
+  prev=v}
+ return score;
+}
+function assignOcrRowNos(rows){
+ if(!rows.length)return rows;
+ // مرشحات رقم الصف لكل سطر: من أول/آخر السطر أو عمود الأرقام، مع احتمال ضياع رقم العشرات
+ const candSets=rows.map(r=>{
+  const set=new Set();
+  const add=v=>{if(v>=1&&v<=80){set.add(v);if(v<10){set.add(v+10);set.add(v+20)}}};
+  if(r.rowNo)add(r.rowNo);
+  if(r._edge){add(r._edge.first);add(r._edge.last)}
+  return set;
+ });
+ // أحسن تسلسل: رقم الصف = بداية + ترتيب السطر
+ let bestBase=null,bestMatches=0;
+ const bases=new Set();
+ candSets.forEach((set,i)=>set.forEach(v=>{if(v-i>=1)bases.add(v-i)}));
+ for(const base of bases){
+  let matches=0;
+  candSets.forEach((set,i)=>{if(set.has(base+i))matches++});
+  if(matches>bestMatches){bestMatches=matches;bestBase=base}
+ }
+ if(bestBase!=null&&bestMatches>=Math.max(2,Math.ceil(rows.length*0.6))){
+  rows.forEach((r,i)=>{r.rowNo=bestBase+i});
+ }else{
+  rows.forEach((r,i)=>{
+   if(r.rowNo)return;
+   const v=r._edge&&(r._edge.first||r._edge.last);
+   if(v&&!rows.some(x=>x.rowNo===v))r.rowNo=v;
+  });
+ }
+ // شيل رقم الصف من الدرجات لو اتقرى معاها
+ rows.forEach(r=>{
+  if(r.rowNo&&r.numbers&&r.numbers.length>1){
+   const idx=r.numbers.indexOf(r.rowNo);
+   if(idx===0||idx===r.numbers.length-1)r.numbers=r.numbers.filter((_,j)=>j!==idx);
+  }
+ });
+ const byRow=new Map(),out=[];
+ for(const r of rows){
+  if(!r.rowNo){out.push(r);continue}
+  const prev=byRow.get(r.rowNo);
+  if(!prev){byRow.set(r.rowNo,r);out.push(r)}
+  else if((r.numbers||[]).length>(prev.numbers||[]).length||r.name.length>prev.name.length){
+   out[out.indexOf(prev)]=r;byRow.set(r.rowNo,r);
+  }
+ }
+ out.sort((a,b)=>(a.rowNo||999)-(b.rowNo||999));
+ return out;
+}
 function parseOcrText(text){
  const norm=String(text||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".");
  const rows=[];const looseNumbers=[];
@@ -1296,14 +1412,15 @@ function parseOcrText(text){
    if(numbers.length>1&&numbers[0]===rows.length+1)numbers=numbers.slice(1);
    numbers=dropOcrTotal(numbers);
    const key=name.replace(/[ةه]/g,"ه").replace(/[يى]/g,"ي").replace(/\s+/g,"");
-   const prev=rows.find(r=>r._key===key);
+   const edge=ocrEdgeNums(line);
+   const prev=rows.find(r=>r._key===key&&(!edge.first||!r._edge||!r._edge.first||edge.first===r._edge.first));
    if(prev){if(numbers.length>prev.numbers.length)prev.numbers=numbers;continue}
-   rows.push({name,numbers,_key:key,_line:line});
+   rows.push({name,numbers,_key:key,_line:line,_edge:ocrEdgeNums(line)});
   }else if(numbers.length&&!/^\s*\d+\s*$/.test(line)){
    looseNumbers.push(...numbers);
   }
  }
- return{rows,looseNumbers};
+ return{rows:assignOcrRowNos(rows),looseNumbers};
 }
 function normalizeOcrName(v){
  return String(v||"").replace(/[ً-ٰٟ]/g,"").replace(/ـ+/g,"")
@@ -1333,8 +1450,16 @@ function nameSim(a,b){
  const stok=scommon/Math.max(sxt.size,syt.size);
  return Math.max(lev,lev*0.6+tok*0.4,skel*0.92,skel*0.55+stok*0.45);
 }
-function matchOcrStudent(name,cls,rowIdx,rowCount){
+function matchOcrStudent(name,cls,rowIdx,rowCount,rowNo){
  const list=cls.students.filter(stu=>stu.name.trim());
+ const slot=(rowNo>=1&&rowNo<=80)?cls.students[rowNo-1]:null;
+ if(slot&&slot.name.trim()){
+  const conf=nameSim(name,slot.name);
+  const scored=list.map(stu=>({stu,conf:nameSim(name,stu.name)})).sort((a,b)=>b.conf-a.conf);
+  const candidates=[{stu:slot,conf:Math.max(conf,0.9)},...scored.filter(c=>c.stu.id!==slot.id&&c.conf>=0.4)].slice(0,3);
+  if(conf>=0.6)return{state:"ready",best:{stu:slot,conf:Math.max(conf,0.9)},second:scored.find(c=>c.stu.id!==slot.id)||null,candidates,byRow:true};
+  return{state:"review",best:{stu:slot,conf},second:scored.find(c=>c.stu.id!==slot.id)||null,candidates,byRow:true,rowConflict:true};
+ }
  if(!list.length)return{state:"new",best:null,second:null,candidates:[]};
  const scored=list.map(stu=>({stu,conf:nameSim(name,stu.name)})).sort((a,b)=>b.conf-a.conf);
  let best=scored[0];
@@ -1381,11 +1506,21 @@ function commitOcrData(rows,loose){
  let added=0,filled=0;const usedStu=new Set();
  const slots=ocrSlotsFor(cls);
  for(const r of rows){
-  let stu=r.matchId?cls.students.find(x=>x.id===r.matchId):null;
+  let stu=null;
+  if(r.rowNo>=1&&r.rowNo<=80){
+   while(cls.students.length<r.rowNo)cls.students.push(blankStudent(cls));
+   stu=cls.students[r.rowNo-1];
+   if(usedStu.has(stu.id))continue;
+   usedStu.add(stu.id);
+   if(!stu.name.trim())added++;
+   if(r.name&&normalizeOcrName(stu.name)!==normalizeOcrName(r.name)){stu.name=r.name;delete stu.sortName}
+  }else{
+  stu=r.matchId?cls.students.find(x=>x.id===r.matchId):null;
   if(!stu)stu=cls.students.find(x=>normalizeOcrName(x.name)===normalizeOcrName(r.name));
   if(stu&&usedStu.has(stu.id))continue;
   if(stu)usedStu.add(stu.id);
   if(!stu){if(addStudent(r.name,true)){added++;stu=cls.students.find(x=>x.name.trim()===r.name)}}
+  }
   if(!stu)continue;
   let k=0;
   for(const slot of slots){
@@ -1420,23 +1555,25 @@ function buildOcrPreviewDom(rows,looseNumbers,file){
   ocrPending={rows:[],looseNumbers:[]};
  }else{
   const cls=cur();
-  let h='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th>صورة الاسم</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th><th>حذف</th></tr>';
+  let h='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th>رقم الصف</th><th>صورة الاسم</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th><th>حذف</th></tr>';
   rows.forEach((r,i)=>{
-   const m=cls?matchOcrStudent(r.name,cls,i,rows.length):{state:"new"};
+   const m=cls?matchOcrStudent(r.name,cls,i,rows.length,r.rowNo):{state:"new"};
    const crop=ocrCropUrl(r);
-   const shownName=(m.state==="ready"||m.state==="review")&&m.best?m.best.stu.name:r.name;
+   const shownName=m.rowConflict?r.name:((m.state==="ready"||m.state==="review")&&m.best?m.best.stu.name:r.name);
    const initMatchId=(m.state==="ready"||m.state==="review")&&m.best?m.best.stu.id:"";
    let stateHtml="";
-   if(m.state==="ready")stateHtml=`<div class="ocrstate ok">✓ جاهز: مطابقة ${Math.round(m.best.conf*100)}% مع كشف الفصل</div>`;
+   if(m.rowConflict)stateHtml=`<div class="ocrstate warn">⚠ صف رقم ${r.rowNo} في الكشف فيه «${esc(m.best.stu.name)}» — هيتكتب «${esc(r.name)}» مكانه في نفس الصف</div>`;
+   else if(m.state==="ready"&&m.byRow)stateHtml=`<div class="ocrstate ok">✓ هيتكتب في صف رقم ${r.rowNo} زي الورقة (الاسم اتصحح من كشف نفس الصف)</div>`;
+   else if(m.state==="ready")stateHtml=`<div class="ocrstate ok">✓ جاهز: مطابقة ${Math.round(m.best.conf*100)}% مع كشف الفصل</div>`;
    else if(m.state==="review")stateHtml=`<div class="ocrstate warn">⚠ راجعها: قريب من «${esc(m.best.stu.name)}»${m.second&&m.second.conf>=0.55?` و«${esc(m.second.stu.name)}»`:""}</div>`;
-   else stateHtml=`<div class="ocrstate">اسم جديد (سيُضاف للفصل)</div>`;
+   else stateHtml=r.rowNo?`<div class="ocrstate ok">✓ هيتكتب في صف رقم ${r.rowNo} زي ما هو في الورقة</div>`:`<div class="ocrstate">اسم جديد (سيُضاف للفصل)</div>`;
    let selHtml="";
    const cands=(m.candidates||[]).filter(c=>c.conf>=0.4);
    if(cands.length){
     selHtml=`<div class="ocrraw">اتقرت: «${esc(r.name)}» — اختار الاسم الصح:</div><div class="ocrchips">${cands.map(c=>`<button type="button" data-ocr-pick="${i}" data-pick-id="${c.stu.id}" data-pick-name="${esc(c.stu.name)}">${esc(c.stu.name)} (${Math.round(c.conf*100)}%)</button>`).join("")}<button type="button" data-ocr-pick="${i}" data-pick-id="" data-pick-name="${esc(r.name)}">كما قُريت (اسم جديد)</button></div><select data-ocr-match="${i}">${cands.map(c=>`<option value="${c.stu.id}"${c.stu.id===initMatchId?" selected":""}>${esc(c.stu.name)} (${Math.round(c.conf*100)}%)</option>`).join("")}<option value=""${initMatchId?"":" selected"}>اسم جديد (${esc(r.name)})</option></select>`;
    }
-   h+=`<tr><td><input type="checkbox" data-ocr-use="${i}" ${m.state==="review"?"":"checked"}></td><td>${crop?`<img class="ocrcrop" src="${crop}" alt="قص الاسم">`:"—"}</td><td class="name"><input data-ocr-name="${i}" data-raw-name="${esc(r.name)}" value="${esc(shownName)}">${stateHtml}${selHtml}</td><td><input class="nums" data-ocr-nums="${i}" value="${r.numbers.join(" ")}" inputmode="decimal"></td><td><button type="button" class="small danger" data-ocr-del="${i}" title="حذف">✕</button></td></tr>`});
-  if(looseNumbers.length)h+=`<tr><td><input type="checkbox" id="ocrUseLoose" ${rows.length?"":"checked"}></td><td>—</td><td class="name">درجات من غير أسماء (تُوزّع بالترتيب)</td><td><input class="nums" id="ocrLooseNums" value="${looseNumbers.join(" ")}" inputmode="decimal"></td><td></td></tr>`;
+   h+=`<tr><td><input type="checkbox" data-ocr-use="${i}" ${m.state==="review"&&!m.rowConflict?"":"checked"}></td><td><input data-ocr-row="${i}" type="number" inputmode="numeric" min="1" max="80" value="${r.rowNo||""}" placeholder="رقم" style="width:64px;text-align:center" title="رقم الصف في الورقة — الاسم هيتكتب في نفس الرقم في الجدول"></td><td>${crop?`<img class="ocrcrop" src="${crop}" alt="قص الاسم">`:"—"}</td><td class="name"><input data-ocr-name="${i}" data-raw-name="${esc(r.name)}" value="${esc(shownName)}">${stateHtml}${selHtml}</td><td><input class="nums" data-ocr-nums="${i}" value="${r.numbers.join(" ")}" inputmode="decimal"></td><td><button type="button" class="small danger" data-ocr-del="${i}" title="حذف">✕</button></td></tr>`});
+  if(looseNumbers.length)h+=`<tr><td><input type="checkbox" id="ocrUseLoose" ${rows.length?"":"checked"}></td><td>—</td><td>—</td><td class="name">درجات من غير أسماء (تُوزّع بالترتيب)</td><td><input class="nums" id="ocrLooseNums" value="${looseNumbers.join(" ")}" inputmode="decimal"></td><td></td></tr>`;
   h+='</table></div><p><button type="button" class="secondary" id="ocrAddRow">+ ضيف سطر فاضي</button></p>';
   const rosterCount=cls?cls.students.filter(x=>x.name.trim()).length:0;
   if(rosterCount<3)h='<p class="note">⚠ كشف أسماء الفصل لسه فاضي أو قليل، فالقراءة هتتكتب زي ما اتقرت وممكن تغلط في خط اليد. اكتب أسماء طلاب الفصل مرة واحدة في الجدول (أو الصقها من الإعدادات)، وبعد كده التصوير هيقارن بيها ويقترح الاسم الصح.</p>'+h;
@@ -1469,9 +1606,9 @@ function buildOcrPreviewDom(rows,looseNumbers,file){
  const addB=$("ocrAddRow");
  if(addB)addB.onclick=()=>{
   let tb=body.querySelector("table");
-  if(!tb){body.innerHTML='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th>صورة الاسم</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th><th>حذف</th></tr></table></div><p><button type="button" class="secondary" id="ocrAddRow">+ ضيف سطر فاضي</button></p>';tb=body.querySelector("table")}
+  if(!tb){body.innerHTML='<div class="tablebox" style="max-height:50vh"><table><tr><th>✓</th><th>رقم الصف</th><th>صورة الاسم</th><th class="name">الاسم</th><th>الدرجات (افصل بمسافة)</th><th>حذف</th></tr></table></div><p><button type="button" class="secondary" id="ocrAddRow">+ ضيف سطر فاضي</button></p>';tb=body.querySelector("table")}
   const i=Date.now();const tr=document.createElement("tr");
-  tr.innerHTML=`<td><input type="checkbox" data-ocr-use="${i}" checked></td><td>—</td><td class="name"><input data-ocr-name="${i}" value="" placeholder="اسم الطالب"></td><td><input class="nums" data-ocr-nums="${i}" value="" inputmode="decimal" placeholder="الدرجات"></td><td><button type="button" class="small danger" title="حذف">✕</button></td>`;
+  tr.innerHTML=`<td><input type="checkbox" data-ocr-use="${i}" checked></td><td><input data-ocr-row="${i}" type="number" inputmode="numeric" min="1" max="80" placeholder="رقم" style="width:64px;text-align:center"></td><td>—</td><td class="name"><input data-ocr-name="${i}" value="" placeholder="اسم الطالب"></td><td><input class="nums" data-ocr-nums="${i}" value="" inputmode="decimal" placeholder="الدرجات"></td><td><button type="button" class="small danger" title="حذف">✕</button></td>`;
   tr.querySelector("button").onclick=()=>tr.remove();tb.appendChild(tr);tr.querySelector("[data-ocr-name]").focus();
  };
 }
@@ -1484,7 +1621,9 @@ function applyOcrPreview(){
   const name=el.value.trim();if(!name)return;
   const numbers=($("ocrPreviewBody").querySelector(`[data-ocr-nums="${i}"]`).value.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>n>=0&&n<=100);
   const sel=$("ocrPreviewBody").querySelector(`[data-ocr-match="${i}"]`);
-  rows.push({name,numbers,matchId:sel?sel.value:""});
+  const rowEl=$("ocrPreviewBody").querySelector(`[data-ocr-row="${i}"]`);
+  const rowNo=rowEl?parseInt(rowEl.value):NaN;
+  rows.push({name,numbers,matchId:sel?sel.value:"",rowNo:(rowNo>=1&&rowNo<=80)?rowNo:null});
  });
  const looseEl=$("ocrLooseNums"),looseUse=$("ocrUseLoose");
  const loose=(looseEl&&looseUse&&looseUse.checked)?(looseEl.value.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>n>=0&&n<=100):[];
@@ -1505,24 +1644,63 @@ async function ocrRecognize(source,langs,opts,psm,extra){
 async function ocrSplitColumns(logger){
  const cv=window.__ocrCanvas;if(!cv)return null;
  const W=cv.width,H=cv.height,cls=cur();
- const crop=(x0,x1)=>{const pad=32;const c=document.createElement("canvas");
-  c.width=(x1-x0)+pad*2;c.height=H+pad*2;
+ const crop=(x0,x1,scale)=>{const pad=32;scale=scale||1;const c=document.createElement("canvas");
+  c.width=Math.round(((x1-x0)+pad*2)*scale);c.height=Math.round((H+pad*2)*scale);
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
-  x.drawImage(cv,x0,0,x1-x0,H,pad,pad,x1-x0,H);return c};
+  x.imageSmoothingEnabled=true;
+  x.drawImage(cv,x0,0,x1-x0,H,pad*scale,pad*scale,(x1-x0)*scale,H*scale);return c};
  const splitX=Math.round(W*0.55);
- const nameData=await ocrRecognize(crop(splitX,W),"ara",{logger},"6");
- const nameLines=(nameData.lines||[]).map(l=>({name:cleanOcrName(l.text),bbox:l.bbox})).filter(l=>l.name);
+ const nameScale=1;
+ const nameData=await ocrRecognize(crop(splitX,W,nameScale),"ara",{logger},"6");
+ const nameLines=(nameData.lines||[]).map(l=>{
+   const b=l.bbox?{x0:l.bbox.x0/nameScale,x1:l.bbox.x1/nameScale,y0:l.bbox.y0/nameScale,y1:l.bbox.y1/nameScale}:null;
+   return{name:cleanOcrName(l.text),bbox:b,_edge:ocrEdgeNums(l.text),_text:l.text};
+  }).filter(l=>l.name);
  if(nameLines.length<1)return null;
- const numData=await ocrRecognize(crop(0,splitX),"eng",{logger},"4",{tessedit_char_whitelist:"0123456789./ "});
- const numLines=(numData.lines||[]).map(l=>ocrNumbersIn(String(l.text).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))));
- const rows=[];
- nameLines.forEach((nl,i)=>{
-  let numbers=numLines[i]||[];
-  if(numbers.length>1&&numbers[0]===i+1)numbers=numbers.slice(1);
-  rows.push({name:nl.name,numbers:dropOcrTotal(numbers),
-   _bbox:nl.bbox?{x0:splitX+(nl.bbox.x0-32),x1:splitX+(nl.bbox.x1-32),y0:(nl.bbox.y0-32),y1:(nl.bbox.y1-32)}:null});
+ const numData=await ocrRecognize(crop(0,splitX),"eng",{logger},"6",{tessedit_char_whitelist:"0123456789./ "});
+ const numLines=(numData.lines||[]).map(l=>({numbers:ocrNumbersIn(ocrDigits(l.text)),bbox:l.bbox?{y0:l.bbox.y0-32,y1:l.bbox.y1-32}:null}))
+  .filter(l=>l.numbers.length);
+ // عمود «م» أقصى اليمين: أرقام الصفوف لوحدها
+ let rowLines=[];
+ try{
+  const rowData=await ocrRecognize(crop(Math.round(W*0.90),W,2),"eng",{logger},"6",{tessedit_char_whitelist:"0123456789"});
+  rowLines=(rowData.lines||[]).map(l=>{
+   const m=ocrDigits(l.text).match(/\d{1,2}/);
+   return{rowNo:m?+m[0]:null,bbox:l.bbox?{y0:l.bbox.y0/2-32,y1:l.bbox.y1/2-32}:null};
+  }).filter(l=>l.rowNo>=1&&l.rowNo<=80&&l.bbox);
+ }catch(e){}
+ const yCenter=b=>b?(b.y0+b.y1)/2:null;
+ const nearestByY=(lines,y,used)=>{
+  let best=null,bestD=1e9;
+  lines.forEach((l,j)=>{if(used.has(j)||!l.bbox||y==null)return;
+   const d=Math.abs(yCenter(l.bbox)-y);if(d<bestD){bestD=d;best=j}});
+  return bestD<Math.max(28,H*0.03)?best:null;
+ };
+ const usedNums=new Set(),usedRows=new Set();
+ const rows=nameLines.map((nl,i)=>{
+  const y=nl.bbox?yCenter({y0:nl.bbox.y0-32,y1:nl.bbox.y1-32}):null;
+  let numbers=[];
+  const nj=nearestByY(numLines,y,usedNums);
+  if(nj!=null){usedNums.add(nj);numbers=numLines[nj].numbers.slice()}
+  else if(numLines[i])numbers=numLines[i].numbers.slice();
+  let rowNo=null;
+  const rj=nearestByY(rowLines,y,usedRows);
+  if(rj!=null){usedRows.add(rj);rowNo=rowLines[rj].rowNo}
+  // أعمدة الدرجات في السجل العربي من اليمين لليسار، والقراءة بتيجي من الشمال: اعكسها
+  numbers=numbers.slice().reverse();
+  if(numbers.length>=4&&numbers.length%4===0){
+   const cleaned=[];
+   for(let k=0;k<numbers.length;k+=4){
+    const g=numbers.slice(k,k+4);
+    if(Math.abs(g[0]+g[1]+g[2]-g[3])<=1)cleaned.push(g[0],g[1],g[2]);
+    else cleaned.push(...g);
+   }
+   numbers=cleaned;
+  }else numbers=dropOcrTotal(numbers);
+  return{name:nl.name,numbers,rowNo,_edge:nl._edge,
+   _bbox:nl.bbox?{x0:splitX+(nl.bbox.x0-32),x1:splitX+(nl.bbox.x1-32),y0:(nl.bbox.y0-32),y1:(nl.bbox.y1-32)}:null};
  });
- return rows.length?{rows,looseNumbers:[]}:null;
+ return rows.length?{rows:assignOcrRowNos(rows),looseNumbers:[]}:null;
 }
 async function runOcr(file){
  const cls=cur();
@@ -1556,9 +1734,9 @@ async function runOcr(file){
   const autoApply=$("ocrAutoApply")&&$("ocrAutoApply").checked;
   if(autoApply&&(parsed.rows.length>0||parsed.looseNumbers.length>0)){
    const autoRows=parsed.rows.map((r,i)=>{
-    const m=matchOcrStudent(r.name,cls,i,parsed.rows.length);
-    const matchedStu=(m.state==="ready"||m.state==="review")&&m.best?m.best.stu:null;
-    return{name:matchedStu?matchedStu.name:r.name,numbers:r.numbers,matchId:matchedStu?matchedStu.id:""};
+    const m=matchOcrStudent(r.name,cls,i,parsed.rows.length,r.rowNo);
+    const matchedStu=!m.rowConflict&&(m.state==="ready"||m.state==="review")&&m.best?m.best.stu:null;
+    return{name:matchedStu?matchedStu.name:r.name,numbers:r.numbers,matchId:matchedStu?matchedStu.id:"",rowNo:r.rowNo||null};
    });
    const loose=parsed.rows.length===0?parsed.looseNumbers:[];
    const{added,filled}=commitOcrData(autoRows,loose);
@@ -1994,7 +2172,7 @@ function nameChange(inp){
  }else{
   const row=__draftRowKey(inp);
   if(cls.draftNames)delete cls.draftNames[row];
-  if(addStudent(name)){save();render();msg("تمت إضافة الطالب: "+name);
+  if(addStudentAtRow(name,row)){save();render();msg("تمت إضافة الطالب في صف "+row+": "+name);
    const empties=document.querySelectorAll("#book input.newname");if(empties.length)enableEdit(empties[0]);
   }else renderBook();
  }
@@ -2081,7 +2259,19 @@ function stepWeekGroup(d){const wg=$("weekGroup");const n=Math.min(wg.options.le
 $("weekPrev").onclick=()=>stepWeekGroup(-1);
 $("weekNext").onclick=()=>stepWeekGroup(1);
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
- navigator.serviceWorker.register("sw.js").catch(()=>{});
+ navigator.serviceWorker.register("sw.js").then(reg=>{
+  const showUpdate=()=>{const b=$("updateBar");if(b)b.classList.remove("hidden")};
+  if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();
+  reg.addEventListener("updatefound",()=>{
+   const nw=reg.installing;if(!nw)return;
+   nw.addEventListener("statechange",()=>{
+    if(nw.state==="installed"&&navigator.serviceWorker.controller)showUpdate();
+   });
+  });
+  reg.update().catch(()=>{});
+  setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
+ }).catch(()=>{});
+ const ub=$("updateNow");if(ub)ub.onclick=()=>location.reload();
 }
 </script>
 </body>
